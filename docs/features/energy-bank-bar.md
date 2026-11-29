@@ -1,48 +1,44 @@
-# Energy Bank: one continuous bar
+# Energy Bank: wider ticks with a gradient
 
-Owner request (2026-11-29): make the Energy Bank progress bar a single, fluid bar, in the design system.
+Owner request (2026-11-29): make the Energy Bank progress bar fluid, in the design system. A first build drew one
+continuous bar that glided in; on the phone the owner asked to go back to the ticks, wider, with a subtle colour
+gradient. This is what ships.
 
 ## What the owner sees
 
-Home's Energy Bank card keeps the value on the left ("62%"). The 48 separate ticks to its right are replaced by one bar:
+Home's Energy Bank card keeps the value on the left ("62%") and the segmented meter on the right, with:
 
 ```
- before:  62%   ||||||||||||||||||||||||||||||::::::::::::::::::::::::::
- after:   62%   ██████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░
+ before:  62%   ||||||||||||||||||||||||||||||::::::::::::::::::::::::::   48 ticks, 2 px, pill ends
+ after:   62%   ▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍::::::::::::                         32 ticks, 4 px, 2 px corners
 ```
 
-- **Fill**: the value's band colour, as the ticks had (`DATA_COLORS[recoveryColor(value)].bg`: red, yellow or green).
-- **Track**: `bg-dial-track`, the token for an empty meter (spec §2.3).
-- **Shape**: 12 px tall (`h-3`, the ZoneBars height), `rounded-xs` corners (`BAR_CORNERS`). Bars in Pulse are square
-  with barely softened corners and never pill ends (`src/ui/radius.ts`). The bar is centred on the value label's 32 px
-  row.
-- **Motion**: the fill grows from empty to the value when the card appears, and slides to a new value after a sync.
-  It uses the arrival tokens that already exist: `DURATION.enter` (300 ms) with `EASE.outExpo`. With reduced motion
-  on, it shows at the value at once.
-- **No data / reason**: the empty track, value "--", as before.
-- **Accessibility**: unchanged. The bar is still one `adjustable` element with "Energy 62 percent".
+- **Ticks**: 32, each 4 px wide (`w-1`) and 20 px tall, as before. Fewer ticks, so that 4 px ticks still fit beside the
+  label on a 320 px phone. Corners are `rounded-xs` (`BAR_CORNERS`): bars in Pulse are square with barely softened
+  corners, never pill ends (`src/ui/radius.ts`). At 2 px wide the old pill ends looked square anyway.
+- **Gradient**: the filled ticks keep the value's band colour (red, yellow or green, `recoveryColor`). The first is
+  that colour mixed 55 % into the track (`--dial-track`), and each tick after it deepens evenly to the full colour at
+  the value. The mix uses the theme's own track, so the gradient reads the same in light and dark.
+- **Empty ticks**: `bg-dial-track`, as before.
+- **No data / reason**: all ticks empty, value "--", as before.
+- **Motion**: none, as before.
+- **Accessibility**: unchanged: one `adjustable` element, "Energy 62 percent".
 
-The marker variant (Pace of Aging, training load, percentile) keeps its ticks, because a ruler reads by its marker.
+The marker variant (Pace of Aging, training load, percentile) is unchanged: 48 thin ticks.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `src/ui/metrics/TickScale.tsx` | The `meter` variant draws `MeterBar`, a track with an animated fill, in place of the ticks |
-| `docs/design/spec.md` | §5.15 TickScale meter and §2.7 motion get the bar and its fill motion |
+| `src/ui/metrics/TickScale.tsx` | The `meter` variant: 32 ticks, `w-1`, `BAR_CORNERS`, a per-tick colour from `mix()` |
+| `docs/design/spec.md` | §5.15 TickScale meter; the `style` rule in §10 names the tick gradient |
 
 No query, Store, pipeline or token change. No `SCORING_VERSION` or `IMPORT_VERSION` bump. No new copy.
 
-## Out of scope
-
-- The Energy Bank chart under the bar.
-- The marker variant.
-
 ## Phone checks
 
-1. Home › Energy Bank shows one continuous bar right of the percent. It fills to the percent in red, yellow or green
-   with the same colour the ticks had.
-2. Opening Home, the fill glides in from the left in well under a second.
-3. Pull to sync: if the level changes, the bar glides to the new level.
-4. With Settings › Accessibility › Remove animations on, the bar shows full at once.
-5. Light and dark theme: the empty part of the bar is visible against the card.
+1. Home › Energy Bank: the ticks right of the percent are wider than before and fewer, with slightly rounded square
+   ends.
+2. The filled ticks shade from a softer tone at the left to the full red, yellow or green at the level.
+3. Light and dark theme: the gradient and the empty ticks are both visible against the card.
+4. Pace of Aging (Health tab) still shows its thin tick ruler, unchanged.

@@ -288,12 +288,11 @@ With opaque glass tokens the blur has nothing to show and the bar reads as the s
 | Overlay in / out | 320 ms / 200 ms | Sheet, info card (the calendar keeps its built 200 ms, §5.16) |
 | Dial fill | 700 ms, Recharts `animationEasing="ease-out"` | `ScoreDial` sweep (unchanged) |
 | Mini ring fill | 500 ms | First appearance of the ring row only |
-| Meter fill | 300 ms `--ease-out-expo` | TickScale `meter` (Energy Bank): grows from empty when it mounts and glides to a new value; reduced motion: at the value at once (§5.15) |
 | Chart draw | 500 ms | Recharts series on first mount (unchanged) |
 | Orb entry | 1100 ms | §5.17 |
 | Press | `active:scale-[0.96]`, 150 ms | Buttons, dials, chips, tab items, the round action, the date pill's segments. Rows use `active:bg-accent` |
 
-**Motion thesis** (Impeccable): the focal moment is the Pulse Age orb on Health and Healthspan, and the dial sweep on Home and the score details. Continuity: the dials hand their state to the header's mini rings; the calendar comes from the pill that opened it. Feedback: press scale and the tab lens. The Energy Bank meter's fill is the one level that moves on its own (owner request 2026-11-29). Nothing else moves.
+**Motion thesis** (Impeccable): the focal moment is the Pulse Age orb on Health and Healthspan, and the dial sweep on Home and the score details. Continuity: the dials hand their state to the header's mini rings; the calendar comes from the pill that opened it. Feedback: press scale and the tab lens. Nothing else moves.
 
 | Interaction | Spec | Evidence |
 |---|---|---|
@@ -1243,17 +1242,17 @@ Two components the screens need that the plan's table does not list (§11, D4).
 - Text comes from U10 queries (templated, not AI). Copy rules: second person, present tense, no exclamation marks, no em dashes, one idea.
 - States: loading (three text skeleton lines inside the frame); empty/reason: not rendered; provisional: body may say "Early estimate:" as the first words; value as anatomy.
 
-**TickScale (`metrics/TickScale.tsx`).** the reference app's ruler [healthspan] and a continuous meter bar (owner request 2026-11-29; it was another app's segmented meter [alt-stress-energy]).
+**TickScale (`metrics/TickScale.tsx`).** the reference app's ruler [healthspan] and another app's segmented meter [alt-stress-energy].
 
 ```
  marker:  (Turtle) Slow                 0.8x                 Fast (Rabbit)
           |||||||||||||||||||||||||||||█|█|█|||||||||||||||||||||||||||||
           −1.0x                         1.0x                         3.0x
- meter:   62%   ██████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░
+ meter:   62%   ▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍::::::::::::
 ```
 
 - Ticks: `flex h-8 items-end justify-between` with 48 children `w-0.5 h-5 rounded-full` (DOM, not SVG). Marker variant: all ticks `bg-dial-track`; the three ticks nearest the value become `h-8 w-[3px] bg-foreground`; value label above (`font-numeric text-[22px] font-bold tabular-nums`, positioned at the value with inline `left: pct%`, `-translate-x-1/2`, clamped to the ends). Optional `bands` colour ticks in a range (ACWR sweet spot 0.8-1.3 `bg-optimal/60`, > 1.5 `bg-warning/60`).
-- Meter variant: one bar `h-3 flex-1 rounded-xs bg-dial-track` (`BAR_CORNERS`, never pill ends), centred on the value label's row; the fill `absolute inset-y-0 left-0 rounded-xs` in the value's band colour at the value's width, animated per §2.7 "Meter fill". The value label sits left of the bar (`font-numeric text-2xl font-bold tabular-nums`). Reason: the empty track, no fill.
+- Meter variant (owner request 2026-11-29): 32 wider ticks, `w-1 h-5 rounded-xs` (`BAR_CORNERS`, never pill ends). Ticks up to the value take the value's band colour as a subtle gradient: the first is the band colour mixed 55 % into `--dial-track`, deepening evenly to the full colour at the value (inline `backgroundColor` from the theme, the one data-driven colour on the meter); the rest `bg-dial-track`. The value label sits left of the ticks (`font-numeric text-2xl font-bold tabular-nums`).
 - End labels: caption role with `font-numeric`, `flex justify-between mt-1`. Leading/trailing slots hold "Slow"/"Fast" with `Turtle`/`Rabbit` 16 px.
 - `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` ("Pace of Aging 0.8 times: aging slower than your 6-month average"; "Energy 62 percent").
 - States: loading (`h-8` skeleton bar); reason: all ticks `bg-dial-track`, no marker, value label "--"; provisional: "Provisional" tag after the value label; value as anatomy.
@@ -2744,7 +2743,7 @@ flowchart LR
 
 ## 10. Do not
 
-- Do not write CSS outside `globals.css`, and do not add rules to it beyond tokens, the fixed ground (§2.1) and the two fallback blocks (§2.6). No `style` props except data-driven widths and positions (meters, markers, the tab lens index, the orb's canvas size).
+- Do not write CSS outside `globals.css`, and do not add rules to it beyond tokens, the fixed ground (§2.1) and the two fallback blocks (§2.6). No `style` props except data-driven widths and positions (meters, markers, the tab lens index, the orb's canvas size) and the Energy meter's tick gradient (§5.15).
 - Do not use raw hex, `zinc-*`, `slate-*`, `gray-*` or any Tailwind palette colour in components. Tokens only. (Recipes in §2.6 that show a hex are written once into a token or a `cva` base, never at call sites.)
 - **Do not put content on glass.** Glass is for chrome that floats over scrolling content: tab bar, rail, sidebar, FloatingAction. Cards, rows, charts, dials, sheets, the info card and the calendar are opaque.
 - Do not blur the page behind an overlay. Dims are plain black at 65 % (calendar) or 85 % (sheets, info card).

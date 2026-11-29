@@ -1,20 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { DATA_COLORS, recoveryColor } from "@/lib/bands";
 import { formatValue, spoken, type FormatKey } from "@/lib/format";
 import type { Metric } from "@/lib/reasons";
 import { cn } from "../cn";
-import { DURATION, EASE } from "../motion";
+import { mix } from "../color";
 import { BAR_CORNERS } from "../radius";
 import { MetricState } from "../shells/MetricState";
 import { Skeleton } from "../Skeleton";
 import { Text } from "../Text";
+import { useTheme } from "../theme";
 import { ValueUnit } from "./primitives";
 
 export type TickScaleProps = {
-  /** `marker`: the reference app's ruler (Pace of Aging, ACWR). `meter`: one continuous bar (Energy). */
+  /** `marker`: the reference app's ruler (Pace of Aging, ACWR). `meter`: a segmented meter of wider ticks (Energy). */
   variant: "marker" | "meter";
   /** Spoken name for the meter: "Pace of Aging", "Energy". */
   label: string;
@@ -35,6 +35,10 @@ export type TickScaleProps = {
 };
 
 const COUNT = 48;
+/** The meter's ticks are 4 px wide, so it has fewer of them: 32 still fit beside the label on a 320 px phone. */
+const METER_COUNT = 32;
+/** The first filled tick's share of the band colour (the rest is the track): the fill deepens to the full colour at the value. */
+const METER_FROM = 0.55;
 const BAND_TICK = { optimal: "bg-optimal/60", warning: "bg-warning/60" };
 
 /** A tick ruler or meter (spec §5.15, D5). */
@@ -48,16 +52,22 @@ export function TickScale(p: TickScaleProps) {
 
 function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | null; provisional?: boolean }) {
   const { t } = useTranslation("ui");
+  const { c, css } = useTheme();
   const [rowW, setRowW] = useState(0);
+  const meter = p.variant === "meter";
+  const count = meter ? METER_COUNT : COUNT;
   const span = p.max - p.min;
   const at = (i: number) => p.min + (i / (COUNT - 1)) * span;
   const frac = value === null ? null : Math.min(1, Math.max(0, (value - p.min) / span));
-  const near = frac === null ? -9 : Math.round(frac * (COUNT - 1));
+  const near = frac === null ? -9 : Math.round(frac * (count - 1));
   const text = formatValue(p.format, value);
-  const fill = value === null ? null : DATA_COLORS[recoveryColor(value)].bg;
+  const fill = value === null ? null : css(DATA_COLORS[recoveryColor(value)].css);
+  // Meter: the filled ticks run from the band colour mixed into the track up to the full colour at the value.
+  const tickColor = (i: number) => (fill && i <= near ? mix(fill, c["dial-track"], METER_FROM + (1 - METER_FROM) * (near > 0 ? i / near : 1)) : undefined);
   const valueText = value === null ? t("tickScale.noData", { label: p.label }) : t(p.describe ? "tickScale.valueDescribed" : "tickScale.value", { label: p.label, value: spoken(text, p.unit), describe: p.describe });
 
   const tickClass = (i: number) => {
+    if (meter) return cn("h-5 w-1", BAR_CORNERS, !(fill && i <= near) && "bg-dial-track");
     if (Math.abs(i - near) <= 1) return "h-8 w-[3px] rounded-full bg-foreground";
     const band = p.bands?.find((b) => at(i) >= b.from && at(i) <= b.to);
     return cn("h-5 w-0.5 rounded-full", band ? BAND_TICK[band.tone] : "bg-dial-track");
@@ -75,11 +85,11 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
   );
 
   const ticks = (
-    // w-full, never flex-1: in the marker's column flex-1 would make the 32 px box's height flex-basis 0, which
-    // collapses to 0 in a layout pass before the page settles, and the ticks then drew over the row above.
-    <View accessibilityElementsHidden className="h-8 w-full min-w-0 flex-row items-end justify-between">
-      {Array.from({ length: COUNT }, (_, i) => (
-        <View key={i} className={tickClass(i)} />
+    // flex-1 only beside the meter's label (a row). In the marker's column it would make the 32 px box's height
+    // flex-basis 0, which collapses to 0 in a layout pass before the page settles: the ticks then drew over the row above.
+    <View accessibilityElementsHidden className={cn("h-8 min-w-0 flex-row items-end justify-between", p.variant === "meter" ? "flex-1" : "w-full")}>
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} className={tickClass(i)} style={meter ? { backgroundColor: tickColor(i) } : undefined} />
       ))}
     </View>
   );
@@ -87,9 +97,9 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
   return (
     <View accessible accessibilityRole="adjustable" accessibilityLabel={valueText} accessibilityValue={value === null ? undefined : { min: p.min, max: p.max, now: value, text: valueText }} className="min-w-0">
       {p.variant === "meter" ? (
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row items-end gap-3">
           <View className="shrink-0">{label}</View>
-          <MeterBar frac={frac} fill={fill} />
+          {ticks}
         </View>
       ) : (
         <>
@@ -113,25 +123,6 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
           ))}
         </View>
       )}
-    </View>
-  );
-}
-
-/**
- * The meter's bar: the value's band colour over the empty-meter track, square with the 2 px bar corners. The fill
- * arrives from empty and glides to a new value (the arrival motion, spec §2.7); with reduced motion it sits at the value.
- */
-function MeterBar({ frac, fill }: { frac: number | null; fill: string | null }) {
-  const reduced = useReducedMotion();
-  const to = frac ?? 0;
-  const width = useSharedValue(reduced ? to : 0);
-  useEffect(() => {
-    width.value = reduced ? to : withTiming(to, { duration: DURATION.enter, easing: EASE.outExpo });
-  }, [to, reduced, width]);
-  const style = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
-  return (
-    <View accessibilityElementsHidden className={cn("h-3 min-w-0 flex-1 overflow-hidden bg-dial-track", BAR_CORNERS)}>
-      {!!fill && <Animated.View className={cn("absolute inset-y-0 left-0", BAR_CORNERS, fill)} style={style} />}
     </View>
   );
 }
