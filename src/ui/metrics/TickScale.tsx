@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { DATA_COLORS, recoveryColor } from "@/lib/bands";
+import { DATA_COLORS, recoveryBand, recoveryColor, type RecoveryBand } from "@/lib/bands";
 import { formatValue, spoken, type FormatKey } from "@/lib/format";
 import type { Metric } from "@/lib/reasons";
 import { cn } from "../cn";
-import { mix } from "../color";
+import { mix, shiftHue } from "../color";
 import { BAR_CORNERS } from "../radius";
 import { MetricState } from "../shells/MetricState";
 import { Skeleton } from "../Skeleton";
@@ -37,8 +37,11 @@ export type TickScaleProps = {
 const COUNT = 48;
 /** The meter's ticks are 4 px wide, so it has fewer of them: 32 still fit beside the label on a 320 px phone. */
 const METER_COUNT = 32;
-/** The first filled tick's share of the band colour (the rest is the track): the fill deepens to the full colour at the value. */
-const METER_FROM = 0.55;
+/**
+ * Where the meter's gradient starts: the band colour turned to a neighbouring hue and made darker (degrees, lightness
+ * points). Green starts deep teal, yellow burnt amber, red deep crimson; the fill shifts to the band colour at the value.
+ */
+const METER_SHIFT: Record<RecoveryBand, [hue: number, lightness: number]> = { green: [30, -16], yellow: [-18, -16], red: [-16, -16] };
 const BAND_TICK = { optimal: "bg-optimal/60", warning: "bg-warning/60" };
 
 /** A tick ruler or meter (spec §5.15, D5). */
@@ -52,7 +55,7 @@ export function TickScale(p: TickScaleProps) {
 
 function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | null; provisional?: boolean }) {
   const { t } = useTranslation("ui");
-  const { c, css } = useTheme();
+  const { css } = useTheme();
   const [rowW, setRowW] = useState(0);
   const meter = p.variant === "meter";
   const count = meter ? METER_COUNT : COUNT;
@@ -62,8 +65,9 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
   const near = frac === null ? -9 : Math.round(frac * (count - 1));
   const text = formatValue(p.format, value);
   const fill = value === null ? null : css(DATA_COLORS[recoveryColor(value)].css);
-  // Meter: the filled ticks run from the band colour mixed into the track up to the full colour at the value.
-  const tickColor = (i: number) => (fill && i <= near ? mix(fill, c["dial-track"], METER_FROM + (1 - METER_FROM) * (near > 0 ? i / near : 1)) : undefined);
+  // Meter: the filled ticks run from a darker neighbouring hue up to the band colour at the value.
+  const start = value === null || !fill ? null : shiftHue(fill, ...METER_SHIFT[recoveryBand(value)]);
+  const tickColor = (i: number) => (fill && start && i <= near ? mix(fill, start, near > 0 ? i / near : 1) : undefined);
   const valueText = value === null ? t("tickScale.noData", { label: p.label }) : t(p.describe ? "tickScale.valueDescribed" : "tickScale.value", { label: p.label, value: spoken(text, p.unit), describe: p.describe });
 
   const tickClass = (i: number) => {
