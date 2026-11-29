@@ -24,11 +24,16 @@ describe("shiftHue", () => {
     expect(parseColor(shiftHue("rgba(255, 0, 0, 0.5)", 120, 0))).toEqual([0, 255, 0, 0.5]);
   });
 
-  it("gives the Energy meter's green a deeper teal start", () => {
-    const [r, g, b] = parseColor(shiftHue("#4cb782", 30, -16));
-    expect(g).toBeGreaterThan(r);
-    expect(b).toBeGreaterThan(parseColor("#4cb782")[2] - 40);
-    expect(r + g + b).toBeLessThan(76 + 183 + 130);
+  // The Energy meter's gradient starts (TickScale METER_SHIFT) from each theme's band colours (palette.ts).
+  it.each([
+    ["light green → deep teal", "#2f9e64", 30, "#1c5f5e"],
+    ["light yellow → burnt amber", "#d9a915", -18, "#8f480e"],
+    ["light red → deep crimson", "#e5484d", -16, "#c01b4c"],
+    ["dark green → deep teal", "#4cb782", 30, "#337e7f"],
+    ["dark yellow → burnt amber", "#f2c94c", -18, "#dc6d10"],
+    ["dark red → deep crimson", "#eb5757", -16, "#d71a4c"],
+  ])("gives the Energy meter's %s", (_, band, hue, start) => {
+    expect(shiftHue(band, hue, -16)).toBe(start);
   });
 });
 

@@ -92,9 +92,11 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
     // flex-1 only beside the meter's label (a row). In the marker's column it would make the 32 px box's height
     // flex-basis 0, which collapses to 0 in a layout pass before the page settles: the ticks then drew over the row above.
     <View accessibilityElementsHidden className={cn("h-8 min-w-0 flex-row items-end justify-between", p.variant === "meter" ? "flex-1" : "w-full")}>
-      {Array.from({ length: count }, (_, i) => (
-        <View key={i} className={tickClass(i)} style={meter ? { backgroundColor: tickColor(i) } : undefined} />
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        // Only filled meter ticks get a style: an undefined backgroundColor could override the empty ticks' track class.
+        const color = meter ? tickColor(i) : undefined;
+        return <View key={i} className={tickClass(i)} style={color ? { backgroundColor: color } : undefined} />;
+      })}
     </View>
   );
 
