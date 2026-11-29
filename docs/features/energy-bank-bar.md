@@ -29,7 +29,6 @@ The marker variant (Pace of Aging, training load, percentile) keeps its ticks, b
 | File | Change |
 |---|---|
 | `src/ui/metrics/TickScale.tsx` | The `meter` variant draws `MeterBar`, a track with an animated fill, in place of the ticks |
-| `src/dev/kit/metrics.tsx` | The kit entry's description says "bar" |
 | `docs/design/spec.md` | §5.15 TickScale meter and §2.7 motion get the bar and its fill motion |
 
 No query, Store, pipeline or token change. No `SCORING_VERSION` or `IMPORT_VERSION` bump. No new copy.
