@@ -1248,11 +1248,11 @@ Two components the screens need that the plan's table does not list (§11, D4).
  marker:  (Turtle) Slow                 0.8x                 Fast (Rabbit)
           |||||||||||||||||||||||||||||█|█|█|||||||||||||||||||||||||||||
           −1.0x                         1.0x                         3.0x
- meter:   62%   ||||||||||||||||||||||||||||||::::::::::::::::::::::::::
+ meter:   62%   ▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍▍::::::::::::
 ```
 
 - Ticks: `flex h-8 items-end justify-between` with 48 children `w-0.5 h-5 rounded-full` (DOM, not SVG). Marker variant: all ticks `bg-dial-track`; the three ticks nearest the value become `h-8 w-[3px] bg-foreground`; value label above (`font-numeric text-[22px] font-bold tabular-nums`, positioned at the value with inline `left: pct%`, `-translate-x-1/2`, clamped to the ends). Optional `bands` colour ticks in a range (ACWR sweet spot 0.8-1.3 `bg-optimal/60`, > 1.5 `bg-warning/60`).
-- Meter variant: ticks up to the value in the value's band colour, the rest `bg-dial-track`; the value label sits left of the ticks (`font-numeric text-2xl font-bold tabular-nums`).
+- Meter variant (owner request 2026-11-29): 32 wider ticks, `w-1 h-5 rounded-xs` (`BAR_CORNERS`, never pill ends). Ticks up to the value are a gradient between two neighbouring hues: the first is the band colour turned round the hue wheel and darkened (`shiftHue`: green +30° and −16 lightness points to a deep teal, yellow −18° −16 to burnt amber, red −16° −16 to deep crimson), shifting evenly to the band colour at the value (inline `backgroundColor` from the theme, the one data-driven colour on the meter); the rest `bg-dial-track`. The value label sits left of the ticks (`font-numeric text-2xl font-bold tabular-nums`).
 - End labels: caption role with `font-numeric`, `flex justify-between mt-1`. Leading/trailing slots hold "Slow"/"Fast" with `Turtle`/`Rabbit` 16 px.
 - `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` ("Pace of Aging 0.8 times: aging slower than your 6-month average"; "Energy 62 percent").
 - States: loading (`h-8` skeleton bar); reason: all ticks `bg-dial-track`, no marker, value label "--"; provisional: "Provisional" tag after the value label; value as anatomy.
@@ -2743,7 +2743,7 @@ flowchart LR
 
 ## 10. Do not
 
-- Do not write CSS outside `globals.css`, and do not add rules to it beyond tokens, the fixed ground (§2.1) and the two fallback blocks (§2.6). No `style` props except data-driven widths and positions (meters, markers, the tab lens index, the orb's canvas size).
+- Do not write CSS outside `globals.css`, and do not add rules to it beyond tokens, the fixed ground (§2.1) and the two fallback blocks (§2.6). No `style` props except data-driven widths and positions (meters, markers, the tab lens index, the orb's canvas size) and the Energy meter's tick gradient (§5.15).
 - Do not use raw hex, `zinc-*`, `slate-*`, `gray-*` or any Tailwind palette colour in components. Tokens only. (Recipes in §2.6 that show a hex are written once into a token or a `cva` base, never at call sites.)
 - **Do not put content on glass.** Glass is for chrome that floats over scrolling content: tab bar, rail, sidebar, FloatingAction. Cards, rows, charts, dials, sheets, the info card and the calendar are opaque.
 - Do not blur the page behind an overlay. Dims are plain black at 65 % (calendar) or 85 % (sheets, info card).
