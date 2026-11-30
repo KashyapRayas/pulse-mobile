@@ -224,7 +224,7 @@ export function IllnessScreen() {
   return (
     <DetailShell
       title={t("title")}
-      backHref="/health/monitor"
+      backHref={dayHref("/health/monitor", vm.day, today)}
       dateSwitcher={{ mode: "day" }}
       info={{ title: t("infoTitle"), body: t("infoBody") }}
       hero={<SignalHero status={vm.status} />}
