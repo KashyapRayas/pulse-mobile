@@ -10,7 +10,7 @@ import { localDay } from "@/lib/time";
 export type AlertKind = "recovery" | "cant_sync" | "strain_target" | "health_monitor" | "weekly_report";
 
 /** What went out when (smart.ts's MonitorLevel, kept here so the markers need no import). */
-export type MarkedMonitorLevel = "flagged" | "illness";
+export type MarkedMonitorLevel = "flagged" | "illness" | "strong";
 
 /** What each alert last went out for, so nothing repeats: a local day, an ISO week, or the bedtime last scheduled. */
 export type Markers = {
@@ -82,6 +82,7 @@ export const DEEP_LINK = {
   strain: "pulse://strain",
   planner: "pulse://sleep#planner",
   monitor: "pulse://health/monitor",
+  illness: "pulse://health/illness",
 } as const;
 
 /** The web's "Recovery ready" body: "78%: Green". */

@@ -3,6 +3,7 @@
 // The gates are ported from noop's notif/StrainTargetNotifier.kt, notif/IllnessAlertNotifier.kt,
 // notif/ScheduledReportNotifier.kt and alarm/WindDownScheduler.kt (© 2026 NoopApp, PolyForm Noncommercial 1.0.0); the
 // copy and the inputs (strain_target, health_monitor, the reports, sleep_planner) are Pulse's own.
+import { isStrongIllnessSignal } from "@/core/algorithms/illnessTimeline";
 import { isoWeek, type Report } from "@/core/algorithms/reports";
 import type { ScoreRow } from "@/data/store";
 import { i18n } from "@/i18n/config";
@@ -15,15 +16,20 @@ import { DEEP_LINK, isOwnData, sentFor, type Alert, type AlertSource, type Marke
 // ── Inputs from the stored rows ──────────────────────────────────────────────
 
 export type MonitorLevel = "clear" | MarkedMonitorLevel;
-const RANK: Record<MonitorLevel, number> = { clear: 0, flagged: 1, illness: 2 };
+const RANK: Record<MonitorLevel, number> = { clear: 0, flagged: 1, illness: 2, strong: 3 };
 
 export type MonitorState = { level: MonitorLevel; names: string[] };
+
+const FIRED_VITAL: Record<string, keyof typeof VITAL_LABEL> = { "RHR up": "restingHr", "skin temp up": "skinTempDev", "HRV down": "hrv", "respiration up": "resp" };
 
 /** A night's Health Monitor as Home's card reads it: the illness flag, else vitals out of range, else clear; null with no result. */
 export function monitorState(hm: ScoreRow["health_monitor"] | undefined): MonitorState | null {
   if (!hm || hm.reason !== null) return null;
   const out = hm.vitals.filter((v) => v.status === "high" || v.status === "low");
-  return { level: illnessRaised(hm) ? "illness" : out.length ? "flagged" : "clear", names: out.map((v) => VITAL_LABEL[v.key]) };
+  const raised = illnessRaised(hm);
+  const level: MonitorLevel = isStrongIllnessSignal(hm.illness) ? "strong" : raised ? "illness" : out.length ? "flagged" : "clear";
+  const illnessNames = hm.illness.firedSignals.map((s) => FIRED_VITAL[s]).filter((k): k is keyof typeof VITAL_LABEL => !!k).map((k) => VITAL_LABEL[k]);
+  return { level, names: raised && illnessNames.length ? illnessNames : out.map((v) => VITAL_LABEL[v.key]) };
 }
 
 /** Nights back the Health Monitor looks for the level it rose from: a night or two off the band is no new episode. */
@@ -90,15 +96,22 @@ export function strainBody(strain: number, target: { low: number; high: number }
   return i18n.t(strain <= target.high ? "notifications:strainTarget.inside" : "notifications:strainTarget.past", { strain: pct(strain), range });
 }
 
+const vitalNames = (names: string[]) => (names.length > 1 ? i18n.t("notifications:monitor.namesAnd", { list: names.slice(0, -1).join(", "), last: names.at(-1) }) : (names[0] ?? i18n.t("notifications:monitor.oneVital")));
+
 /** Home's monitor card as a notification: the illness signal, or the vitals out of range by name. */
 export function monitorCopy(s: MonitorState): { title: string; body: string } {
+  if (s.level === "strong")
+    return {
+      title: i18n.t("notifications:monitor.strongTitle"),
+      body: i18n.t("notifications:monitor.strongBody", { names: vitalNames(s.names) }),
+    };
   if (s.level === "illness")
     return {
       title: i18n.t("notifications:monitor.illnessTitle"),
       body: i18n.t("notifications:monitor.illnessBody"),
     };
   const n = s.names.length;
-  const names = n > 1 ? i18n.t("notifications:monitor.namesAnd", { list: s.names.slice(0, -1).join(", "), last: s.names[n - 1] }) : (s.names[0] ?? i18n.t("notifications:monitor.oneVital"));
+  const names = vitalNames(s.names);
   const count = n || 1;
   return {
     title: i18n.t("notifications:monitor.title", { count }),
@@ -135,7 +148,8 @@ function monitorAlert(i: SmartInput, day: string): Alert | null {
   if (!i.settings.healthMonitor || !cur || cur.level === "clear" || before == null || RANK[cur.level] <= RANK[before]) return null;
   const m = i.markers;
   if (sentFor(m.monitorDay, day) && m.monitorLevel != null && RANK[m.monitorLevel] >= RANK[cur.level]) return null;
-  return { kind: "health_monitor", ...monitorCopy(cur), url: DEEP_LINK.monitor, day, mark: { monitorDay: day, monitorLevel: cur.level } };
+  const url = cur.level === "flagged" ? DEEP_LINK.monitor : `${DEEP_LINK.illness}?d=${day}`;
+  return { kind: "health_monitor", ...monitorCopy(cur), url, day, mark: { monitorDay: day, monitorLevel: cur.level } };
 }
 
 /**

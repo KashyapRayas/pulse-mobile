@@ -257,6 +257,7 @@
       "health": "Salud",
       "pulseAge": "Pulse Age",
       "monitor": "Health Monitor",
+      "illness": "Análisis de enfermedad",
       "stress": "Stress Monitor",
       "fitness": "Forma física",
       "heartRate": "Frecuencia cardíaca",

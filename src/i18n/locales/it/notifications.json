@@ -20,6 +20,8 @@
   },
   "monitor": {
     "illnessTitle": "Il tuo corpo potrebbe combattere qualcosa",
+    "strongTitle": "Forte segnale di stress corporeo",
+    "strongBody": "{{names}} si sono discostati dalla tua norma. Valuta come ti senti e prendi in considerazione un po’ di riposo.",
     "illnessBody": "Diversi parametri vitali si sono allontanati insieme dal tuo intervallo normale, uno schema che spesso precede il malessere. Valuta una giornata più leggera.",
     "title_one": "{{count}} parametro vitale fuori dal tuo intervallo normale",
     "title_many": "{{count}} di parametri vitali fuori dal tuo intervallo normale",

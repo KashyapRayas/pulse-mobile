@@ -263,6 +263,7 @@
       "health": "Здоровье",
       "pulseAge": "Pulse Age",
       "monitor": "Health Monitor",
+      "illness": "Анализ самочувствия",
       "stress": "Stress Monitor",
       "fitness": "Форма",
       "heartRate": "Пульс",

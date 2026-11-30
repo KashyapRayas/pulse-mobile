@@ -41,6 +41,7 @@ const ICON: Record<SearchCommand["id"], LucideIcon> = {
   health: HeartPulse,
   pulseAge: Sparkles,
   monitor: Stethoscope,
+  illness: HeartPulse,
   stress: Waves,
   fitness: Dumbbell,
   heartRate: Heart,
