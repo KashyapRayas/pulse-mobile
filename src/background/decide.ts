@@ -17,7 +17,7 @@ export type Markers = {
   recoveryDay: string | null;
   cantSyncDay: string | null;
   strainTargetDay: string | null;
-  /** The day of the last Health Monitor alert and the level it reported (a rise to illness that day still goes). */
+  /** The day of the last Health Monitor alert and its level (a same-day rise to illness, then strong, still goes). */
   monitorDay: string | null;
   monitorLevel: MarkedMonitorLevel | null;
   /** The ISO week (`2026-W40`) of the last "Weekly report ready". */

@@ -136,6 +136,8 @@ describe("Health Monitor raised", () => {
     });
     expect(decideSmart({ ...on, monitor: strong, monitorBefore: "strong", markers: markSent(EMPTY_MARKERS, [a]) })).toEqual([]);
     expect(decideSmart({ ...on, monitor: ill, monitorBefore: "strong", markers: markSent(EMPTY_MARKERS, [a]) })).toEqual([]);
+    const raised = decideSmart({ ...on, monitor: ill, monitorBefore: "clear" });
+    expect(decideSmart({ ...on, monitor: strong, monitorBefore: "illness", markers: markSent(EMPTY_MARKERS, raised) })).toHaveLength(1);
   });
 
   it("only on a rise: never repeated while it stays raised, nor when it eases", () => {

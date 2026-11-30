@@ -140,7 +140,7 @@ function strainTargetAlert(i: SmartInput, day: string): Alert | null {
  * IllnessAlertPolicy: only on a rise (clear → vitals out of range → illness), never again while the level holds. The
  * level it rises from is the stored night before rather than a remembered state, so one raised night does not notify
  * again the next day; an unknown night before (a first night, a week off the band) is never a rise (noop's #2586).
- * At most once a day, unless that day's alert was for vitals and the illness signal then joins them.
+ * At most once a day per level, so vitals → illness → strong can escalate without repeating a level already sent.
  */
 function monitorAlert(i: SmartInput, day: string): Alert | null {
   const cur = i.monitor;

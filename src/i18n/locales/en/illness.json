@@ -3,6 +3,7 @@
   "infoTitle": "About Illness insights",
   "infoBody": "Pulse compares resting heart rate, HRV, respiratory rate and skin temperature with your own earlier nights. Two or more changes must agree before a combined illness signal appears. Signal strength describes how unusual the pattern is for you; it is not a diagnosis, a probability of illness, or a measure of disease severity.",
   "view": "View Illness insights",
+  "hubBody": "Personal baseline changes, symptom context and multi-day signal episodes from your Fitbit nights.",
   "monitor": "View Health Monitor",
   "signalStrength": "Signal strength",
   "notSeverity": "Not a probability or severity score",

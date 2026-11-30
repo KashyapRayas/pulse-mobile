@@ -34,7 +34,7 @@ flowchart LR
 - `src/core/algorithms/illnessTimeline.ts` and test: pure strong-signal gate and causal episode grouping.
 - `src/queries/illnessExtras.ts` and test: Pulse-only view model over stored scores, journal entries, and symptom logs. No `Store` interface change.
 - `src/screens/health/IllnessScreen.tsx`, `app/health/illness.tsx`: the new screen and route.
-- `src/screens/health/MonitorScreen.tsx`, `src/screens/home/HomeScreen.tsx`, `src/lib/search.ts`: entry points.
+- `src/screens/health/HealthScreen.tsx`, `src/screens/health/MonitorScreen.tsx`, `src/screens/home/HomeScreen.tsx`, `src/lib/search.ts`: entry points.
 - `src/background/decide.ts`, `src/background/smart.ts`, `src/background/smart.test.ts`: deep links and strong-level escalation using existing local notifications and markers.
 - `src/i18n/locales/en/illness.json`, i18n registration, and notification catalogue entries in the existing translated locales.
 - `docs/design/spec.md`, `docs/learning.md`, and this plan: screen decisions and the SDK 57 local-notification/deep-link choice.
