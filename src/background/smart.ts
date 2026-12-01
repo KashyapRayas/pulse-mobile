@@ -5,6 +5,7 @@
 // copy and the inputs (strain_target, health_monitor, the reports, sleep_planner) are Pulse's own.
 import { isStrongIllnessSignal } from "@/core/algorithms/illnessTimeline";
 import { isoWeek, type Report } from "@/core/algorithms/reports";
+import { illnessSignalLabels } from "@/core/scoring/illness";
 import type { ScoreRow } from "@/data/store";
 import { i18n } from "@/i18n/config";
 import { clock, rangeLabel, valueRange } from "@/lib/format";
@@ -20,7 +21,12 @@ const RANK: Record<MonitorLevel, number> = { clear: 0, flagged: 1, illness: 2, s
 
 export type MonitorState = { level: MonitorLevel; names: string[] };
 
-const FIRED_VITAL: Record<string, keyof typeof VITAL_LABEL> = { "RHR up": "restingHr", "skin temp up": "skinTempDev", "HRV down": "hrv", "respiration up": "resp" };
+const FIRED_VITAL: Record<string, keyof typeof VITAL_LABEL> = {
+  [illnessSignalLabels.restingHR]: "restingHr",
+  [illnessSignalLabels.skinTemp]: "skinTempDev",
+  [illnessSignalLabels.hrv]: "hrv",
+  [illnessSignalLabels.respiration]: "resp",
+};
 
 /** A night's Health Monitor as Home's card reads it: the illness flag, else vitals out of range, else clear; null with no result. */
 export function monitorState(hm: ScoreRow["health_monitor"] | undefined): MonitorState | null {

@@ -1,8 +1,7 @@
 // Pulse-only Illness insights: the stored causal Health Monitor results with symptoms and Recovery context.
 // No rescore and no new stored value: the 30-night chart and 90-night episodes are views over existing rows.
-import type { VitalStatus } from "@/core/algorithms/healthMonitor";
 import { illnessEpisodes, isStrongIllnessSignal, type IllnessEpisode } from "@/core/algorithms/illnessTimeline";
-import { illnessBaselineWindow, illnessMinBaselineNights, mildThreshold, type IllnessResult } from "@/core/scoring/illness";
+import { illnessBaselineWindow, illnessMinBaselineNights, illnessSignalLabels, mildThreshold, type IllnessResult } from "@/core/scoring/illness";
 import type { ScoreRow } from "@/data/store";
 import { i18n } from "@/i18n/config";
 import { dayLabel } from "@/lib/format";
@@ -28,7 +27,6 @@ export type IllnessContributor = {
   delta: number | null;
   deltaPct: number | null;
   contributing: boolean;
-  status: VitalStatus;
   href: string;
 };
 
@@ -67,10 +65,10 @@ const VITALS: {
   detail: string;
   fired: string;
 }[] = [
-  { key: "restingHr", storedUnit: "bpm", format: "int", detail: "rhr", fired: "RHR up" },
-  { key: "hrv", storedUnit: "ms", format: "int", detail: "hrv", fired: "HRV down" },
-  { key: "resp", storedUnit: "rpm", format: "decimal1", detail: "resp", fired: "respiration up" },
-  { key: "skinTempDev", storedUnit: "°C", deviation: true, format: "signed1", detail: "skin", fired: "skin temp up" },
+  { key: "restingHr", storedUnit: "bpm", format: "int", detail: "rhr", fired: illnessSignalLabels.restingHR },
+  { key: "hrv", storedUnit: "ms", format: "int", detail: "hrv", fired: illnessSignalLabels.hrv },
+  { key: "resp", storedUnit: "rpm", format: "decimal1", detail: "resp", fired: illnessSignalLabels.respiration },
+  { key: "skinTempDev", storedUnit: "°C", deviation: true, format: "signed1", detail: "skin", fired: illnessSignalLabels.skinTemp },
 ];
 
 const vitalLabel = (key: IllnessVitalKey) => (key === "skinTempDev" ? i18n.t("health:vital.skinTemp") : VITAL_LABEL[key]);
@@ -121,7 +119,6 @@ function contributors(hm: StoredMonitor | undefined, day: string, today: string)
       delta,
       deltaPct: delta != null && baseline != null && Math.abs(baseline) > 0.01 ? (100 * delta) / Math.abs(baseline) : null,
       contributing: hm?.illness.firedSignals.includes(spec.fired) ?? false,
-      status: reading?.status ?? "no_data",
       href: dayHref(metricHref(spec.detail), day, today),
     };
   });
@@ -222,9 +219,9 @@ export async function getIllnessInsights(day: string, ctx: QueryCtx): Promise<Il
   const recentContext = contextEntries(logged, journal, day, today);
   // Episode context uses the whole 90-night read, while the screen's detailed list is the selected week's entries.
   const episodeContext = logged
-    .filter((r) => r.type === "symptoms")
+    .filter((r) => r.type === "symptoms" && r.day <= day)
     .map((r): IllnessContextEntry => ({ day: r.day, label: r.day, detail: "", kind: "symptoms" }))
-    .concat(journal.filter((r) => r.tag === "illness" && r.value > 0).map((r): IllnessContextEntry => ({ day: r.day, label: r.day, detail: "", kind: "unwell" })));
+    .concat(journal.filter((r) => r.tag === "illness" && r.value > 0 && r.day <= day).map((r): IllnessContextEntry => ({ day: r.day, label: r.day, detail: "", kind: "unwell" })));
 
   return {
     day,

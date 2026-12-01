@@ -71,7 +71,7 @@ function Contributor({ item }: { item: IllnessContributor }) {
     <Press accessibilityRole="link" onPress={() => push(item.href)} className="min-h-20 flex-row items-center gap-3 py-3">
       <View className="min-w-0 flex-1 gap-1">
         <Text className="text-body font-medium">{item.label}</Text>
-        <Text className="text-caption font-medium text-muted-foreground">{delta ?? t("noComparison")}</Text>
+        <Text className="text-caption font-medium text-muted-foreground">{item.metric.value == null ? t("noReading") : (delta ?? t("noComparison"))}</Text>
         <StatusChip tone={item.contributing ? "warning" : "neutral"} className="self-start" textClassName="text-label">
           {item.metric.value == null ? t("unavailable") : item.contributing ? t("contributed") : t("notContributed")}
         </StatusChip>
@@ -122,9 +122,9 @@ function History({ points }: { points: IllnessInsightsVM["trend"] }) {
   );
 }
 
-function Episode({ episode, selectedDay }: { episode: IllnessEpisodeVM; selectedDay: string }) {
+function Episode({ episode, selectedDay, isToday }: { episode: IllnessEpisodeVM; selectedDay: string; isToday: boolean }) {
   const { t } = useTranslation("illness");
-  const ongoing = episode.end === selectedDay;
+  const ongoing = isToday && episode.end === selectedDay;
   return (
     <View className="gap-3 py-3">
       <View className="gap-1">
@@ -142,11 +142,11 @@ function Episode({ episode, selectedDay }: { episode: IllnessEpisodeVM; selected
   );
 }
 
-function Episodes({ episodes, selectedDay }: { episodes: IllnessEpisodeVM[]; selectedDay: string }) {
+function Episodes({ episodes, selectedDay, isToday }: { episodes: IllnessEpisodeVM[]; selectedDay: string; isToday: boolean }) {
   const { t } = useTranslation("illness");
   return (
     <SectionShell variant="card" title={t("episodesTitle")}>
-      {episodes.length ? episodes.map((e, i) => <View key={`${e.start}-${e.end}`} className={cn(i > 0 && "border-t border-border")}><Episode episode={e} selectedDay={selectedDay} /></View>) : <EmptyState body={t("episodesEmpty")} className="py-4" />}
+      {episodes.length ? episodes.map((e, i) => <View key={`${e.start}-${e.end}`} className={cn(i > 0 && "border-t border-border")}><Episode episode={e} selectedDay={selectedDay} isToday={isToday} /></View>) : <EmptyState body={t("episodesEmpty")} className="py-4" />}
       <Text className="mt-3 text-caption font-medium text-muted-foreground">{t("episodesCaption")}</Text>
     </SectionShell>
   );
@@ -180,7 +180,7 @@ function Context({ vm, today }: { vm: IllnessInsightsVM; today: string }) {
       <View className="gap-3">
         <Text className="text-caption font-medium text-muted-foreground">{t("contextCaption")}</Text>
         {vm.context.length ? vm.context.map((entry, i) => (
-          <View key={`${entry.day}-${entry.kind}-${i}`} className="gap-1 border-t border-border pt-3 first:border-t-0 first:pt-0">
+          <View key={`${entry.day}-${entry.kind}-${i}`} className={cn("gap-1", i > 0 && "border-t border-border pt-3")}>
             <Text className="text-body font-medium">{entry.label}</Text>
             <Text className="text-body text-foreground-secondary">{entry.detail}</Text>
           </View>
@@ -258,7 +258,7 @@ export function IllnessScreen() {
           {calibrating && <Setup vm={vm} />}
           <Contributors items={vm.contributors} />
           <History points={vm.trend} />
-          <Episodes episodes={vm.episodes} selectedDay={vm.day} />
+          <Episodes episodes={vm.episodes} selectedDay={vm.day} isToday={vm.isToday} />
         </View>
       }
       footer={

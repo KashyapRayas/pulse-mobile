@@ -684,7 +684,7 @@ Props: `{ variant: "section" | "card"; title: string; info?: { title; body }; ac
 
 - Use **12 px** (`mt-3` or `gap-3`) between a chart/list/primary text block and its explanatory caption or legend.
 - Use **16 px** (`mt-4` or `gap-4`) between the content and a footer button or button group; buttons within that group stay 8 px apart (`gap-2`). In particular, never place an empty-state sentence directly against Log, Check in, Settings, or another action.
-- Use a shared `EmptyState` (`py-8`, or `py-4` for a compact card) for an empty list or text region, not a bare line squeezed between other content. Use `ReasonPlaceholder` for a metric whose reason is known.
+- Use a shared `EmptyState` (`py-8`; `py-4` for a compact card; `py-2` inside a bounded chart placeholder) for an empty list or text region, not a bare line squeezed between other content. Use `ReasonPlaceholder` for a metric whose reason is known.
 - A chart with no values gets an intentional empty state inside its normal chart box, with an icon and copy. A partially empty series keeps its real gaps and its legend. Missing metric rows keep their layout and show `--` plus unavailable/reason copy; they never collapse into an unexplained blank card.
 - Wrap related content in a `View` with the required gap, or put the required margin on the following sibling. Do not add a blanket body gap to `SectionShell`: existing cards already own their spacing and a second gap would double it.
 

@@ -21,7 +21,7 @@
   "monitor": {
     "illnessTitle": "Ton corps lutte peut-être contre quelque chose",
     "strongTitle": "Signal important de sollicitation corporelle",
-    "strongBody": "{{names}} se sont écartés de vos valeurs habituelles. Écoutez votre ressenti et envisagez de vous reposer.",
+    "strongBody": "{{names}} se sont écartés de tes valeurs habituelles. Écoute ton ressenti et envisage de te reposer.",
     "illnessBody": "Plusieurs constantes se sont écartées ensemble de ta plage habituelle, un schéma qui précède souvent un coup de fatigue. Pense à une journée plus tranquille.",
     "title_one": "{{count}} constante hors de ta plage habituelle",
     "title_many": "{{count}} de constantes hors de ta plage habituelle",

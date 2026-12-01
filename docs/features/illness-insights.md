@@ -65,3 +65,4 @@ The halo checkout named by `AGENTS.md` is not present on this machine, so the ex
 5. Enable Health Monitor notifications and background sync; confirm a raised alert opens Illness insights on the correct night, including from a cold start.
 6. Confirm a strong three-vital escalation can follow a raised alert but does not repeat while the strong level holds.
 7. Check the disclaimer and urgent-care guidance, small-screen wrapping, dark/light themes, and English/pseudo-localised layouts.
+8. Check every empty or missing section against the 12/16/8 spacing rules: chart and list captions, unavailable vital rows, the Recovery reason, empty symptoms before its two buttons, empty episodes before their caption, and the full loading placeholders.

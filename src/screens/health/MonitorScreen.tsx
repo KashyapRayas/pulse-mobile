@@ -118,7 +118,7 @@ function IllnessAlert({ href }: { href: string }) {
         <View className="min-w-0 flex-1 gap-0.5">
           <Text className="text-body font-semibold">{t("monitor.illnessTitle")}</Text>
           <Text className="text-body text-foreground-secondary">{t("monitor.illnessBody")}</Text>
-          <TextLink href={href}>{illnessT("view")}</TextLink>
+          <View className="mt-3"><TextLink href={href}>{illnessT("view")}</TextLink></View>
         </View>
       </View>
     </Card>

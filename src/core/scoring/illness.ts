@@ -18,6 +18,14 @@ export const illnessMinBaselineNights = 14;
 
 export type IllnessSignalKey = "restingHR" | "skinTemp" | "hrv" | "respiration";
 
+/** The persisted labels callers map back to their signal keys; changing one is a stored-output change. */
+export const illnessSignalLabels: Record<IllnessSignalKey, string> = {
+  restingHR: "RHR up",
+  skinTemp: "skin temp up",
+  hrv: "HRV down",
+  respiration: "respiration up",
+};
+
 /** z oriented so positive is more illness-like (HRV passes its negated z). `present: false` skips it. */
 export interface SignalReading {
   zIllnessward: number;
@@ -183,10 +191,10 @@ export function illnessFromDays(days: IllnessDay[], journal: Omit<IllnessContext
   const respZ = z((d) => d.resp, illnessSdFloor.respiration);
 
   const labels: Partial<Record<IllnessSignalKey, string>> = {};
-  if (rhrZ != null && rhrZ >= signalZThreshold) labels.restingHR = "RHR up";
-  if (tempZ != null && tempZ >= signalZThreshold) labels.skinTemp = "skin temp up";
-  if (hrvZ != null && -hrvZ >= signalZThreshold) labels.hrv = "HRV down";
-  if (respZ != null && respZ >= signalZThreshold) labels.respiration = "respiration up";
+  if (rhrZ != null && rhrZ >= signalZThreshold) labels.restingHR = illnessSignalLabels.restingHR;
+  if (tempZ != null && tempZ >= signalZThreshold) labels.skinTemp = illnessSignalLabels.skinTemp;
+  if (hrvZ != null && -hrvZ >= signalZThreshold) labels.hrv = illnessSignalLabels.hrv;
+  if (respZ != null && respZ >= signalZThreshold) labels.respiration = illnessSignalLabels.respiration;
 
   const reading = (v: number | null) => (v == null ? null : { zIllnessward: v });
   const result = evaluate(
