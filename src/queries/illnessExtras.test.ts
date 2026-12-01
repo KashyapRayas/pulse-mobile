@@ -73,7 +73,8 @@ describe("getIllnessInsights", () => {
     const empty: QueryCtx = { ...ctx, store };
     const vm = await getIllnessInsights(TODAY, empty);
     expect(vm.status).toMatchObject({ value: null, reason: "awaiting_sleep_sync" });
-    expect(vm.contributors).toEqual([]);
+    expect(vm.contributors).toHaveLength(4);
+    expect(vm.contributors.every((c) => c.metric.value === null && c.baseline === null && !c.contributing)).toBe(true);
     expect(vm.episodes).toEqual([]);
     expect(vm.recovery.value).toBeNull();
   });

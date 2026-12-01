@@ -37,7 +37,7 @@ flowchart LR
 - `src/screens/health/HealthScreen.tsx`, `src/screens/health/MonitorScreen.tsx`, `src/screens/home/HomeScreen.tsx`, `src/lib/search.ts`: entry points.
 - `src/background/decide.ts`, `src/background/smart.ts`, `src/background/smart.test.ts`: deep links and strong-level escalation using existing local notifications and markers.
 - `src/i18n/locales/en/illness.json`, i18n registration, and notification catalogue entries in the existing translated locales.
-- `docs/design/spec.md`, `docs/learning.md`, and this plan: screen decisions and the SDK 57 local-notification/deep-link choice.
+- `docs/design/spec.md`, `AGENTS.md`, `docs/review-standard.md`, `docs/learning.md`, and this plan: spacing and placeholder rules, screen decisions, and the SDK 57 local-notification/deep-link choice.
 
 The halo checkout named by `AGENTS.md` is not present on this machine, so the existing ported implementations are the available reference. New query code stays in a Pulse-only `*Extras.ts` file. SDK 57 notification documentation was checked; the feature uses the existing `expo-notifications` local send and response deep-link flow and adds no permission or package.
 

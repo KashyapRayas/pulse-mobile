@@ -90,6 +90,11 @@ The bundle check is required when the PR touches `babel.config.js`, `metro.confi
   Debt, Sleep Need, Strain Target, Training Load, Stress Monitor).
 - **Look.** Built from `src/ui` shells and kit with NativeWind classes and the tokens. A screen needing a changed view
   model adapts its code, not its look.
+- **Spacing and placeholders (blocking).** `SectionShell` does not gap its body: compose 12 px before captions or
+  legends, 16 px before card actions and 8 px within an action group. Use `EmptyState` for empty lists,
+  `ReasonPlaceholder` for missing metrics, and an intentional chart placeholder inside the normal chart box. Never
+  place empty copy, a placeholder or a chart directly against a button or unrelated text. Binding rules:
+  `docs/design/spec.md` §4.7.
 - **Expo APIs** match SDK 57's docs (`https://docs.expo.dev/versions/v57.0.0/`), not memory.
 
 ### Tests and docs

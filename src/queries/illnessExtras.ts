@@ -103,9 +103,9 @@ function baselineNights(rows: readonly ScoreRow[], day: string): number {
   return Math.min(illnessMinBaselineNights, Math.max(count("restingHr"), count("hrv")));
 }
 
-function contributors(hm: StoredMonitor, day: string, today: string): IllnessContributor[] {
+function contributors(hm: StoredMonitor | undefined, day: string, today: string): IllnessContributor[] {
   return VITALS.map((spec) => {
-    const reading = hm.vitals.find((v) => v.key === spec.key);
+    const reading = hm?.vitals.find((v) => v.key === spec.key);
     const q = quantity(spec.storedUnit);
     const convert = (value: number) => shownValue(spec.storedUnit, value, spec.deviation);
     const value = reading?.value != null ? convert(reading.value) : null;
@@ -120,7 +120,7 @@ function contributors(hm: StoredMonitor, day: string, today: string): IllnessCon
       baseline,
       delta,
       deltaPct: delta != null && baseline != null && Math.abs(baseline) > 0.01 ? (100 * delta) / Math.abs(baseline) : null,
-      contributing: hm.illness.firedSignals.includes(spec.fired),
+      contributing: hm?.illness.firedSignals.includes(spec.fired) ?? false,
       status: reading?.status ?? "no_data",
       href: dayHref(metricHref(spec.detail), day, today),
     };
@@ -218,7 +218,7 @@ export async function getIllnessInsights(day: string, ctx: QueryCtx): Promise<Il
   const timeline = rows.map((r) => ({ day: r.day, result: r.health_monitor?.reason === null ? r.health_monitor.illness : null }));
   const episodes = illnessEpisodes(timeline);
   const currentEpisode = episodes.find((e) => e.start <= day && e.end >= day);
-  const cs = hm?.reason === null ? contributors(hm, day, today) : [];
+  const cs = contributors(hm?.reason === null ? hm : undefined, day, today);
   const recentContext = contextEntries(logged, journal, day, today);
   // Episode context uses the whole 90-night read, while the screen's detailed list is the selected week's entries.
   const episodeContext = logged
