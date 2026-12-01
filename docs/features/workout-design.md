@@ -35,7 +35,8 @@ flowchart LR
 ## Files
 
 - `src/screens/workout/StartActivityScreen.tsx`: rebuilt on `TaskPage` (ground, detail header, pinned footer) with
-  `Button`, `Card`, `TextField variant="search"`, `TaskSection`, `Segmented`-style rows; the `LiveHeartRate` pieces
+  `Button`, `Card`, `TextField variant="search"`, `TaskSection`, the kit's row titles and a check on the current sport;
+  the `LiveHeartRate` pieces
   (`BeatingHeart`, `LivePill`, `LiveTrace`) for the hero; `EmptyState` for a picker with no match.
 - `src/screens/workout/LiveActivityScreen.tsx`: `ScreenScroll` + `HeaderFrame` for the header and tabs, `Card` for the
   heart-rate and stats content, `Button` for the foot, `TYPE` roles for the labels; the strain dial and the zone rows
