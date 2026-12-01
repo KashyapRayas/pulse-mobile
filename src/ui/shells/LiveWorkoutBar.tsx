@@ -1,10 +1,14 @@
 // While a workout records, a slim bar over the tab bar: the activity, its time and the bpm, one tap back into it.
-// WHOOP locks the app to its live screen; its members ask for exactly this minimised form instead.
+// WHOOP locks the app to its live screen; its members ask for exactly this minimised form instead. It is a card
+// floating over the page like the tab bar's own chrome, and recording shows as state (the red live dot), not as a
+// strain-coloured surface: docs/features/workout-design.md.
 import { useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { ChevronUp, Heart } from "lucide-react-native";
 import { i18n } from "@/i18n/config";
 import { workoutRecorder } from "@/live/workoutRecorder";
+import { CARD_CLASS, CardFill, useCardStyle } from "../Card";
+import { Icon } from "../Icon";
 import { push } from "../navigate";
 import { Press } from "../Press";
 import { Text } from "../Text";
@@ -18,6 +22,7 @@ const clock = (ms: number) => {
 
 export function LiveWorkoutBar() {
   const { c } = useTheme();
+  const shadow = useCardStyle();
   const active = useSyncExternalStore(workoutRecorder.subscribe, () => workoutRecorder.getSnapshot().active, () => workoutRecorder.getSnapshot().active);
   if (!active) return null;
   const paused = active.status !== "recording";
@@ -28,20 +33,22 @@ export function LiveWorkoutBar() {
       accessibilityLabel={i18n.t("workouts:live.open", { name })}
       onPress={() => push("/workout/live")}
       activeScale={0.98}
-      className={paused ? "h-12 flex-row items-center gap-3 rounded-2xl bg-secondary px-4" : "h-12 flex-row items-center gap-3 rounded-2xl bg-strain px-4"}
+      className={`${CARD_CLASS} h-12 flex-row items-center gap-3 px-4`}
+      style={shadow}
     >
-      <View className={paused ? "size-2 rounded-full bg-warning" : "size-2 rounded-full bg-on-strain"} />
-      <Text className={paused ? "flex-1 text-meta font-medium tracking-normal text-foreground" : "flex-1 text-meta font-medium tracking-normal text-on-strain"} numberOfLines={1}>
+      <CardFill />
+      <View className="size-2 rounded-full" style={{ backgroundColor: paused ? c.warning : c["recovery-red-text"] }} />
+      <Text className="flex-1 text-meta font-medium tracking-normal text-foreground" numberOfLines={1}>
         {paused ? i18n.t("workouts:live.pausedBar", { name }) : name}
       </Text>
       {!paused && active.lastBpm !== null && (
         <View className="flex-row items-center gap-1">
-          <Heart size={14} color={c["on-strain"]} fill={c["on-strain"]} />
-          <Text className="font-numeric text-body font-bold text-on-strain">{active.lastBpm}</Text>
+          <Icon icon={Heart} size={14} tone="recovery-red" strokeWidth={2} />
+          <Text className="font-numeric text-body font-bold text-foreground">{active.lastBpm}</Text>
         </View>
       )}
-      <Text className={paused ? "font-numeric text-body font-bold tabular-nums text-foreground" : "font-numeric text-body font-bold tabular-nums text-on-strain"}>{clock(active.activeMs)}</Text>
-      <ChevronUp size={18} color={paused ? c.foreground : c["on-strain"]} />
+      <Text className="font-numeric text-body font-bold tabular-nums text-foreground">{clock(active.activeMs)}</Text>
+      <Icon icon={ChevronUp} size={18} tone="foreground" />
     </Press>
   );
 }

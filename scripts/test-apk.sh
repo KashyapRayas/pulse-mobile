@@ -54,7 +54,7 @@ publish() {
   local apk=${1:?usage: scripts/test-apk.sh publish <apk> [notes-file]}
   local notes=${2:-}
   [ -f "$apk" ] || die "no such APK: $apk"
-  local sha tag body
+  local sha tag body url link
   sha=$(git -C "$ROOT" rev-parse HEAD)
   tag="test-$slug-$short"
   body=$(mktemp)
@@ -69,7 +69,14 @@ publish() {
   gh release create "$tag" "$apk" --repo "$REPO" --prerelease --latest=false \
     --title "Test build: $branch ($short)" --notes-file "$body" >/dev/null
   rm -f "$body"
-  gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[0].url'
+  url=$(gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[0].url')
+  # The link is read out to the owner and tapped on a phone. GitHub answers the asset path with a redirect to the file,
+  # so `-L` follows it; a mistyped owner or tag is a 404 and fails here, not in the message.
+  curl -fsSIL --max-time 30 "$url" >/dev/null || die "the download link does not resolve: $url"
+  # Written next to the APK as well, so the session shares exactly what GitHub serves instead of retyping it.
+  link="$OUT/test-apk-$slug-$short-link.txt"
+  printf '%s\n' "$url" > "$link"
+  echo "$url"
 }
 
 clean() {
@@ -81,7 +88,7 @@ clean() {
     while read -r tag; do
       gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag && echo "deleted $tag"
     done
-  rm -f "$OUT"/pulse-fork-"$s"-*.apk
+  rm -f "$OUT"/pulse-fork-"$s"-*.apk "$OUT"/test-apk-"$s"-*-link.txt
 }
 
 case ${1:-} in

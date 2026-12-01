@@ -1,20 +1,31 @@
-// Start an activity `/workout/start` (docs/workout-tracker/whoop-ui.md § Pre-start, reference/prestart-android.jpg):
-// X, the sport and a caret over a dark blue gradient; the live heart rate in a blue bubble that beats with it; a white
-// sheet with the Strain Target row and the START ACTIVITY pill. The caret opens the picker.
-import { valueRange } from "@/lib/format";
+// Start an activity `/workout/start` (docs/workout-tracker/whoop-ui.md § Pre-start; the look is docs/features/workout-design.md):
+// WHOOP's flow on Pulse's kit. The task page's ground and header carry Back, the sport and the caret; the body is the
+// app's live heart-rate hero (the beating heart, the bpm, the Live pill and the last two minutes, as Health › Heart rate
+// draws them), the band to connect to when it is not live, and one card for the Strain Target. The primary button pins
+// to the foot like every task page's. The caret opens the sport picker.
+import { MISSING, valueRange } from "@/lib/format";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Animated, Linking, ScrollView, TextInput, useWindowDimensions, View } from "react-native";
-import { Switch } from "@/screens/settings/controls";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Linking, Pressable, View } from "react-native";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronUp, Heart, Search, X } from "lucide-react-native";
+import { Check, ChevronDown, ChevronUp, Search, X } from "lucide-react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { arcPath } from "@/ui/charts/geometry";
-import { Gradient } from "@/ui/Gradient";
-import { HeaderButton } from "@/ui/shells/Header";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
+import { cn } from "@/ui/cn";
+import { Divided } from "@/ui/Divided";
+import { Icon } from "@/ui/Icon";
+import { BeatingHeart, LivePill, LiveTrace } from "@/ui/metrics/LiveHeartRate";
+import { CAPTION } from "@/ui/metrics/primitives";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
+import { TYPE } from "@/ui/type";
+import { EmptyState } from "@/ui/shells/EmptyState";
+import { HeaderButton } from "@/ui/shells/Header";
+import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
+import { Switch, TextField } from "@/screens/settings/controls";
+import { FormAlert } from "@/screens/log/fields";
 import { queryCtx, useApp } from "@/state/app";
 import { useLiveBle } from "@/state/liveBle";
 import { workoutRecorder } from "@/live/workoutRecorder";
@@ -25,18 +36,15 @@ import { haptic } from "@/ui/haptics";
 import { zonePosition } from "@/live/activityView";
 import { workoutNativeAvailable } from "../../../modules/pulse-workouts";
 import { useTheme } from "@/ui/theme";
-import { cn } from "@/ui/cn";
-import { ACTIVITY_GLYPH, activityName, CAPS, usePulse } from "./activityKit";
-import { TYPE } from "@/ui/type";
+import { ACTIVITY_GLYPH, activityName } from "./activityKit";
+import { matchesQuery, recentTypes, sortedTypes } from "./picker";
 
 export function StartActivityScreen() {
   const { t } = useTranslation("workouts");
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const state = useSyncExternalStore(workoutRecorder.subscribe, workoutRecorder.getSnapshot, workoutRecorder.getSnapshot);
   const band = useLiveBle();
   const profile = useApp((s) => s.profile);
-  const recent = useMemo(() => [...new Set(state.history.filter((w) => !w.manual).map((w) => w.type))].slice(0, 4), [state.history]);
+  const recent = useMemo(() => recentTypes(state.history), [state.history]);
   // The last sport by default, as WHOOP opens on the most recent one.
   const [picked, setPicked] = useState<WorkoutType | null>(null);
   const type = picked ?? recent[0] ?? "walk";
@@ -48,8 +56,6 @@ export function StartActivityScreen() {
   const startingRef = useRef(false);
   const [starting, setStarting] = useState(false);
   const live = band.status === "live" && band.bpm !== null;
-  const scale = usePulse(live ? band.bpm : null);
-  const { c } = useTheme();
 
   useEffect(() => { void workoutRecorder.refresh(); }, []);
   useEffect(() => {
@@ -74,69 +80,105 @@ export function StartActivityScreen() {
       setStarting(false);
     }
   };
-  const halo = width * 0.56;
-  const disc = width * 0.33;
-  const Glyph = ACTIVITY_GLYPH[type];
+
   const target = start?.target ?? null;
-
   const ready = live && !!start && !state.busy && !starting && workoutNativeAvailable;
-  return (
-    <View className="flex-1 bg-background">
-      <Gradient from={c["strain-band-4"]} to={c.background} angle="y" />
-      {/* Header: X, the sport and its caret (the picker). */}
-      {/* Clear over the gradient, so the blue runs up under the status bar with no band; solid while the picker shows. */}
-      <View className={picking ? "bg-background" : undefined} style={{ paddingTop: insets.top }}>
-        <View className="h-16 flex-row items-center gap-3 px-3">
-          <HeaderButton accessibilityRole="button" accessibilityLabel={t("start.close")} onPress={() => router.back()}>
-            <X size={22} color={c.foreground} strokeWidth={2} />
-          </HeaderButton>
-          <Press accessibilityRole="button" accessibilityLabel={t("start.choose", { name: activityName(type) })} onPress={() => setPicking((p) => !p)} className="flex-1 flex-row items-center">
-            <Glyph size={26} color={c.foreground} strokeWidth={2} />
-            <Text className={cn("ml-3 flex-1 text-body text-foreground", CAPS)}>{activityName(type)}</Text>
-            {picking ? <ChevronUp size={24} color={c.foreground} /> : <ChevronDown size={24} color={c.foreground} />}
-          </Press>
-        </View>
-      </View>
+  const caret = (
+    <HeaderButton accessibilityRole="button" accessibilityLabel={t("start.choose", { name: activityName(type) })} onPress={() => setPicking((p) => !p)}>
+      <Icon icon={picking ? ChevronUp : ChevronDown} size={20} tone="foreground" strokeWidth={2} />
+    </HeaderButton>
+  );
 
-      {picking ? (
+  if (picking)
+    return (
+      <TaskPage title={activityName(type)} action={caret}>
         <Picker type={type} recent={recent} onPick={(k) => { setPicked(k); setPicking(false); }} />
-      ) : (
-        <>
-          {/* The heart-rate bubble: a translucent halo and the solid disc, beating with the heart. */}
-          <View className="flex-1 items-center justify-center">
-            <Animated.View className="items-center justify-center bg-strain/20" style={{ width: halo, height: halo, borderRadius: halo / 2, transform: [{ scale }] }}>
-              <View className="items-center justify-center bg-strain" style={{ width: disc, height: disc, borderRadius: disc / 2 }} accessibilityLabel={live ? t("start.bpmA11y", { bpm: band.bpm }) : t("start.noBpm")}>
-                <Heart size={22} color={c["on-strain"]} fill={c["on-strain"]} />
-                <Text className="font-numeric font-bold text-on-strain" style={{ fontSize: disc * 0.36, lineHeight: disc * 0.42 }}>{live ? band.bpm : "--"}</Text>
-                {/* The zone, as the live Heart Rate tab's disc shows it. */}
-                {live && start && <Text className="text-meta font-semibold text-on-strain/80">{t("live.zone", { zone: zonePosition(band.bpm!, start.strainSetup.maxHr).zone })}</Text>}
-              </View>
-            </Animated.View>
-            {!live && <Connect band={band} />}
-          </View>
+      </TaskPage>
+    );
 
-          {/* The sheet, on Pulse's card: the Strain Target row, then START ACTIVITY. */}
-          <View className="rounded-t-3xl bg-card" style={{ paddingBottom: insets.bottom + 16 }}>
-            <View className="items-center pt-3"><View className="h-1 w-10 rounded-full bg-foreground/20" /></View>
-            <View className="mx-4 mt-3 h-16 flex-row items-center rounded-2xl bg-secondary px-4">
-              <TargetRing value={target?.[0] ?? null} on={targetOn} />
-              <View className="ml-3 flex-1">
-                <Text className={cn("text-caption text-muted-foreground", CAPS)}>{t("start.strainTarget")}</Text>
-                <Text className="font-numeric text-value font-bold leading-6 tabular-nums text-foreground">{target ? valueRange(Math.round(target[0]), `${Math.round(target[1])}%`) : "--"}</Text>
-              </View>
-              <Switch value={targetOn && !!target} disabled={!target} onValueChange={setTargetOn} label={t("start.strainTarget")} />
-            </View>
-            <View className="px-4 pt-4">
-              {!!state.error && <Text accessibilityLiveRegion="assertive" className="mb-3 text-center text-meta text-destructive">{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</Text>}
-              {state.error === "notificationPermission" && <Press onPress={() => void Linking.openSettings()} className="mb-3 items-center"><Text className={cn("text-caption text-strain", CAPS)}>{t("recorder.notificationSettings")}</Text></Press>}
-              <Press accessibilityRole="button" disabled={!ready} onPress={() => void begin()} className={cn("h-14 items-center justify-center rounded-full bg-strain", !ready && "opacity-45")}>
-                <Text className={cn("text-meta text-on-strain", CAPS)}>{t(state.busy ? "start.starting" : "start.start")}</Text>
-              </Press>
-            </View>
-          </View>
+  return (
+    <TaskPage
+      title={activityName(type)}
+      action={caret}
+      footer={
+        <>
+          {!!state.error && (
+            <FormAlert>{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</FormAlert>
+          )}
+          {state.error === "notificationPermission" && (
+            <Button variant="ghost" onPress={() => void Linking.openSettings()}>{t("recorder.notificationSettings")}</Button>
+          )}
+          <Button disabled={!ready} onPress={() => void begin()}>{t(state.busy ? "start.starting" : "start.start")}</Button>
         </>
-      )}
+      }
+    >
+      <View className="gap-6 pt-2">
+        <HeartHero band={band} maxHr={start?.strainSetup.maxHr ?? null} />
+        {!live && <Connect band={band} />}
+        <Card className="px-4">
+          <View className="flex-row items-center gap-3">
+            <TargetRing value={target?.[0] ?? null} on={targetOn} />
+            <View className="min-w-0 flex-1">
+              <Text className={TYPE.rowTitle}>{t("start.strainTarget")}</Text>
+              <Text className="font-numeric text-value font-semibold text-foreground">
+                {target ? valueRange(Math.round(target[0]), `${Math.round(target[1])}%`) : MISSING}
+              </Text>
+            </View>
+            <Switch value={targetOn && !!target} disabled={!target} onValueChange={setTargetOn} label={t("start.strainTarget")} />
+          </View>
+        </Card>
+      </View>
+    </TaskPage>
+  );
+}
+
+/** The live heart rate as the rest of the app draws it: a beating heart, the bpm at the giant step, the Live pill, the zone and the last two minutes. */
+function HeartHero({ band, maxHr }: { band: ReturnType<typeof useLiveBle>; maxHr: number | null }) {
+  const { t } = useTranslation("workouts");
+  const live = band.status === "live" && band.bpm !== null;
+  const bpm = live ? band.bpm : null;
+  return (
+    <View className="w-full items-center gap-3 py-4">
+      <View
+        accessible
+        accessibilityLabel={bpm === null ? t("start.noBpm") : t("start.bpmA11y", { bpm })}
+        className="flex-row items-center gap-3"
+      >
+        <BeatingHeart bpm={bpm ?? 60} live={live} size={30} />
+        <Text className="font-numeric text-giant font-bold text-foreground">
+          {bpm === null ? MISSING : bpm}
+          <Text className="font-numeric text-value font-semibold text-foreground-secondary">{" "}{t("live.bpm")}</Text>
+        </Text>
+      </View>
+      {live && <LivePill name={band.device?.name ?? null} className="self-center" />}
+      {bpm !== null && maxHr !== null && <Text className={CAPTION}>{t("live.zone", { zone: zonePosition(bpm, maxHr).zone })}</Text>}
+      {live && <LiveTrace history={band.history} />}
     </View>
+  );
+}
+
+/** Without a live band: the hint, the bands Pulse remembers, and the search (the hero's "--" says why). */
+function Connect({ band }: { band: ReturnType<typeof useLiveBle> }) {
+  const { t } = useTranslation("workouts");
+  const known = [band.remembered, ...band.found].filter((d, i, all): d is NonNullable<typeof d> => !!d && all.findIndex((x) => x?.id === d.id) === i);
+  const busy = band.status === "connecting" || band.status === "scanning";
+  return (
+    <Card className="gap-3 px-4">
+      <Text className={TYPE.rowSub}>{band.status === "connecting" ? t("start.connecting") : t("recorder.sharingHint")}</Text>
+      {known.length > 0 && (
+        <View className="gap-2">
+          {known.map((d) => (
+            <Button key={d.id} variant="outline" disabled={busy} onPress={() => void band.connect(d.id)}>
+              {d.name ?? t("recorder.sensor")}
+            </Button>
+          ))}
+        </View>
+      )}
+      <Button variant="secondary" disabled={busy} onPress={() => void band.scan()}>
+        {t(band.status === "scanning" ? "recorder.scanning" : "recorder.findSensor")}
+      </Button>
+      {!!band.error && <Text accessibilityLiveRegion="polite" className="text-meta text-recovery-red-text">{band.error}</Text>}
+    </Card>
   );
 }
 
@@ -153,62 +195,54 @@ function TargetRing({ value, on }: { value: number | null; on: boolean }) {
   );
 }
 
-/** Without a live band: find it, or tap a remembered or found one (the bubble's "--" says why). */
-function Connect({ band }: { band: ReturnType<typeof useLiveBle> }) {
-  const { t } = useTranslation("workouts");
-  const known = [band.remembered, ...band.found].filter((d, i, all): d is NonNullable<typeof d> => !!d && all.findIndex((x) => x?.id === d.id) === i);
-  const busy = band.status === "connecting" || band.status === "scanning";
-  return (
-    <View className="mt-8 w-full items-center gap-3 px-8">
-      <Text className="text-center text-meta text-muted-foreground">{band.status === "connecting" ? t("start.connecting") : t("recorder.sharingHint")}</Text>
-      {known.map((d) => (
-        <Press key={d.id} accessibilityRole="button" disabled={busy} onPress={() => void band.connect(d.id)} className={cn("h-11 w-full items-center justify-center rounded-full border border-foreground", busy && "opacity-50")}>
-          <Text className={cn("text-meta text-foreground", CAPS)}>{d.name ?? t("recorder.sensor")}</Text>
-        </Press>
-      ))}
-      <Press accessibilityRole="button" disabled={busy} onPress={() => void band.scan()} className="h-11 items-center justify-center px-4">
-        <Text className={cn("text-meta text-strain", CAPS)}>{t(band.status === "scanning" ? "recorder.scanning" : "recorder.findSensor")}</Text>
-      </Press>
-      {!!band.error && <Text className="text-center text-meta text-destructive">{band.error}</Text>}
-    </View>
-  );
-}
-
-/** The sport list under the header (reference/picker-android.jpg): search, MOST RECENT, ALL A-Z. */
+/** The sports under a search field: MOST RECENT over ALL A-Z, as the kit's task pages list a group. */
 function Picker({ type, recent, onPick }: { type: WorkoutType; recent: WorkoutType[]; onPick: (t: WorkoutType) => void }) {
   const { t } = useTranslation("workouts");
-  const { c } = useTheme();
   const [q, setQ] = useState("");
-  const all = [...WORKOUT_TYPES].sort((a, b) => activityName(a).localeCompare(activityName(b)));
-  const match = (k: WorkoutType) => activityName(k).toLowerCase().includes(q.trim().toLowerCase());
+  const all = useMemo(() => sortedTypes(WORKOUT_TYPES, activityName), []);
+  const shown = all.filter((k) => matchesQuery(activityName(k), q));
   return (
-    <ScrollView className="flex-1 bg-background" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      <View className="mx-4 mt-3 h-11 flex-row items-center rounded-xl bg-card px-3">
-        <Search size={18} color={c["muted-foreground"]} />
-        <TextInput value={q} onChangeText={setQ} placeholder={t("start.search")} placeholderTextColor={c["muted-foreground"]} className="ml-2 flex-1 text-body text-foreground" accessibilityLabel={t("start.search")} />
-      </View>
-      {!q && recent.length > 0 && <><PickerHeading label={t("start.recent")} />{recent.map((k) => <PickerRow key={`r-${k}`} k={k} on={k === type} onPick={onPick} />)}</>}
-      <PickerHeading label={t("start.all")} />
-      {all.filter(match).map((k) => <PickerRow key={k} k={k} on={k === type} onPick={onPick} />)}
-    </ScrollView>
+    <View className="pt-2">
+      <TextField
+        variant="search"
+        accessibilityLabel={t("start.search")}
+        placeholder={t("start.search")}
+        value={q}
+        onChangeText={setQ}
+        returnKeyType="search"
+        autoCapitalize="none"
+        left={
+          <View className="w-11 justify-center pl-4" pointerEvents="none">
+            <Icon icon={Search} size={20} tone="muted-foreground" />
+          </View>
+        }
+        right={
+          q ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t("start.clearSearch")} hitSlop={8} onPress={() => setQ("")} className="size-11 items-center justify-center">
+              <Icon icon={X} size={18} tone="muted-foreground" />
+            </Pressable>
+          ) : undefined
+        }
+      />
+      {!q && recent.length > 0 && (
+        <>
+          <View className="mt-4"><TaskSection>{t("start.recent")}</TaskSection></View>
+          <Divided>{recent.map((k) => <PickerRow key={`r-${k}`} k={k} on={k === type} onPick={onPick} />)}</Divided>
+        </>
+      )}
+      <View className="mt-4"><TaskSection>{t("start.all")}</TaskSection></View>
+      <Divided>{shown.map((k) => <PickerRow key={k} k={k} on={k === type} onPick={onPick} />)}</Divided>
+      {shown.length === 0 && <EmptyState body={t("start.noMatch", { query: q.trim() })} />}
+    </View>
   );
 }
 
 function PickerRow({ k, on, onPick }: { k: WorkoutType; on: boolean; onPick: (t: WorkoutType) => void }) {
-  const { c } = useTheme();
-  const Glyph = ACTIVITY_GLYPH[k];
   return (
-    <Press accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => onPick(k)} className="h-14 flex-row items-center px-5">
-      <View className="w-9 items-center"><Glyph size={24} color={on ? c.strain : c.foreground} strokeWidth={2} /></View>
-      <Text className={cn("ml-4 text-meta", CAPS, on ? "text-strain" : "text-foreground")}>{activityName(k)}</Text>
+    <Press accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onPick(k)} className="min-h-13 flex-row items-center gap-3 py-2">
+      <Icon icon={ACTIVITY_GLYPH[k]} size={20} tone={on ? "foreground" : "muted-foreground"} />
+      <Text className={cn(TYPE.rowTitle, "min-w-0 flex-1")} numberOfLines={1}>{activityName(k)}</Text>
+      {on && <Icon icon={Check} size={18} tone="foreground" strokeWidth={2} />}
     </Press>
-  );
-}
-
-function PickerHeading({ label }: { label: string }) {
-  return (
-    <View className="mt-3 flex-row items-center px-5">
-      <Text accessibilityRole="header" className={TYPE.group}>{label}</Text>
-    </View>
   );
 }
