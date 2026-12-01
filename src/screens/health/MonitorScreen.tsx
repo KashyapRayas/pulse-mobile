@@ -27,6 +27,7 @@ import { HeartRhythm } from "./HeartRhythm";
 import { MONITOR_INFO } from "./info";
 import { VitalTiles, VitalTilesSkeleton } from "./VitalTiles";
 import { BloodPressureCard } from "./BloodPressureCard";
+import { CardButton, TextLink } from "./CardButton";
 
 const CHIP = {
   within: { tone: "optimal", key: "monitor.within" },
@@ -103,9 +104,10 @@ function Count({ count }: { count: MonitorVM["count"] }) {
   );
 }
 
-function IllnessAlert() {
+function IllnessAlert({ href }: { href: string }) {
   const { c } = useTheme();
   const { t } = useTranslation("health");
+  const { t: illnessT } = useTranslation("illness");
   return (
     <Card ring={c["alert-ring"]} className="flex-row gap-3 px-4 py-3">
       {/* min-w-0 flex-1: the card's width, so the sentence wraps in it (an auto-width row would size it to its content). */}
@@ -116,6 +118,7 @@ function IllnessAlert() {
         <View className="min-w-0 flex-1 gap-0.5">
           <Text className="text-body font-semibold">{t("monitor.illnessTitle")}</Text>
           <Text className="text-body text-foreground-secondary">{t("monitor.illnessBody")}</Text>
+          <View className="mt-3"><TextLink href={href}>{illnessT("view")}</TextLink></View>
         </View>
       </View>
     </Card>
@@ -124,6 +127,7 @@ function IllnessAlert() {
 
 export function MonitorScreen() {
   const { t } = useTranslation("health");
+  const { t: illnessT } = useTranslation("illness");
   const { data, error, reload } = useDayScreen("monitor", getMonitor);
   if (!data) return error ? <ErrorView detail retry={reload} /> : <MonitorLoading />;
   const { vm, d, today } = data;
@@ -133,7 +137,7 @@ export function MonitorScreen() {
       dateSwitcher={{ mode: "day" }}
       info={MONITOR_INFO}
       hero={<Count count={vm.count} />}
-      summary={vm.illness && <IllnessAlert />}
+      summary={vm.illness && <IllnessAlert href={dayHref("/health/illness", d, today)} />}
       bodySkeleton={readingsSkeleton()}
       primary={
         <View className="gap-8">
@@ -147,6 +151,7 @@ export function MonitorScreen() {
       }
       footer={
         <View className="gap-8">
+          <CardButton href={dayHref("/health/illness", d, today)}>{illnessT("view")}</CardButton>
           {/* ECG and irregular rhythm notifications come only from the Google Health API, which Pulse no longer reads:
               Health Connect has neither, so the section shows only if an older import left readings. */}
           {(vm.heartRhythm.ecg.length > 0 || vm.heartRhythm.irn.count > 0) && (

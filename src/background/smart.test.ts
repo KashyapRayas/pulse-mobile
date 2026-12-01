@@ -120,7 +120,24 @@ describe("Health Monitor raised", () => {
     const three = monitorCopy({ level: "flagged", names: ["Resting heart rate", "Heart rate variability", "Skin temperature"] });
     expect(three.title).toBe("3 vitals outside your normal range");
     expect(three.body).toBe("Resting heart rate, Heart rate variability and Skin temperature are outside your usual range. This can be an early sign of illness or heavy strain.");
-    expect(decideSmart({ ...on, monitor: ill, monitorBefore: "clear" })[0].title).toBe("Your body may be fighting something");
+    const alert = decideSmart({ ...on, monitor: ill, monitorBefore: "clear" })[0];
+    expect(alert.title).toBe("Your body may be fighting something");
+    expect(alert.url).toBe("pulse://health/illness?d=2026-10-07");
+  });
+
+  it("escalates to a named strong body-strain signal once, opening its illness timeline", () => {
+    const strong = { level: "strong" as const, names: ["Resting heart rate", "Heart rate variability", "Respiratory rate"] };
+    const [a] = decideSmart({ ...on, monitor: strong, monitorBefore: "illness" });
+    expect(a).toMatchObject({
+      title: "Strong body-strain signal",
+      body: "Resting heart rate, Heart rate variability and Respiratory rate moved away from your normal together. Check how you feel and consider rest.",
+      url: "pulse://health/illness?d=2026-10-07",
+      mark: { monitorDay: TODAY, monitorLevel: "strong" },
+    });
+    expect(decideSmart({ ...on, monitor: strong, monitorBefore: "strong", markers: markSent(EMPTY_MARKERS, [a]) })).toEqual([]);
+    expect(decideSmart({ ...on, monitor: ill, monitorBefore: "strong", markers: markSent(EMPTY_MARKERS, [a]) })).toEqual([]);
+    const raised = decideSmart({ ...on, monitor: ill, monitorBefore: "clear" });
+    expect(decideSmart({ ...on, monitor: strong, monitorBefore: "illness", markers: markSent(EMPTY_MARKERS, raised) })).toHaveLength(1);
   });
 
   it("only on a rise: never repeated while it stays raised, nor when it eases", () => {
@@ -152,6 +169,7 @@ describe("Health Monitor raised", () => {
     expect(monitorState(hm())).toEqual({ level: "clear", names: [] });
     expect(monitorState(hm({ restingHr: "high", hrv: "low" }))).toEqual({ level: "flagged", names: ["Resting heart rate", "Heart rate variability"] });
     expect(monitorState(hm({ restingHr: "high" }, { level: "raised", score: 60, signalCount: 2 }))?.level).toBe("illness");
+    expect(monitorState(hm({ restingHr: "high", hrv: "low", resp: "high" }, { level: "raised", score: 80, signalCount: 3, firedSignals: ["RHR up", "HRV down", "respiration up"] }))).toEqual({ level: "strong", names: ["Resting heart rate", "Heart rate variability", "Respiratory rate"] });
     // A logged illness counts once the signal agrees with it (two signals, score 50+).
     expect(monitorState(hm({}, { level: "alreadyUnwell", score: 55, signalCount: 2 }))?.level).toBe("illness");
     expect(monitorState(hm({}, { level: "alreadyUnwell", score: 30, signalCount: 1 }))?.level).toBe("clear");

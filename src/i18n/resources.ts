@@ -10,6 +10,7 @@ import enSleep from "./locales/en/sleep.json";
 import enRecovery from "./locales/en/recovery.json";
 import enStrain from "./locales/en/strain.json";
 import enHealth from "./locales/en/health.json";
+import enIllness from "./locales/en/illness.json";
 import enJournal from "./locales/en/journal.json";
 import enTrends from "./locales/en/trends.json";
 import enNutrition from "./locales/en/nutrition.json";
@@ -180,7 +181,7 @@ import itUi from "./locales/it/ui.json";
 import itCoachTools from "./locales/it/coachTools.json";
 
 export const resources = {
-  "en": { widgets: enWidgets, workouts: enWorkouts, common: enCommon, reasons: enReasons, metrics: enMetrics, home: enHome, sleep: enSleep, recovery: enRecovery, strain: enStrain, health: enHealth, journal: enJournal, trends: enTrends, nutrition: enNutrition, goals: enGoals, reports: enReports, coach: enCoach, settings: enSettings, onboarding: enOnboarding, more: enMore, howItWorks: enHowItWorks, notifications: enNotifications, errors: enErrors, ui: enUi, coachTools: enCoachTools },
+  "en": { widgets: enWidgets, workouts: enWorkouts, common: enCommon, reasons: enReasons, metrics: enMetrics, home: enHome, sleep: enSleep, recovery: enRecovery, strain: enStrain, health: enHealth, illness: enIllness, journal: enJournal, trends: enTrends, nutrition: enNutrition, goals: enGoals, reports: enReports, coach: enCoach, settings: enSettings, onboarding: enOnboarding, more: enMore, howItWorks: enHowItWorks, notifications: enNotifications, errors: enErrors, ui: enUi, coachTools: enCoachTools },
   "de": { common: deCommon, reasons: deReasons, metrics: deMetrics, home: deHome, sleep: deSleep, recovery: deRecovery, strain: deStrain, health: deHealth, journal: deJournal, trends: deTrends, nutrition: deNutrition, goals: deGoals, reports: deReports, coach: deCoach, settings: deSettings, onboarding: deOnboarding, more: deMore, howItWorks: deHowItWorks, notifications: deNotifications, errors: deErrors, ui: deUi, coachTools: deCoachTools },
   "fr": { common: frCommon, reasons: frReasons, metrics: frMetrics, home: frHome, sleep: frSleep, recovery: frRecovery, strain: frStrain, health: frHealth, journal: frJournal, trends: frTrends, nutrition: frNutrition, goals: frGoals, reports: frReports, coach: frCoach, settings: frSettings, onboarding: frOnboarding, more: frMore, howItWorks: frHowItWorks, notifications: frNotifications, errors: frErrors, ui: frUi, coachTools: frCoachTools },
   "es": { common: esCommon, reasons: esReasons, metrics: esMetrics, home: esHome, sleep: esSleep, recovery: esRecovery, strain: esStrain, health: esHealth, journal: esJournal, trends: esTrends, nutrition: esNutrition, goals: esGoals, reports: esReports, coach: esCoach, settings: esSettings, onboarding: esOnboarding, more: esMore, howItWorks: esHowItWorks, notifications: esNotifications, errors: esErrors, ui: esUi, coachTools: esCoachTools },

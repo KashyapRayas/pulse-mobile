@@ -22,6 +22,8 @@
   },
   "monitor": {
     "illnessTitle": "Twój organizm może z czymś walczyć",
+    "strongTitle": "Silny sygnał obciążenia organizmu",
+    "strongBody": "{{names}} odbiegają od Twojej normy. Sprawdź, jak się czujesz, i rozważ odpoczynek.",
     "illnessBody": "Kilka parametrów jednocześnie odeszło od Twojej normy, co często poprzedza złe samopoczucie. Rozważ spokojniejszy dzień.",
     "title_one": "{{count}} parametr poza Twoją normą",
     "title_few": "{{count}} parametry poza Twoją normą",

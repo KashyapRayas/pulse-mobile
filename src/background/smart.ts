@@ -3,7 +3,9 @@
 // The gates are ported from noop's notif/StrainTargetNotifier.kt, notif/IllnessAlertNotifier.kt,
 // notif/ScheduledReportNotifier.kt and alarm/WindDownScheduler.kt (© 2026 NoopApp, PolyForm Noncommercial 1.0.0); the
 // copy and the inputs (strain_target, health_monitor, the reports, sleep_planner) are Pulse's own.
+import { isStrongIllnessSignal } from "@/core/algorithms/illnessTimeline";
 import { isoWeek, type Report } from "@/core/algorithms/reports";
+import { illnessSignalLabels } from "@/core/scoring/illness";
 import type { ScoreRow } from "@/data/store";
 import { i18n } from "@/i18n/config";
 import { clock, rangeLabel, valueRange } from "@/lib/format";
@@ -15,15 +17,25 @@ import { DEEP_LINK, isOwnData, sentFor, type Alert, type AlertSource, type Marke
 // ── Inputs from the stored rows ──────────────────────────────────────────────
 
 export type MonitorLevel = "clear" | MarkedMonitorLevel;
-const RANK: Record<MonitorLevel, number> = { clear: 0, flagged: 1, illness: 2 };
+const RANK: Record<MonitorLevel, number> = { clear: 0, flagged: 1, illness: 2, strong: 3 };
 
 export type MonitorState = { level: MonitorLevel; names: string[] };
+
+const FIRED_VITAL: Record<string, keyof typeof VITAL_LABEL> = {
+  [illnessSignalLabels.restingHR]: "restingHr",
+  [illnessSignalLabels.skinTemp]: "skinTempDev",
+  [illnessSignalLabels.hrv]: "hrv",
+  [illnessSignalLabels.respiration]: "resp",
+};
 
 /** A night's Health Monitor as Home's card reads it: the illness flag, else vitals out of range, else clear; null with no result. */
 export function monitorState(hm: ScoreRow["health_monitor"] | undefined): MonitorState | null {
   if (!hm || hm.reason !== null) return null;
   const out = hm.vitals.filter((v) => v.status === "high" || v.status === "low");
-  return { level: illnessRaised(hm) ? "illness" : out.length ? "flagged" : "clear", names: out.map((v) => VITAL_LABEL[v.key]) };
+  const raised = illnessRaised(hm);
+  const level: MonitorLevel = isStrongIllnessSignal(hm.illness) ? "strong" : raised ? "illness" : out.length ? "flagged" : "clear";
+  const illnessNames = hm.illness.firedSignals.map((s) => FIRED_VITAL[s]).filter((k): k is keyof typeof VITAL_LABEL => !!k).map((k) => VITAL_LABEL[k]);
+  return { level, names: raised && illnessNames.length ? illnessNames : out.map((v) => VITAL_LABEL[v.key]) };
 }
 
 /** Nights back the Health Monitor looks for the level it rose from: a night or two off the band is no new episode. */
@@ -90,15 +102,22 @@ export function strainBody(strain: number, target: { low: number; high: number }
   return i18n.t(strain <= target.high ? "notifications:strainTarget.inside" : "notifications:strainTarget.past", { strain: pct(strain), range });
 }
 
+const vitalNames = (names: string[]) => (names.length > 1 ? i18n.t("notifications:monitor.namesAnd", { list: names.slice(0, -1).join(", "), last: names.at(-1) }) : (names[0] ?? i18n.t("notifications:monitor.oneVital")));
+
 /** Home's monitor card as a notification: the illness signal, or the vitals out of range by name. */
 export function monitorCopy(s: MonitorState): { title: string; body: string } {
+  if (s.level === "strong")
+    return {
+      title: i18n.t("notifications:monitor.strongTitle"),
+      body: i18n.t("notifications:monitor.strongBody", { names: vitalNames(s.names) }),
+    };
   if (s.level === "illness")
     return {
       title: i18n.t("notifications:monitor.illnessTitle"),
       body: i18n.t("notifications:monitor.illnessBody"),
     };
   const n = s.names.length;
-  const names = n > 1 ? i18n.t("notifications:monitor.namesAnd", { list: s.names.slice(0, -1).join(", "), last: s.names[n - 1] }) : (s.names[0] ?? i18n.t("notifications:monitor.oneVital"));
+  const names = vitalNames(s.names);
   const count = n || 1;
   return {
     title: i18n.t("notifications:monitor.title", { count }),
@@ -127,7 +146,7 @@ function strainTargetAlert(i: SmartInput, day: string): Alert | null {
  * IllnessAlertPolicy: only on a rise (clear → vitals out of range → illness), never again while the level holds. The
  * level it rises from is the stored night before rather than a remembered state, so one raised night does not notify
  * again the next day; an unknown night before (a first night, a week off the band) is never a rise (noop's #2586).
- * At most once a day, unless that day's alert was for vitals and the illness signal then joins them.
+ * At most once a day per level, so vitals → illness → strong can escalate without repeating a level already sent.
  */
 function monitorAlert(i: SmartInput, day: string): Alert | null {
   const cur = i.monitor;
@@ -135,7 +154,8 @@ function monitorAlert(i: SmartInput, day: string): Alert | null {
   if (!i.settings.healthMonitor || !cur || cur.level === "clear" || before == null || RANK[cur.level] <= RANK[before]) return null;
   const m = i.markers;
   if (sentFor(m.monitorDay, day) && m.monitorLevel != null && RANK[m.monitorLevel] >= RANK[cur.level]) return null;
-  return { kind: "health_monitor", ...monitorCopy(cur), url: DEEP_LINK.monitor, day, mark: { monitorDay: day, monitorLevel: cur.level } };
+  const url = cur.level === "flagged" ? DEEP_LINK.monitor : `${DEEP_LINK.illness}?d=${day}`;
+  return { kind: "health_monitor", ...monitorCopy(cur), url, day, mark: { monitorDay: day, monitorLevel: cur.level } };
 }
 
 /**

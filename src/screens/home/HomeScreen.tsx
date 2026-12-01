@@ -302,7 +302,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
             {(top.length > 0 || vm.monitorAlert) && (
               <View className="-mt-2 gap-6">
                 {top}
-                {vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at("/health/monitor")} />}
+                {vm.monitorAlert && <MonitorAlert alert={vm.monitorAlert} href={at(vm.monitorAlert.kind === "illness" ? "/health/illness" : "/health/monitor")} />}
               </View>
             )}
             {day.length > 0 && (

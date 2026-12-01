@@ -20,6 +20,8 @@
   },
   "monitor": {
     "illnessTitle": "Tu cuerpo podría estar combatiendo algo",
+    "strongTitle": "Señal intensa de esfuerzo corporal",
+    "strongBody": "{{names}} se han alejado de tus valores habituales a la vez. Comprueba cómo te sientes y considera descansar.",
     "illnessBody": "Varios signos vitales se alejaron de tu rango normal a la vez, un patrón que suele aparecer antes de sentirse mal. Considera un día más tranquilo.",
     "title_one": "{{count}} signo vital fuera de tu rango normal",
     "title_many": "{{count}} de signos vitales fuera de tu rango normal",

@@ -251,6 +251,7 @@
       "health": "Health",
       "pulseAge": "Pulse Age",
       "monitor": "Health Monitor",
+      "illness": "Illness insights",
       "stress": "Stress Monitor",
       "fitness": "Fitness",
       "heartRate": "Heart rate",

@@ -18,6 +18,8 @@
   },
   "monitor": {
     "illnessTitle": "Dein Körper kämpft vielleicht gegen etwas",
+    "strongTitle": "Starkes körperliches Belastungssignal",
+    "strongBody": "{{names}} haben sich gemeinsam von deinem Normalbereich entfernt. Achte auf dein Befinden und gönne dir Ruhe.",
     "illnessBody": "Mehrere Vitalwerte haben sich gleichzeitig von deinem Normalbereich entfernt, ein Muster, das oft vor einem Krankheitsgefühl auftritt. Überlege, es heute ruhiger anzugehen.",
     "title_one": "{{count}} Vitalwert außerhalb deines Normalbereichs",
     "title_other": "{{count}} Vitalwerte außerhalb deines Normalbereichs",

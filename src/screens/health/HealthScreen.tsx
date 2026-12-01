@@ -236,6 +236,16 @@ function HeartRate({ hr, now }: { hr: HealthHubVM["heartRate"]; now: number }) {
   );
 }
 
+/** Illness insights is a view over Health Monitor's stored history, so the hub's query stays as it is. */
+function IllnessCard() {
+  const { t } = useTranslation("illness");
+  return (
+    <SectionShell variant="card" title={t("title")} info={false} href="/health/illness">
+      <Text className={CAPTION}>{t("hubBody")}</Text>
+    </SectionShell>
+  );
+}
+
 /** The way to Nutrition (spec §7.22): static, so the hub's query stays as it is. */
 function NutritionCard() {
   const { t } = useTranslation("health");
@@ -268,6 +278,7 @@ export function HealthScreen() {
         <SectionShell variant="card" title="Health Monitor" info={false} href="/health/monitor">
           <Monitor m={vm.monitor} />
         </SectionShell>
+        <IllnessCard />
         <HrvStatusCard />
         <SectionShell variant="card" title={t("title.fitness")} info={cardInfo("Fitness")} href="/health/fitness">
           <Fitness m={vm.fitness} />
@@ -330,6 +341,7 @@ function HealthLoading() {
             </View>
           </View>
         </SectionShell>
+        <IllnessCard />
         <SectionShell variant="card" title={t("title.fitness")} info={cardInfo("Fitness")} href="/health/fitness">
           <View accessibilityElementsHidden className="flex-row items-start justify-between gap-4">
             <View className="gap-1">

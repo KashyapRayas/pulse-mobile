@@ -984,3 +984,9 @@ field under it can take the keyboard.
 
 References: [Reanimated layout animations](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/entering-exiting-animations/),
 [Gesture Handler with modals](https://docs.swmansion.com/react-native-gesture-handler/docs/fundamentals/installation#usage-with-modals-on-android).
+
+## Illness alerts use the existing local-notification response flow (SDK 57)
+
+Illness insights adds no notification package or permission. After a foreground or background sync, the existing pure decision layer compares the newly stored Health Monitor level with the previous stored night's level. Raised and strong illness alerts use `expo-notifications`' immediate local send with `data.url = pulse://health/illness?d=YYYY-MM-DD`; the existing `useLastNotificationResponse` hook opens that URL after the root navigator exists, including a cold start. A strong level (score ≥ 75 and three contributing vitals) can follow a raised alert once, but cannot repeat while it holds. This remains an on-device body-strain heads-up, not remote or emergency monitoring.
+
+Reference: [Expo SDK 57 Notifications](https://docs.expo.dev/versions/v57.0.0/sdk/notifications/), especially immediate local notifications and `useLastNotificationResponse`.

@@ -680,6 +680,14 @@ Props: `{ variant: "section" | "card"; title: string; info?: { title; body }; ac
 - `card`: shadcn `Card` with `ring-0 gap-0 py-0`, inner `p-4 xl:p-5`. Header row `flex min-h-6 items-center justify-between gap-2 mb-3`; `<h2>` (or `<h3>` inside a section) in the card-title role; then optional info button (32 px visual inside a 44 px hit area via `after:absolute after:-inset-1.5`, `Info` 16 px, `text-muted-foreground`), then the action on the right.
 - Action as a link: `Link` in the link-action role but white (`text-foreground-secondary hover:text-foreground`), label + `ChevronRight` 14 px, e.g. "View all". When the whole card navigates (Health hub, Home monitor cards), the card itself is the link and the header shows only `ChevronRight` 18 px.
 
+**Body spacing and placeholders (binding).** `SectionShell` adds the 12 px header margin but deliberately adds **no gap between body children**. The screen must compose the body explicitly; adjacent siblings never rely on the shell to separate them.
+
+- Use **12 px** (`mt-3` or `gap-3`) between a chart/list/primary text block and its explanatory caption or legend.
+- Use **16 px** (`mt-4` or `gap-4`) between the content and a footer button or button group; buttons within that group stay 8 px apart (`gap-2`). In particular, never place an empty-state sentence directly against Log, Check in, Settings, or another action.
+- Use a shared `EmptyState` (`py-8`; `py-4` for a compact card; `py-2` inside a bounded chart placeholder) for an empty list or text region, not a bare line squeezed between other content. Use `ReasonPlaceholder` for a metric whose reason is known.
+- A chart with no values gets an intentional empty state inside its normal chart box, with an icon and copy. A partially empty series keeps its real gaps and its legend. Missing metric rows keep their layout and show `--` plus unavailable/reason copy; they never collapse into an unexplained blank card.
+- Wrap related content in a `View` with the required gap, or put the required margin on the following sibling. Do not add a blanket body gap to `SectionShell`: existing cards already own their spacing and a second gap would double it.
+
 ### 4.8 Overlays: ResponsiveSheet, InfoDialog, CalendarPanel
 
 | Overlay | When | Phone | ≥ 768 | Evidence |
@@ -3107,3 +3115,9 @@ as the web app's spec §11 LN rows record. Layout, kit and every metric state ar
 The phone bar has five destinations: Home, Health, Workout (dumbbell), Journal, More. Keep the 62 px glass bar and existing check-in action. Workout uses the tab page shell, circular HR hero, recorder controls, summary, chart and saved history. Navigation never stops the native recorder. Existing `/workout-live` links return onboarded owners to Workout; first-run owners retain the standalone recorder.
 
 During recording or pause, an ongoing notification shows state, active elapsed time and Pause/Resume plus Finish. Tapping it returns to Workout. Missing HR keeps the timer and Pause available; finishing removes the notification. Ask for notification permission at Start/Resume, with a visible explanation and system-settings action when blocked.
+
+### Illness insights (2026-11-30)
+
+`/health/illness` is a Pulse-only detail screen linked from a static Health-tab card, Health Monitor, a raised Home alert, search and illness notifications. It keeps the standard `DetailShell`, day switcher, centred numeric hero, status chip, alert `InsightCard`, section cards and secondary card buttons. The hero is the stored 0–100 **signal strength**, explicitly not illness probability or severity. Its status is quiet, one change to watch, mild, raised, strong, feeling-unwell or suppressed; a strong signal is score ≥ 75 with at least three contributing vitals and remains body-strain language, never a disease-severity claim.
+
+The body shows the four contributing vital types against Health Monitor's baselines, 30 nightly bars (an intentional empty state with no trusted values, and real gaps within a partial series), and adjacent mild/raised/feeling-unwell nights grouped into 90-night episodes. Quiet, suppressed, untrusted and missing nights break an episode. Recovery compares with the prior seven scored days or shows its reason placeholder. Existing symptom logs and feeling-unwell check-ins sit beside direct Log and Check-in actions; empty symptoms and episodes use the shared `EmptyState`, with the §4.7 caption and footer gaps. Calibration shows 14-night progress plus wear/sync/alert steps. A final warning card says Pulse cannot diagnose illness or detect emergencies and gives urgent-care guidance; normal-looking vitals never rule out illness.

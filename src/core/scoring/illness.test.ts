@@ -6,6 +6,7 @@ import {
   illnessFromDays,
   type IllnessInputs,
   illnessSdFloor,
+  illnessSignalLabels,
   joinReasons,
   kZToScore,
   perSignalCap,
@@ -22,6 +23,12 @@ const labels = {
 };
 const reading = (z: number) => ({ zIllnessward: z });
 const classic: IllnessInputs = { restingHR: reading(3.2), skinTemp: reading(3.0), hrv: reading(3.5) };
+
+describe("persisted signal labels", () => {
+  it("keeps the labels stored rows and notification mappings depend on", () => {
+    expect(illnessSignalLabels).toEqual({ restingHR: "RHR up", skinTemp: "skin temp up", hrv: "HRV down", respiration: "respiration up" });
+  });
+});
 
 describe("IllnessSignalEngineTest", () => {
   it("classic three-signal pattern raises", () => {

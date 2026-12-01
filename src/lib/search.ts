@@ -86,6 +86,7 @@ export const SEARCH_PAGES = [
   { id: "health", href: "/health", day: false, words: "" },
   { id: "pulseAge", href: "/health/healthspan", day: true, words: "healthspan pace of aging" },
   { id: "monitor", href: "/health/monitor", day: true, words: "vitals spo2 skin temperature illness" },
+  { id: "illness", href: "/health/illness", day: true, words: "illness sick symptoms unwell body strain signal episodes" },
   { id: "stress", href: "/health/stress", day: true, words: "" },
   { id: "fitness", href: "/health/fitness", day: false, words: "vo2 max training load" },
   { id: "heartRate", href: "/health/heart-rate", day: false, words: "bpm live" },

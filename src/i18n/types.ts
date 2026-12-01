@@ -8,6 +8,7 @@ import type sleep from "./locales/en/sleep.json";
 import type recovery from "./locales/en/recovery.json";
 import type strain from "./locales/en/strain.json";
 import type health from "./locales/en/health.json";
+import type illness from "./locales/en/illness.json";
 import type journal from "./locales/en/journal.json";
 import type trends from "./locales/en/trends.json";
 import type nutrition from "./locales/en/nutrition.json";
@@ -28,7 +29,7 @@ import type widgets from "./locales/en/widgets.json";
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: "common";
-    resources: { common: typeof common, reasons: typeof reasons, metrics: typeof metrics, home: typeof home, sleep: typeof sleep, recovery: typeof recovery, strain: typeof strain, health: typeof health, journal: typeof journal, trends: typeof trends, nutrition: typeof nutrition, goals: typeof goals, reports: typeof reports, coach: typeof coach, settings: typeof settings, onboarding: typeof onboarding, more: typeof more, howItWorks: typeof howItWorks, notifications: typeof notifications, errors: typeof errors, ui: typeof ui; coachTools: typeof coachTools; widgets: typeof widgets; workouts: typeof workouts };
+    resources: { common: typeof common, reasons: typeof reasons, metrics: typeof metrics, home: typeof home, sleep: typeof sleep, recovery: typeof recovery, strain: typeof strain, health: typeof health, illness: typeof illness, journal: typeof journal, trends: typeof trends, nutrition: typeof nutrition, goals: typeof goals, reports: typeof reports, coach: typeof coach, settings: typeof settings, onboarding: typeof onboarding, more: typeof more, howItWorks: typeof howItWorks, notifications: typeof notifications, errors: typeof errors, ui: typeof ui; coachTools: typeof coachTools; widgets: typeof widgets; workouts: typeof workouts };
     returnNull: false;
   }
 }
