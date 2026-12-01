@@ -65,9 +65,10 @@ Keep the app's task list current (one step per stage below) and say in a line wh
    scripts/test-apk.sh publish "$apk" "$TMPDIR/test-notes-<name>.md"
    ```
    The build takes several minutes; run it in the background and wait for it to finish. `publish` prints the download
-   link.
+   link, checks that it resolves, and writes it to `$OUT/test-apk-<name>-<sha>-link.txt`.
 3. Tell the owner, with the PushNotification tool when it is available (so it reaches the phone), and in your message:
-   the download link, that it installs as a second Pulse beside the original, and the phone checks.
+   the download link, that it installs as a second Pulse beside the original, and the phone checks. Copy the link from
+   that file (or from `publish`'s output) rather than typing it: a mistyped owner is a 404 on the owner's phone.
 4. **Stop.** End the turn and wait for the owner's reply. Do not push or open a PR before it.
 5. On the reply:
    - Approval ("approved", "looks good", "ship it"): go to stage 5.
