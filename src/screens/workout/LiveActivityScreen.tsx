@@ -1,10 +1,11 @@
-// A running activity `/workout/live` (docs/workout-tracker/whoop-ui.md § Live). WHOOP's flow in Pulse's own look: the
-// title and elapsed time over ACTIVITY STRAIN and HEART RATE tabs (WHOOP's newest live screen, its Strength Trainer
-// session), the dial drawn as Home's (gap at the top, the Strain Target as a band with its tick), the heart rate, stats
-// and time in zones in cards, and Pause / Finish as pills at the foot. The recorder (src/live/workoutRecorder.ts) owns
-// the recording; this screen only reads it, so leaving or locking never stops anything.
+// A running activity `/workout/live` (docs/workout-tracker/whoop-ui.md § Live; the look is docs/features/workout-design.md).
+// WHOOP's flow on Pulse's kit: the header frame carries the minimise control, the activity and its clock, the menu
+// (Discard) and the ACTIVITY STRAIN / HEART RATE tabs; the body scrolls over the page ground with the strain dial, the
+// heart rate, the stats and the zones in kit cards; Pause and Finish pin to the foot as the task pages' actions. The
+// recorder (src/live/workoutRecorder.ts) owns the recording; this screen only reads it, so leaving or locking never
+// stops anything.
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { BackHandler, ScrollView, useWindowDimensions, View } from "react-native";
+import { BackHandler, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -12,12 +13,17 @@ import { ArrowUp, ChevronDown, Ellipsis, Flame, Heart, Pause, PersonStanding } f
 import { haptic } from "@/ui/haptics";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { zonesOf } from "@/core/engine/strain";
+import { MISSING } from "@/lib/format";
 import { markerSlices, ringShare } from "@/lib/charts";
 import { arcPath, polar } from "@/ui/charts/geometry";
 import { ZoneBars, type ZoneRow } from "@/ui/charts/ZoneBars";
-import { CARD_CLASS } from "@/ui/Card";
+import { Button } from "@/ui/Button";
+import { Card } from "@/ui/Card";
+import { Icon } from "@/ui/Icon";
+import { LABEL } from "@/ui/metrics/primitives";
 import { TYPE } from "@/ui/type";
-import { HeaderButton } from "@/ui/shells/Header";
+import { HEADER_ROW, HeaderButton, HeaderFrame, HeaderRow, useHeaderHeight } from "@/ui/shells/Header";
+import { ScreenScroll } from "@/ui/shells/ScreenScroll";
 import { cn } from "@/ui/cn";
 import { Mark } from "@/ui/brand";
 import { ARC_FROM, ARC_SWEEP } from "@/ui/metrics/MiniRing";
@@ -32,7 +38,7 @@ import { workoutRecorder } from "@/live/workoutRecorder";
 import { activityView, strainWord, zonePosition, type ActivityStrainSetup } from "@/live/activityView";
 import type { RecordedWorkout, WorkoutSample } from "@/live/workout";
 import { MIN_EXERCISE_SEC } from "@/health/exerciseDedup";
-import { activityName, barClock, CAPS, ZoneBar } from "./activityKit";
+import { activityName, barClock, ZoneBar } from "./activityKit";
 
 /** The bpm on screen counts as current this long after the last beat. */
 const FRESH_MS = 10_000;
@@ -40,6 +46,8 @@ const FRESH_MS = 10_000;
 const LINE_MS = 5 * 60_000;
 /** Home's large dial: 17 px of ring on a 256 px ring (ScoreDial `lg`). */
 const RING_SHARE = 17 / 256;
+/** The header's second row: the two tabs. */
+const TABS = 44;
 
 /** The dial's Strain setup: the one kept at Start, else (an older session) the calibration with no day base. */
 export function strainSetupOf(s: RecordedWorkout): ActivityStrainSetup {
@@ -61,12 +69,12 @@ export function zoneRows(maxHr: number, seconds: number[]): ZoneRow[] {
 export function LiveActivityScreen() {
   const { t } = useTranslation("workouts");
   const insets = useSafeAreaInsets();
-  const { c } = useTheme();
   const state = useSyncExternalStore(workoutRecorder.subscribe, workoutRecorder.getSnapshot, workoutRecorder.getSnapshot);
   const [tab, setTab] = useState<"strain" | "hr">("strain");
   const [now, setNow] = useState(() => Date.now());
   const [finishedId, setFinishedId] = useState<string | null>(null);
   const [ask, setAsk] = useState<"finish" | "discard" | null>(null);
+  const top = useHeaderHeight(HEADER_ROW + TABS);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -92,75 +100,95 @@ export function LiveActivityScreen() {
   const bpm = fresh ? session.lastBpm : null;
   const maxHr = strainSetupOf(session).maxHr;
   const toggle = () => { haptic.toggle(paused); void workoutRecorder.command(paused ? "resume" : "pause"); };
+  const foot = insets.bottom + 84;
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header: minimise (the workout keeps recording), the activity and its time, the menu (Discard). */}
-      <View className="h-16 flex-row items-center px-2">
-        <HeaderButton accessibilityRole="button" accessibilityLabel={t("live.minimise")} onPress={() => router.replace("/(tabs)" as Href)}>
-          <ChevronDown size={22} color={c.foreground} strokeWidth={2} />
-        </HeaderButton>
-        {/* The time is the headline, as WHOOP's bar has it; the activity sits small above it. */}
-        <View className="flex-1 items-center">
-          <Text className={cn("text-caption text-muted-foreground", CAPS)}>{paused ? t("live.pausedName", { name: activityName(session.type) }) : activityName(session.type)}</Text>
-          <Text className={cn("font-numeric text-title font-bold leading-7 tabular-nums", paused ? "text-warning-text" : "text-foreground")}>{barClock(session.activeMs)}</Text>
+    <View className="flex-1">
+      <ScreenScroll
+        top={top}
+        bottomPad={foot}
+        floatingAction={false}
+        header={
+          <HeaderFrame rows={HEADER_ROW + TABS}>
+            {/* Header: minimise (the workout keeps recording), the activity and its time, the menu (Discard). */}
+            <HeaderRow
+              left={
+                <HeaderButton accessibilityRole="button" accessibilityLabel={t("live.minimise")} onPress={() => router.replace("/(tabs)" as Href)}>
+                  <Icon icon={ChevronDown} size={20} tone="foreground" strokeWidth={2} />
+                </HeaderButton>
+              }
+              center={
+                <View className="items-center">
+                  <Text className="text-caption text-muted-foreground" numberOfLines={1}>
+                    {paused ? t("live.pausedName", { name: activityName(session.type) }) : activityName(session.type)}
+                  </Text>
+                  <Text className={cn(TYPE.navTitle, "font-numeric tabular-nums", paused ? "text-warning-text" : "text-foreground")}>{barClock(session.activeMs)}</Text>
+                </View>
+              }
+              right={
+                <HeaderButton accessibilityRole="button" accessibilityLabel={t("live.discard")} onPress={() => setAsk("discard")}>
+                  <Icon icon={Ellipsis} size={20} tone="foreground" strokeWidth={2} />
+                </HeaderButton>
+              }
+            />
+            {/* Tabs: ACTIVITY STRAIN, HEART RATE, the chosen one marked by the underline the app's tabs use. */}
+            <View className="h-11 flex-row px-3" accessibilityRole="tablist">
+              {(["strain", "hr"] as const).map((k) => (
+                <Press key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => { if (tab !== k) { haptic.select(); setTab(k); } }} className="flex-1 items-center justify-center">
+                  <Text className={cn(TYPE.tab, tab === k ? "text-foreground" : "text-muted-foreground")} numberOfLines={1} adjustsFontSizeToFit>
+                    {t(k === "strain" ? "live.tabStrain" : "live.tabHr")}
+                  </Text>
+                  <View className={cn("absolute inset-x-6 bottom-1.5 h-0.5 rounded-full bg-foreground", tab !== k && "opacity-0")} />
+                </Press>
+              ))}
+            </View>
+          </HeaderFrame>
+        }
+      >
+        <View className="gap-6 px-4 pt-2">
+          {tab === "strain" ? (
+            <>
+              <View className="items-center">
+                <StrainDial view={view} target={session.target ?? null} paused={paused} />
+              </View>
+              <HeartRateCard bpm={bpm} maxHr={maxHr} />
+              <StatsCard items={[
+                { icon: "heart", label: t("live.avgHr"), value: view.avgHr },
+                { icon: "maxHeart", label: t("live.maxHr"), value: view.maxHr },
+                { icon: "flame", label: t("live.calories"), value: view.kcal },
+              ]} />
+            </>
+          ) : (
+            <>
+              <Card className="items-center gap-3 pt-4">
+                <HrDisc bpm={bpm} maxHr={maxHr} />
+                <HrLine samples={state.samples} />
+              </Card>
+              <StatsCard items={[
+                { icon: "heart", label: t("live.avgHr"), value: view.avgHr },
+                { icon: "strain", label: t("live.strain"), value: Math.round(view.activityStrain), unit: "%" },
+                { icon: "flame", label: t("live.calories"), value: view.kcal },
+              ]} />
+              <Card className="gap-3 px-4">
+                <Text className={TYPE.cardTitle}>{t("live.timeInZones")}</Text>
+                <ZoneBars variant="rows" data={{ value: zoneRows(maxHr, view.zoneSeconds), reason: null, provisional: true }} />
+              </Card>
+            </>
+          )}
         </View>
-        <HeaderButton accessibilityRole="button" accessibilityLabel={t("live.discard")} onPress={() => setAsk("discard")}>
-          <Ellipsis size={22} color={c.foreground} strokeWidth={2} />
-        </HeaderButton>
-      </View>
+      </ScreenScroll>
 
-      {/* Tabs: ACTIVITY STRAIN, HEART RATE. */}
-      <View className="flex-row border-b border-border" accessibilityRole="tablist">
-        {(["strain", "hr"] as const).map((k) => (
-          <Press key={k} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} onPress={() => setTab(k)} className="h-11 flex-1 items-center justify-end">
-            <Text numberOfLines={1} adjustsFontSizeToFit className={cn("mb-3 px-1", TYPE.tab, tab === k ? "text-foreground" : "text-muted-foreground")}>{t(k === "strain" ? "live.tabStrain" : "live.tabHr")}</Text>
-            <View className={cn("h-0.5 w-2/3 rounded-full", tab === k ? "bg-foreground" : "bg-transparent")} />
-          </Press>
-        ))}
-      </View>
-
-      <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 pb-6 pt-5" showsVerticalScrollIndicator={false}>
-        {tab === "strain" ? (
-          <>
-            <View className="items-center pb-2">
-              <StrainDial view={view} target={session.target ?? null} paused={paused} />
-            </View>
-            <HeartRateCard bpm={bpm} maxHr={maxHr} />
-            <StatsCard items={[
-              { icon: "heart", label: t("live.avgHr"), value: view.avgHr },
-              { icon: "maxHeart", label: t("live.maxHr"), value: view.maxHr },
-              { icon: "flame", label: t("live.calories"), value: view.kcal },
-            ]} />
-          </>
-        ) : (
-          <>
-            <View className={cn(CARD_CLASS, "items-center pt-5")}>
-              <HrDisc bpm={bpm} maxHr={maxHr} />
-              <HrLine samples={state.samples} />
-            </View>
-            <StatsCard items={[
-              { icon: "heart", label: t("live.avgHr"), value: view.avgHr },
-              { icon: "strain", label: t("live.strain"), value: Math.round(view.activityStrain), unit: "%" },
-              { icon: "flame", label: t("live.calories"), value: view.kcal },
-            ]} />
-            <View className={cn(CARD_CLASS, "px-4 pb-2 pt-4")}>
-              <Text className={cn("mb-3 text-meta text-foreground", CAPS)}>{t("live.timeInZones")}</Text>
-              <ZoneBars variant="rows" data={{ value: zoneRows(maxHr, view.zoneSeconds), reason: null, provisional: true }} />
-            </View>
-          </>
+      {/* The foot: Pause or Resume, and Finish, as the task pages pin their actions. */}
+      <View className="absolute inset-x-0 bottom-0 border-t border-border bg-background px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
+        {!!state.error && (
+          <Text accessibilityLiveRegion="assertive" className="mb-2 text-center text-meta text-recovery-red-text">
+            {t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}
+          </Text>
         )}
-      </ScrollView>
-
-      {/* The foot: Pause or Resume, and Finish. */}
-      <View className="flex-row gap-3 border-t border-border px-4 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>
-        {!!state.error && <Text accessibilityLiveRegion="assertive" className="absolute inset-x-4 -top-7 text-center text-meta text-destructive">{t(`recorder.errors.${state.error}`, { defaultValue: t("recorder.errors.commandFailed") })}</Text>}
-        <Press accessibilityRole="button" disabled={state.busy} onPress={toggle} className={cn("h-13 flex-1 items-center justify-center rounded-full", paused ? "bg-strain" : "bg-secondary", state.busy && "opacity-45")}>
-          <Text className={cn("text-meta", CAPS, paused ? "text-on-strain" : "text-foreground")}>{t(paused ? "live.resume" : "live.pause")}</Text>
-        </Press>
-        <Press accessibilityRole="button" disabled={state.busy} onPress={() => setAsk("finish")} className={cn("h-13 flex-1 items-center justify-center rounded-full", paused ? "bg-secondary" : "bg-strain", state.busy && "opacity-45")}>
-          <Text className={cn("text-meta", CAPS, paused ? "text-foreground" : "text-on-strain")}>{t("live.finish")}</Text>
-        </Press>
+        <View className="flex-row gap-2">
+          <Button variant="secondary" className="flex-1" disabled={state.busy} onPress={toggle}>{t(paused ? "live.resume" : "live.pause")}</Button>
+          <Button className="flex-1" disabled={state.busy} onPress={() => setAsk("finish")}>{t("live.finish")}</Button>
+        </View>
       </View>
 
       {/* Under 2 minutes the import drops a workout (MIN_EXERCISE_SEC), so a short one can only be kept going or discarded. */}
@@ -236,17 +264,17 @@ function StrainDial({ view, target, paused }: { view: ReturnType<typeof activity
       <View pointerEvents="none" className="absolute inset-0 items-center justify-center px-10">
         {paused ? (
           <>
-            <Pause size={d * 0.09} color={c["warning-text"]} fill={c["warning-text"]} />
-            <Text className={cn("mt-3 text-center text-meta text-warning-text", CAPS)}>{t("live.pausedDial")}</Text>
+            <Icon icon={Pause} size={d * 0.09} tone="warning-text" />
+            <Text className="mt-3 text-center text-meta font-medium text-warning-text">{t("live.pausedDial")}</Text>
             <Text className="mt-1 text-center text-meta text-muted-foreground">{t("live.strainSoFar", { strain: Math.round(view.activityStrain) })}</Text>
           </>
         ) : (
           <>
-            <Text className={cn("text-caption text-muted-foreground", CAPS)}>{t("live.activityStrain")}</Text>
+            <Text className="text-caption text-muted-foreground">{t("live.activityStrain")}</Text>
             <Text className="font-numeric font-bold tabular-nums text-foreground" style={{ fontSize: d * 0.22, lineHeight: d * 0.25 }}>
               {Math.round(view.activityStrain)}<Text className="font-numeric font-bold text-foreground" style={{ fontSize: d * 0.08 }}>%</Text>
             </Text>
-            <Text className={cn("text-caption", CAPS, word === "optimal" ? "text-optimal-text" : word === "overreaching" ? "text-warning-text" : "text-muted-foreground")}>{t(`live.word.${word}`)}</Text>
+            <Text className={cn("text-meta font-medium", word === "optimal" ? "text-optimal-text" : word === "overreaching" ? "text-warning-text" : "text-muted-foreground")}>{t(`live.word.${word}`)}</Text>
             <Text className="mt-1 text-caption text-muted-foreground">{t("live.dayStrain", { strain: Math.round(view.dayNow) })}</Text>
           </>
         )}
@@ -263,33 +291,31 @@ function Marker({ size }: { size: number }) {
 /** The heart rate in a card: the label, the bpm and the zone bar. */
 function HeartRateCard({ bpm, maxHr }: { bpm: number | null; maxHr: number }) {
   const { t } = useTranslation("workouts");
-  const { c } = useTheme();
   return (
-    <View className={cn(CARD_CLASS, "gap-3 px-4 pb-4 pt-4")}>
+    <Card className="gap-3 px-4">
       <View className="flex-row items-center gap-2">
-        <Heart size={16} color={c["recovery-red"]} fill={c["recovery-red"]} />
-        <Text className={cn("text-meta text-foreground", CAPS)}>{t("live.heartRate")}</Text>
+        <Icon icon={Heart} size={16} tone="recovery-red" strokeWidth={2} />
+        <Text className={LABEL}>{t("live.heartRate")}</Text>
       </View>
-      <Text className="font-numeric text-hero font-bold leading-[44px] tabular-nums text-foreground">
-        {bpm ?? "--"}<Text className="text-body font-semibold text-muted-foreground"> {t("live.bpm")}</Text>
+      <Text className="font-numeric text-hero font-bold tabular-nums text-foreground">
+        {bpm ?? MISSING}<Text className="font-numeric text-body font-semibold text-foreground-secondary">{" "}{t("live.bpm")}</Text>
       </Text>
       <ZoneBar bpm={bpm} maxHr={maxHr} />
-    </View>
+    </Card>
   );
 }
 
 /** The HEART RATE tab's disc: the bpm and its zone in a dark circle inside a faint halo. */
 function HrDisc({ bpm, maxHr }: { bpm: number | null; maxHr: number }) {
   const { t } = useTranslation("workouts");
-  const { c } = useTheme();
   const { width } = useWindowDimensions();
   const halo = width * 0.46;
   const disc = width * 0.34;
   return (
     <View className="items-center justify-center rounded-full bg-foreground/5" style={{ width: halo, height: halo }}>
       <View className="items-center justify-center rounded-full bg-background" style={{ width: disc, height: disc }}>
-        <Heart size={20} color={c["recovery-red"]} fill={c["recovery-red"]} />
-        <Text className="font-numeric font-bold tabular-nums text-foreground" style={{ fontSize: disc * 0.32, lineHeight: disc * 0.38 }}>{bpm ?? "--"}</Text>
+        <Icon icon={Heart} size={20} tone="recovery-red" strokeWidth={2} />
+        <Text className="font-numeric font-bold tabular-nums text-foreground" style={{ fontSize: disc * 0.32, lineHeight: disc * 0.38 }}>{bpm ?? MISSING}</Text>
         {bpm !== null && <Text className="text-meta font-semibold text-muted-foreground">{t("live.zone", { zone: zonePosition(bpm, maxHr).zone })}</Text>}
       </View>
     </View>
@@ -330,24 +356,25 @@ function HrLine({ samples }: { samples: WorkoutSample[] }) {
 }
 
 type StatIcon = "heart" | "maxHeart" | "flame" | "strain";
-/** Three columns in a card, split by hairlines: an icon, a caps label and the number. */
+/** Three columns in a card, split by hairlines: an icon, a label and the number. */
 function StatsCard({ items }: { items: { icon: StatIcon; label: string; value: number | null; text?: string; unit?: string }[] }) {
-  const { c } = useTheme();
-  const tone = c["muted-foreground"];
-  const glyph = (k: StatIcon) =>
-    k === "heart" ? <Heart size={18} color={tone} fill={tone} />
-    : k === "flame" ? <Flame size={18} color={tone} fill={tone} />
-    : k === "strain" ? <PersonStanding size={18} color={tone} />
-    : <View className="flex-row items-end"><Heart size={18} color={tone} fill={tone} /><ArrowUp size={12} color={tone} strokeWidth={2.5} /></View>;
+  const glyphed = (k: StatIcon, size: number) =>
+    k === "heart" ? <Icon icon={Heart} size={size} tone="muted-foreground" strokeWidth={2} />
+    : k === "flame" ? <Icon icon={Flame} size={size} tone="muted-foreground" strokeWidth={2} />
+    : k === "strain" ? <Icon icon={PersonStanding} size={size} tone="muted-foreground" strokeWidth={2} />
+    : <View className="flex-row items-end"><Icon icon={Heart} size={size} tone="muted-foreground" strokeWidth={2} /><Icon icon={ArrowUp} size={12} tone="muted-foreground" strokeWidth={2.5} /></View>;
   return (
-    <View className={cn(CARD_CLASS, "flex-row py-4")}>
+    <Card className="flex-row">
       {items.map((it, i) => (
-        <View key={it.label} className={cn("flex-1 gap-2 px-4", i > 0 && "border-l border-border")}>
-          {glyph(it.icon)}
-          <Text className={cn("text-label text-muted-foreground", CAPS)}>{it.label}</Text>
-          <Text className="font-numeric text-display font-bold leading-[32px] tabular-nums text-foreground">{it.value === null ? "--" : it.text ?? `${it.value}${it.unit ?? ""}`}{it.value !== null && it.text && it.unit ? <Text className="text-meta font-semibold text-muted-foreground">{it.unit}</Text> : null}</Text>
+        <View key={it.label} className={cn("min-w-0 flex-1 gap-2 px-4", i > 0 && "border-l border-border")}>
+          {glyphed(it.icon, 18)}
+          <Text className={cn(LABEL, "text-muted-foreground")} numberOfLines={1}>{it.label}</Text>
+          <Text className="font-numeric text-display font-bold tabular-nums text-foreground">
+            {it.value === null ? MISSING : it.text ?? `${it.value}${it.unit ?? ""}`}
+            {it.value !== null && it.text && it.unit ? <Text className="text-meta font-semibold text-muted-foreground">{it.unit}</Text> : null}
+          </Text>
         </View>
       ))}
-    </View>
+    </Card>
   );
 }
