@@ -1,7 +1,7 @@
-// Shared pieces of the WHOOP activity flow (docs/workout-tracker/whoop-ui.md). Every colour is a theme token
-// (global.css / src/ui/palette.ts): classes where NativeWind can style, useTheme().c where a component takes a value.
-import { useEffect, useState } from "react";
-import { Animated, Easing, View } from "react-native";
+// Shared pieces of the WHOOP activity flow (docs/workout-tracker/whoop-ui.md; the look is docs/features/workout-design.md).
+// Every colour is a theme token (global.css / src/ui/palette.ts): classes where NativeWind can style, useTheme().c where
+// a component takes a value.
+import { View } from "react-native";
 import { Bike, Dumbbell, Flame, Footprints, PersonStanding, Zap, type LucideIcon } from "lucide-react-native";
 import { DATA_COLORS, ZONE_COLOR } from "@/lib/bands";
 import { cn } from "@/ui/cn";
@@ -20,9 +20,6 @@ export const ACTIVITY_GLYPH: Record<WorkoutType, LucideIcon> = {
 };
 
 export const activityName = (type: WorkoutType) => i18n.t(`workouts:recorder.types.${type}`);
-
-/** Letter-spaced caps, WHOOP's label face. */
-export const CAPS = "font-medium tracking-normal";
 
 /** Zone 0 in the muted grey, then Pulse's zone colours (lib/bands ZONE_COLOR), as the activity detail draws them. */
 const zoneBg = (zone: number) => (zone === 0 ? "bg-muted-foreground" : DATA_COLORS[ZONE_COLOR[zone]].bg);
@@ -59,21 +56,6 @@ export function ZoneBar({ bpm, maxHr, compact = false }: { bpm: number | null; m
       </View>
     </View>
   );
-}
-
-/** A pulse for the heart-rate bubble: one beat per heartbeat, or a calm breath without one. */
-export function usePulse(bpm: number | null) {
-  const [scale] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    const beat = bpm ? Math.max(300, 60_000 / bpm) : 2400;
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(scale, { toValue: 1.06, duration: beat * 0.3, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1, duration: beat * 0.7, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    loop.start();
-    return () => loop.stop();
-  }, [bpm, scale]);
-  return scale;
 }
 
 /** "00:46:46": WHOOP's bar always shows hours. */

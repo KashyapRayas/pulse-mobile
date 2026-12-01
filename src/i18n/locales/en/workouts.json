@@ -46,6 +46,8 @@
     "close": "Close",
     "choose": "{{name}}. Choose another activity",
     "search": "Search",
+    "clearSearch": "Clear search",
+    "noMatch": "No activity matches \"{{query}}\".",
     "recent": "Most recent",
     "all": "All A-Z",
     "bpmA11y": "Heart rate {{bpm}} beats per minute",
