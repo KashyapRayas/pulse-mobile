@@ -1,12 +1,12 @@
 import { i18n } from "@/i18n/config";
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, View } from "react-native";
-import Animated, { FadeIn, FadeOut, SlideInUp, SlideOutUp } from "react-native-reanimated";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { DATA_COLORS } from "@/lib/bands";
 import { DAY, formatDay, formatValue } from "@/lib/format";
+import { AppPane } from "../AppPane";
 import { cn } from "../cn";
 import { Icon } from "../Icon";
 import {
@@ -25,10 +25,8 @@ import {
   weekdayLabels,
 } from "@/lib/calendar";
 import { Text } from "../Text";
-import { useTheme } from "../theme";
 import { type CalendarDay, useShellCalendar } from "./ShellStatus";
 import { Press } from "../Press";
-import { DURATION } from "../motion";
 
 export type CalendarPanelProps = {
   open: boolean;
@@ -43,13 +41,12 @@ export type CalendarPanelProps = {
 type Months = Record<string, Map<string, CalendarDay>>;
 
 /**
- * The reference app's month calendar (spec §4.3): a flat panel that drops from the top over a dim scrim. It is a
- * native <Modal>, so the back gesture closes it. Months are fetched through the shell's `loadMonth` the first time
- * they are shown and kept while the switcher lives. (The web adds arrow-key navigation, which a phone has no use for.)
+ * The month calendar (spec §4.3, §5.16): a flat pane that drops from the top over the light scrim, as every popup is an
+ * app pane (docs/features/app-panes.md). Months are fetched through the shell's `loadMonth` the first time they are
+ * shown and kept while the switcher lives. (The web adds arrow-key navigation, which a phone has no use for.)
  */
 export function CalendarPanel(props: CalendarPanelProps) {
   const { loadMonth } = useShellCalendar();
-  const { t } = useTranslation("ui");
   const [months, setMonths] = useState<Months>({});
   const requested = useRef(new Set<string>());
   const load = (month: string) => {
@@ -61,23 +58,14 @@ export function CalendarPanel(props: CalendarPanelProps) {
       .catch(() => requested.current.delete(month));
   };
   return (
-    <Modal visible={props.open} transparent animationType="none" onRequestClose={props.onClose} statusBarTranslucent>
-      {/* Reanimated's Animated.View takes no className, so the animated views carry layout in `style` and the classes go on plain Views inside. */}
-      <Animated.View entering={FadeIn.duration(DURATION.base)} exiting={FadeOut.duration(DURATION.base)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
-        <View className="flex-1 bg-dim">
-          <Pressable accessibilityRole="button" accessibilityLabel={t("calendar.close")} onPress={props.onClose} className="flex-1" />
-        </View>
-      </Animated.View>
-      <Animated.View entering={SlideInUp.duration(DURATION.base)} exiting={SlideOutUp.duration(DURATION.base)} pointerEvents="box-none" style={{ position: "absolute", top: 0, left: 0, right: 0 }}>
-        {props.open && <MonthPanel {...props} months={months} load={load} />}
-      </Animated.View>
-    </Modal>
+    <AppPane open={props.open} onClose={props.onClose} edge="top" scroll={false} bodyClassName="p-0">
+      <MonthPanel {...props} months={months} load={load} />
+    </AppPane>
   );
 }
 
 function MonthPanel({ selected, context, onSelect, weekStartsOn = WEEK_STARTS_ON, months, load }: CalendarPanelProps & { months: Months; load: (month: string) => void }) {
   const { today, firstDay } = useShellCalendar();
-  const { c } = useTheme();
   const { t } = useTranslation("ui");
   const insets = useSafeAreaInsets();
   const first = firstDay ?? undefined;
@@ -90,7 +78,7 @@ function MonthPanel({ selected, context, onSelect, weekStartsOn = WEEK_STARTS_ON
   useEffect(() => load(month));
 
   return (
-    <View className="border-b-[1.5px] border-background-top bg-background-mid px-0.5 pb-4" style={{ paddingTop: insets.top + 12 }}>
+    <View className="px-0.5 pb-4" style={{ paddingTop: insets.top + 12 }}>
       <View className="h-14 flex-row items-center">
         <ChevronButton dir="prev" disabled={!nav.prev} onPress={() => setViewed(addMonths(month, -1))} />
         {/* 12 px like every bar title (spec §11 F19). */}
@@ -130,7 +118,6 @@ function MonthPanel({ selected, context, onSelect, weekStartsOn = WEEK_STARTS_ON
         )}
         <Legend context={context} />
       </View>
-      <View className="absolute inset-x-0 bottom-0 h-px" style={{ backgroundColor: c["background-top"] }} />
     </View>
   );
 }

@@ -1,13 +1,13 @@
-// "Dismiss journal?" (journal-15): a centred dialog over the check-in. Its copy and buttons are the web's; the frame
-// is the info card's (src/ui/shells/InfoDialog.tsx), a native <Modal> so the back gesture keeps editing.
+// "Dismiss journal?" (journal-15): a confirmation over the check-in, as an app pane (docs/features/app-panes.md). Its
+// copy and buttons are the web's; the frame is the shared pane, a native <Modal> under it so the back gesture keeps editing.
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Check } from "lucide-react-native";
+import { AppPane } from "@/ui/AppPane";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
-import { Gradient } from "@/ui/Gradient";
-import { usePanelStyle } from "@/ui/Panel";
+import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
@@ -18,46 +18,36 @@ export const dismissIsQuiet = () => quiet;
 export function DismissDialog({ open, onKeep, onDismiss }: { open: boolean; onKeep: () => void; onDismiss: () => void }) {
   const { c } = useTheme();
   const { t } = useTranslation("journal");
-  // Differs from web: the web's dialog has no shadow (ring-border only); mobile keeps the overlay shadow.
-  const panel = usePanelStyle({ ring: "border" });
   const [checked, setChecked] = useState(false);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onKeep} statusBarTranslucent navigationBarTranslucent onShow={() => setChecked(false)}>
-      <Pressable accessibilityLabel={t("dismiss.keep")} onPress={onKeep} className="flex-1 items-center justify-center bg-dim-strong px-4">
-        {/* The card swallows taps, so only the dim keeps editing. */}
-        <Pressable
-          accessible={false}
-          onPress={() => {}}
-          className="w-full max-w-[384px] gap-5 overflow-hidden rounded-3xl p-6"
-          style={panel}
-        >
-          <Gradient from={c["popover-top"]} to={c.popover} angle="y" />
-          <View className="items-center gap-2 pt-4">
-            <Text accessibilityRole="header" className="text-center text-body font-medium tracking-normal">
-              {t("dismiss.title")}
-            </Text>
-            <Text className="text-center text-body text-foreground-secondary">{t("dismiss.body")}</Text>
-          </View>
-          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => setChecked(!checked)} className="min-h-11 flex-row items-center gap-3">
-            <View className={cn("size-7 items-center justify-center rounded-md border", checked ? "border-primary bg-primary" : "border-input")}>{checked && <Check size={14} color={c["primary-foreground"]} strokeWidth={2.5} />}</View>
-            <Text className="shrink text-caption font-medium tracking-normal">{t("dismiss.again")}</Text>
-          </Pressable>
-          <View className="gap-3">
-            <Button onPress={onKeep}>
-              {t("dismiss.keep")}
-            </Button>
-            <Button
-              variant="outline-pill"
-              onPress={() => {
-                if (checked) quiet = true;
-                onDismiss();
-              }}
-            >
-              {t("dismiss.confirm")}
-            </Button>
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <AppPane
+      open={open}
+      onClose={onKeep}
+      title={t("dismiss.title")}
+      closeButton={false}
+      onClosed={() => setChecked(false)}
+      footer={
+        <View className="gap-3">
+          <Button onPress={onKeep}>{t("dismiss.keep")}</Button>
+          <Button
+            variant="outline-pill"
+            onPress={() => {
+              if (checked) quiet = true;
+              onDismiss();
+            }}
+          >
+            {t("dismiss.confirm")}
+          </Button>
+        </View>
+      }
+    >
+      <View className="gap-4">
+        <Text className="text-body text-foreground-secondary">{t("dismiss.body")}</Text>
+        <Press accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => setChecked(!checked)} className="min-h-11 flex-row items-center gap-3">
+          <View className={cn("size-7 items-center justify-center rounded-md border", checked ? "border-primary bg-primary" : "border-input")}>{checked && <Check size={14} color={c["primary-foreground"]} strokeWidth={2.5} />}</View>
+          <Text className="shrink text-caption font-medium tracking-normal">{t("dismiss.again")}</Text>
+        </Press>
+      </View>
+    </AppPane>
   );
 }

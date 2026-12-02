@@ -985,6 +985,24 @@ field under it can take the keyboard.
 References: [Reanimated layout animations](https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/entering-exiting-animations/),
 [Gesture Handler with modals](https://docs.swmansion.com/react-native-gesture-handler/docs/fundamentals/installation#usage-with-modals-on-android).
 
+## Popups are app panes, and the drag lives on the header (2026-12-03)
+
+Every popup now goes through one frame, `src/ui/AppPane.tsx`, after Linear's phone app (`docs/features/app-panes.md`).
+It is still a transparent `Modal` for the OS back gesture, but the material and layout are the app's own: a full-width
+pane flush to an edge, 16 px corners, a grabber and header, and a light scrim token (`--dim-soft`) so the screen behind
+stays readable. Two choices came out of building it:
+
+- The drag gesture wraps only the grabber and header, not the body. A `Gesture.Pan` around a `ScrollView` with an
+  `activeOffsetY` steals the scroll; a pane that drags from its header behaves like a native sheet and never fights a
+  long info card.
+- The close rule is a plain function with a `"worklet"` directive (`src/ui/pane.ts`, `shouldClosePane`). Reanimated
+  cannot call an ordinary module function from a UI-thread gesture callback, and the directive keeps the rule in one
+  tested place instead of copying thresholds into the gesture. Vitest runs it as ordinary TypeScript.
+
+The pane mounts when it opens and unmounts once its exit has played; the `onClosed` callback fires after the exit, which
+is when a field under it can focus. Under reduced motion the spring becomes a fade, and the drag still follows the
+finger.
+
 ## Illness alerts use the existing local-notification response flow (SDK 57)
 
 Illness insights adds no notification package or permission. After a foreground or background sync, the existing pure decision layer compares the newly stored Health Monitor level with the previous stored night's level. Raised and strong illness alerts use `expo-notifications`' immediate local send with `data.url = pulse://health/illness?d=YYYY-MM-DD`; the existing `useLastNotificationResponse` hook opens that URL after the root navigator exists, including a cold start. A strong level (score ≥ 75 and three contributing vitals) can follow a raised alert once, but cannot repeat while it holds. This remains an on-device body-strain heads-up, not remote or emergency monitoring.

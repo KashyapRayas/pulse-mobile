@@ -250,7 +250,7 @@ export default function Kit() {
           <Frame name="header title (Strain calendar)" center><DateSwitcher mode="day" placement="header" calendar="strain" /></Frame>
           <Frame name="narrow pill at 320 px" narrow center><DateSwitcher mode="day" narrow /></Frame>
         </Entry>
-        <Entry name="InfoButton, InfoDialog" file="src/ui/shells/InfoButton.tsx" use="Every “i”: card headers (card) and detail headers (header). Opens the centred info card over the dim, as the web." props={["info: { title, body, icon?, chip?, action? }", "label", "variant: card | header"]}>
+        <Entry name="InfoButton, InfoDialog" file="src/ui/shells/InfoButton.tsx" use="Every “i”: card headers (card) and detail headers (header). Opens the info card as a bottom app pane over the light scrim." props={["info: { title, body, icon?, chip?, action? }", "label", "variant: card | header"]}>
           <Frame name="card" center><InfoButton variant="card" label="What shaped it" info={INFO} /></Frame>
           <Frame name="header, with icon, chip and action" center>
             <InfoButton variant="header" label="Respiratory rate" info={{ title: "Respiratory rate", icon: <Icon icon={HeartPulse} size={28} tone="foreground-secondary" strokeWidth={1.5} />, chip: { tone: "optimal", text: "Within 14.1 - 16.9" }, body: <Text className="text-body text-foreground-body">Breaths per minute while you sleep, against your own normal range.</Text>, action: { label: "Open trend view", href: "/dev/kit/charts" } }} />
