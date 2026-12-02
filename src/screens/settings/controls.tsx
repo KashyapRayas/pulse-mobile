@@ -17,7 +17,7 @@ import { Text } from "@/ui/Text";
 import { ring as ringLayer, useShadow } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
 import { Press } from "@/ui/Press";
-import { MenuPanel, useMenu } from "@/ui/Menu";
+import { MENU_ITEM, MenuPanel, useMenu } from "@/ui/Menu";
 import type { Box } from "@/ui/menuPlace";
 import { DURATION } from "@/ui/motion";
 import { BAR_CORNERS } from "@/ui/radius";
@@ -25,8 +25,8 @@ import { FIELD_ERROR, FIELD_HINT, FieldLabel } from "@/ui/Field";
 
 /** Body copy under a heading (web: max-w-[65ch] text-body leading-[22px] text-foreground-secondary). */
 export const BODY = "text-body text-foreground-secondary";
-/** One settings row: 52 px at least, 12 px above and below its text (Linear's settings rows), its label and hint 4 px apart. */
-export const ROW = "min-h-13 flex-row items-center justify-between gap-3 py-3";
+/** One settings row: 48 px at least, 12 px above and below its text (Linear's settings rows), its label and hint 4 px apart. */
+export const ROW = "min-h-12 flex-row items-center justify-between gap-3 py-3";
 export const ROW_LABEL = "text-body";
 export const ROW_VALUE = "shrink text-right text-body text-foreground-secondary tabular-nums";
 export const HINT = FIELD_HINT;
@@ -166,12 +166,12 @@ export function ChoiceMenu<T extends string>({ anchor, close, value, options, on
             haptic.select();
             onChange(o.value);
           }}
-          className="min-h-12 flex-row items-center gap-3 rounded-xl px-3 py-2"
+          className={MENU_ITEM}
         >
           {o.icon && <Icon icon={o.icon} size={18} tone="foreground-secondary" strokeWidth={1.75} />}
           <View className="min-w-0 flex-1 gap-1">
             <Text className="text-body font-medium">{o.label}</Text>
-            {!!o.detail && <Text className={HINT}>{o.detail}</Text>}
+            {!!o.detail && <Text className="text-meta text-muted-foreground">{o.detail}</Text>}
           </View>
           {o.value === value && <Icon icon={Check} size={16} tone="foreground" strokeWidth={2.25} />}
         </Press>
@@ -316,15 +316,15 @@ export function ConfirmDialog({
       dismissible={!pending}
       footer={
         <View className="flex-col-reverse gap-2">
-          <Button variant="secondary" onPress={onCancel} disabled={pending}>
+          <Button variant="secondary" className="h-12" textClassName="text-body font-medium" onPress={onCancel} disabled={pending}>
             {t("actions.cancel")}
           </Button>
           {confirmVariant === "primary" ? (
-            <Button onPress={onConfirm} disabled={pending}>
+            <Button className="h-12" textClassName="text-body font-semibold" onPress={onConfirm} disabled={pending}>
               {pending ? pendingLabel : confirmLabel}
             </Button>
           ) : (
-            <Button variant="outline" haptic textClassName="text-recovery-red-text" onPress={onConfirm} disabled={pending}>
+            <Button variant="secondary" className="h-12" textClassName="text-body font-medium text-recovery-red-text" haptic onPress={onConfirm} disabled={pending}>
               {pending ? pendingLabel : confirmLabel}
             </Button>
           )}
@@ -332,7 +332,7 @@ export function ConfirmDialog({
       }
     >
       <View className="gap-2">
-        <Text className="text-meta text-muted-foreground">{description}</Text>
+        <Text className="text-body text-foreground-secondary">{description}</Text>
         {!!error && (
           <Text accessibilityRole="alert" className="text-caption font-medium text-recovery-red-text">
             {error}

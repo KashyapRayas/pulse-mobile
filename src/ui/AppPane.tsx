@@ -1,6 +1,8 @@
-// The app pane: how every popup presents itself, after Linear's phone app (docs/features/app-panes.md). A full-width
-// pane, flush to an edge, 16 px corners, a grabber and a header, over a light scrim that leaves the app readable instead
-// of blacking it out. It is still a native <Modal>, so the OS back gesture closes it and focus returns to the opener.
+// The app pane: how every popup presents itself, after Linear's phone app (docs/features/app-panes.md). A detached card
+// held 8 pt off the screen's sides and foot, 32 pt corners (the radius measured off Linear's display-options sheet), a
+// grabber, a 48 pt header with the close at the left and the title centred, over a light scrim that leaves the app
+// readable instead of blacking it out. It is still a native <Modal>, so the OS back gesture closes it and focus returns
+// to the opener.
 import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -22,20 +24,18 @@ import { TYPE } from "./type";
 const PANE_RISE = { damping: 28, stiffness: 520, mass: 0.7 } as const;
 /** Back into place after a drag that did not close the pane. */
 const PANE_SETTLE = { damping: 26, stiffness: 340, mass: 0.8 } as const;
+/** The pane floats this far off the screen's sides and foot (Linear: 8 pt). */
+const PANE_GAP = 8;
 
 export type AppPaneProps = {
   open: boolean;
   onClose: () => void;
-  /** The edge the pane is flush to: a sheet from the foot, or the calendar from the top. Default `bottom`. */
+  /** The edge the pane is flush to: a detached sheet from the foot, or the calendar hanging from the top. Default `bottom`. */
   edge?: "top" | "bottom";
-  /** The header's title. Left-aligned, 17 px semibold, as Linear's sheets. */
+  /** The header's centred title, 17 px semibold, as Linear's sheets. */
   title?: string;
   /** A muted line under the title. */
   subtitle?: string;
-  /** A 28 px icon above the title (the info card's). */
-  icon?: ReactNode;
-  /** A status chip beside the title (the info card's). */
-  aside?: ReactNode;
   /** The pane's own top bar, in place of the title row; rendered under the grabber. */
   header?: ReactNode;
   /** The close circle. Off for a confirmation or a dismissal, whose actions are their own way out. */
@@ -81,8 +81,6 @@ function Pane({
   edge = "bottom",
   title,
   subtitle,
-  icon,
-  aside,
   header,
   closeButton = true,
   dismissible = true,
@@ -142,28 +140,35 @@ function Pane({
     return { transform: [{ translateY: y }] };
   });
 
+  // Linear's sheet header: the close at the left, the title centred, an empty 36 px twin at the right so the title sits
+  // on the pane's axis. 48 px tall, 12 px from the sides.
   const bar = (
     <View>
-      {edge === "bottom" && <View className="mt-2 h-1 w-9 self-center rounded-full bg-border" />}
-      {!!icon && <View className="px-4 pb-3 pt-2">{icon}</View>}
+      {edge === "bottom" && <View className="mt-1.5 h-1 w-9 self-center rounded-full bg-border" />}
       {header !== undefined ? (
         header
-      ) : title ? (
-        <View className="flex-row items-start gap-3 px-4 pb-3 pt-2">
-          <View className="min-w-0 flex-1 gap-1 pt-1">
-            <View className="flex-row items-start gap-2">
-              {aside}
-              <Text accessibilityRole="header" className={cn("shrink text-popover-foreground", TYPE.navTitle)}>
-                {title}
-              </Text>
-            </View>
-            {!!subtitle && <Text className={TYPE.rowSub}>{subtitle}</Text>}
-          </View>
-          {closeButton && (
+      ) : title || closeButton ? (
+        <View className="h-12 flex-row items-center px-3">
+          {closeButton ? (
             <Press accessibilityRole="button" accessibilityLabel={t("actions.close")} onPress={onClose} activeBg="bg-fill-hover" activeScale={0.92} className="size-9 items-center justify-center rounded-full bg-secondary">
               <Icon icon={X} size={16} tone="foreground-secondary" strokeWidth={2} />
             </Press>
+          ) : (
+            <View className="size-9" />
           )}
+          <View className="min-w-0 flex-1 px-2">
+            {!!title && (
+              <Text accessibilityRole="header" numberOfLines={1} className={cn("text-center text-popover-foreground", TYPE.navTitle)}>
+                {title}
+              </Text>
+            )}
+            {!!subtitle && (
+              <Text numberOfLines={1} className="text-center text-caption text-muted-foreground">
+                {subtitle}
+              </Text>
+            )}
+          </View>
+          <View className="size-9" />
         </View>
       ) : null}
     </View>
@@ -178,19 +183,24 @@ function Pane({
         <Animated.View
           accessibilityViewIsModal
           onLayout={(e) => height.set(e.nativeEvent.layout.height)}
-          className={cn("absolute overflow-hidden bg-popover", edge === "bottom" ? "rounded-t-4xl" : "rounded-b-4xl")}
-          style={[edge === "bottom" ? { left: 0, right: 0, bottom: 0 } : { left: 0, right: 0, top: 0 }, { maxHeight: "85%" }, panel, card]}
+          className={cn("absolute overflow-hidden bg-popover", edge === "bottom" ? "rounded-5xl" : "rounded-b-5xl")}
+          style={[
+            edge === "bottom" ? { left: PANE_GAP, right: PANE_GAP, bottom: insets.bottom + PANE_GAP } : { left: 0, right: 0, top: 0 },
+            { maxHeight: "80%" },
+            panel,
+            card,
+          ]}
         >
           {edge === "bottom" ? <GestureDetector gesture={pan}>{bar}</GestureDetector> : bar}
           {scroll ? (
-            <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingBottom: footer ? 16 : insets.bottom + 16 }} showsVerticalScrollIndicator={false} bounces={false}>
+            <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} bounces={false}>
               {children}
             </ScrollView>
           ) : (
             <View className={bodyClassName}>{children}</View>
           )}
           {!!footer && (
-            <View className="px-4 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
+            <View className="gap-2 px-4 pt-3" style={{ paddingBottom: 16 }}>
               {footer}
             </View>
           )}

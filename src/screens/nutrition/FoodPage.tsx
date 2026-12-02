@@ -433,7 +433,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
       </View>
     );
     footer = (
-      <Button variant="outline-pill" onPress={cancel}>
+      <Button variant="secondary" className="h-12" onPress={cancel}>
         {t("actions.cancel", { ns: "common" })}
       </Button>
     );
@@ -454,11 +454,11 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {canRetry && (
-          <Button onPress={other ? again : retry}>
+          <Button className="h-12" onPress={other ? again : retry}>
             {other ? (photo ? t("food.tryAnotherPhoto") : t("food.changeDescription")) : t("actions.tryAgain", { ns: "common" })}
           </Button>
         )}
-        <Button variant={canRetry ? "outline-pill" : "default"} onPress={typeIt}>
+        <Button variant={canRetry ? "secondary" : "default"} className="h-12" onPress={typeIt}>
           {t("food.enterYourself")}
         </Button>
       </>
@@ -512,10 +512,10 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {errorLine}
-        <Button onPress={saveReview} disabled={saving || !drafts.length}>
+        <Button className="h-12" onPress={saveReview} disabled={saving || !drafts.length}>
           {saving ? t("food.saving") : drafts.length > 1 ? t("food.saveMany", { count: drafts.length }) : t("actions.save", { ns: "common" })}
         </Button>
-        <Button variant="outline-pill" onPress={typeIt} disabled={saving}>
+        <Button variant="secondary" className="h-12" onPress={typeIt} disabled={saving}>
           {t("food.enterYourself")}
         </Button>
       </>
@@ -536,11 +536,11 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {errorLine}
-        <Button onPress={saveTyped} disabled={saving}>
+        <Button className="h-12" onPress={saveTyped} disabled={saving}>
           {saving ? t("food.saving") : edit ? t("food.saveChanges") : t("actions.save", { ns: "common" })}
         </Button>
         {!edit && hasKey && (
-          <Button variant="outline-pill" onPress={again} disabled={saving}>
+          <Button variant="secondary" className="h-12" onPress={again} disabled={saving}>
             {t("food.estimateInstead")}
           </Button>
         )}
@@ -578,7 +578,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
               className="text-body"
             />
           </Field>
-          <Button variant="secondary" onPress={fromText} disabled={text.trim().length < 2 || !hasKey}>
+          <Button variant="secondary" className="h-12" onPress={fromText} disabled={text.trim().length < 2 || !hasKey}>
             <Icon icon={Sparkles} size={16} tone="secondary-foreground" />
             <Text className="text-meta font-medium tracking-normal text-secondary-foreground">{t("food.estimateFromDescription")}</Text>
           </Button>
@@ -590,7 +590,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
           )}
         </Section>
         <Section title={t("food.enterTitle")}>
-          <Button variant="secondary" onPress={typeIt}>
+          <Button variant="secondary" className="h-12" onPress={typeIt}>
             <Icon icon={PencilLine} size={16} tone="secondary-foreground" />
             <Text className="text-meta font-medium tracking-normal text-secondary-foreground">{t("food.typeFood")}</Text>
           </Button>

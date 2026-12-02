@@ -19,7 +19,7 @@ export function ToolsSheet({ open, onClose, onAsk, disabled }: { open: boolean; 
   const { t } = useTranslation("coach");
   return (
     <Sheet open={open} onClose={onClose} title={t("tools.title")} subtitle={t("tools.subtitle")}>
-      <View className={cn("overflow-hidden rounded-2xl bg-secondary", disabled && "opacity-45")}>
+      <View className={cn("overflow-hidden rounded-3xl bg-accent", disabled && "opacity-45")}>
         {TOPICS.map((topic, i) => (
           <View key={topic}>
             {/* The hairline starts where the row's text does, after the icon (Linear's inset list). */}
@@ -33,7 +33,7 @@ export function ToolsSheet({ open, onClose, onAsk, disabled }: { open: boolean; 
                 onAsk(t(`tools.ask.${topic}`));
               }}
               activeBg="bg-fill-hover"
-              className="min-h-14 flex-row items-center gap-3 px-4 py-3"
+              className="min-h-13 flex-row items-center gap-3 px-4 py-3"
             >
               <Icon icon={ICONS[topic]} size={20} tone="foreground-secondary" strokeWidth={1.5} />
               <View className="min-w-0 flex-1 gap-1">
@@ -42,7 +42,7 @@ export function ToolsSheet({ open, onClose, onAsk, disabled }: { open: boolean; 
                   {t(`tools.ask.${topic}`)}
                 </Text>
               </View>
-              <Icon icon={ChevronRight} size={18} tone="muted-foreground" />
+              <Icon icon={ChevronRight} size={16} tone="muted-foreground" />
             </Press>
           </View>
         ))}

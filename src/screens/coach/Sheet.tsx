@@ -27,7 +27,7 @@ export function Sheet({ open, onClose, onClosed, title, subtitle, children }: Sh
   );
 }
 
-/** A Family-style pill for a sheet's foot: secondary, or the one primary action. */
+/** A pill for a sheet's foot: secondary, or the one primary action; 48 px, Linear's inset-button radius. */
 export function SheetButton({ label, onPress, primary, icon, disabled }: { label: string; onPress: () => void; primary?: boolean; icon?: LucideIcon; disabled?: boolean }) {
   return (
     <Press
@@ -35,9 +35,9 @@ export function SheetButton({ label, onPress, primary, icon, disabled }: { label
       disabled={disabled}
       onPress={onPress}
       activeScale={0.97}
-      className={cn("h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full", primary ? "bg-primary" : "bg-secondary", disabled && "opacity-40")}
+      className={cn("h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl", primary ? "bg-primary" : "bg-secondary", disabled && "opacity-40")}
     >
-      {icon && <Icon icon={icon} size={17} tone={primary ? "primary-foreground" : "foreground"} strokeWidth={2} />}
+      {icon && <Icon icon={icon} size={18} tone={primary ? "primary-foreground" : "foreground"} strokeWidth={2} />}
       <Text className={cn("text-body font-semibold", primary ? "text-primary-foreground" : "text-foreground")}>{label}</Text>
     </Press>
   );

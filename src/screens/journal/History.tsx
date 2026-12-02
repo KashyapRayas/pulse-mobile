@@ -72,7 +72,7 @@ export function History({ history, day, today, onSelect }: { history: JournalVM[
                 accessibilityState={{ selected }}
                 accessibilityLabel={t("history.row", { day: dayLabel(h.day, today), behaviours: h.yes.length ? h.yes.join(", ") : t("history.noneSpoken") })}
                 onPress={() => onSelect(h.day)}
-                className="-mx-2 min-h-13 flex-row items-center gap-3 rounded-lg px-2 py-2"
+                className="-mx-2 min-h-12 flex-row items-center gap-3 rounded-lg px-2 py-2"
               >
                 {/* The selected day's 3 px marker at the row's left edge. */}
                 {selected && <View accessibilityElementsHidden className="absolute inset-y-3.5 left-0 w-[3px] rounded-full bg-foreground" />}

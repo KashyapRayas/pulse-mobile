@@ -988,9 +988,11 @@ References: [Reanimated layout animations](https://docs.swmansion.com/react-nati
 ## Popups are app panes, and the drag lives on the header (2026-12-03)
 
 Every popup now goes through one frame, `src/ui/AppPane.tsx`, after Linear's phone app (`docs/features/app-panes.md`).
-It is still a transparent `Modal` for the OS back gesture, but the material and layout are the app's own: a full-width
-pane flush to an edge, 16 px corners, a grabber and header, and a light scrim token (`--dim-soft`) so the screen behind
-stays readable. Two choices came out of building it:
+It is still a transparent `Modal` for the OS back gesture, but the material and layout are the app's own: a detached
+card 8 pt off the sides and foot, 32 px corners, a 48 px header with the close at the left and the title centred, and a
+light scrim token (`--dim-soft`) so the screen behind stays readable. The numbers were measured from Linear Mobile
+frames on Mobbin (1 pt = 3 px) rather than guessed; the same pass set the 50 px pane rows, the 40 px menu rows and the
+16 px button labels. Two choices came out of building it:
 
 - The drag gesture wraps only the grabber and header, not the body. A `Gesture.Pan` around a `ScrollView` with an
   `activeOffsetY` steals the scroll; a pane that drags from its header behaves like a native sheet and never fights a

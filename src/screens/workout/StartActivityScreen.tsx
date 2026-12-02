@@ -239,7 +239,7 @@ function Picker({ type, recent, onPick }: { type: WorkoutType; recent: WorkoutTy
 
 function PickerRow({ k, on, onPick }: { k: WorkoutType; on: boolean; onPick: (t: WorkoutType) => void }) {
   return (
-    <Press accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onPick(k)} className="min-h-13 flex-row items-center gap-3 py-2">
+    <Press accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onPick(k)} className="min-h-12 flex-row items-center gap-3 py-2">
       <Icon icon={ACTIVITY_GLYPH[k]} size={20} tone={on ? "foreground" : "muted-foreground"} />
       <Text className={cn(TYPE.rowTitle, "min-w-0 flex-1")} numberOfLines={1}>{activityName(k)}</Text>
       {on && <Icon icon={Check} size={18} tone="foreground" strokeWidth={2} />}

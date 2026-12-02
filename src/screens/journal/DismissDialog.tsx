@@ -27,10 +27,14 @@ export function DismissDialog({ open, onKeep, onDismiss }: { open: boolean; onKe
       closeButton={false}
       onClosed={() => setChecked(false)}
       footer={
-        <View className="gap-3">
-          <Button onPress={onKeep}>{t("dismiss.keep")}</Button>
+        <View className="gap-2">
+          <Button className="h-12" textClassName="text-body font-semibold" onPress={onKeep}>
+            {t("dismiss.keep")}
+          </Button>
           <Button
-            variant="outline-pill"
+            variant="secondary"
+            className="h-12"
+            textClassName="text-body font-medium text-recovery-red-text"
             onPress={() => {
               if (checked) quiet = true;
               onDismiss();
@@ -44,8 +48,8 @@ export function DismissDialog({ open, onKeep, onDismiss }: { open: boolean; onKe
       <View className="gap-4">
         <Text className="text-body text-foreground-secondary">{t("dismiss.body")}</Text>
         <Press accessibilityRole="checkbox" accessibilityState={{ checked }} onPress={() => setChecked(!checked)} className="min-h-11 flex-row items-center gap-3">
-          <View className={cn("size-7 items-center justify-center rounded-md border", checked ? "border-primary bg-primary" : "border-input")}>{checked && <Check size={14} color={c["primary-foreground"]} strokeWidth={2.5} />}</View>
-          <Text className="shrink text-caption font-medium tracking-normal">{t("dismiss.again")}</Text>
+          <View className={cn("size-5 items-center justify-center rounded-md border", checked ? "border-primary bg-primary" : "border-input")}>{checked && <Check size={12} color={c["primary-foreground"]} strokeWidth={3} />}</View>
+          <Text className="shrink text-body">{t("dismiss.again")}</Text>
         </Press>
       </View>
     </AppPane>

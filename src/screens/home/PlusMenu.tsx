@@ -15,7 +15,8 @@ import { useTheme } from "@/ui/theme";
 import { workoutLogHref } from "@/lib/url";
 import { Press } from "@/ui/Press";
 import { push } from "@/ui/navigate";
-import { MenuPanel, useMenu } from "@/ui/Menu";
+import { MENU_ITEM, MENU_ITEM_TEXT, MenuPanel, useMenu } from "@/ui/Menu";
+import { cn } from "@/ui/cn";
 import { TYPE } from "@/ui/type";
 
 /**
@@ -63,9 +64,9 @@ export function PlusKey({ label, day }: { label: string; day?: string }) {
 
 function PlusRow({ icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
   return (
-    <Press accessibilityRole="menuitem" onPress={onPress} activeBg="bg-fill-hover" className="h-11 flex-row items-center gap-3 rounded-lg px-3">
+    <Press accessibilityRole="menuitem" onPress={onPress} activeBg="bg-fill-hover" className={MENU_ITEM}>
       <Icon icon={icon} size={18} tone="foreground-secondary" />
-      <Text className="text-body text-popover-foreground">{label}</Text>
+      <Text className={cn(MENU_ITEM_TEXT, "text-popover-foreground")}>{label}</Text>
     </Press>
   );
 }

@@ -19,7 +19,7 @@ import { push } from "@/ui/navigate";
 /** Fitbit's and the reference app's notes both say "not a diagnosis" and name what ECG can't detect (pulse docs/research/heart-rhythm-ui.md). */
 export const rhythmDisclaimer = () => i18n.t("health:rhythm.disclaimer");
 
-const ROW = "min-h-14 flex-row items-center gap-3 px-4 py-2";
+const ROW = "min-h-12 flex-row items-center gap-3 px-4 py-2";
 export const when = (e: EcgReading) => i18n.t("health:rhythm.when", { day: formatDay(e.day, DAY.short), time: e.time });
 export const bpm = (e: EcgReading) => (e.avgBpm === null ? "--" : formatValue("int", e.avgBpm));
 

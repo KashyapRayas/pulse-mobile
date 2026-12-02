@@ -7,7 +7,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Camera, ImageIcon, Pencil, Trash2, type LucideIcon } from "lucide-react-native";
 import { Icon } from "@/ui/Icon";
-import { MenuPanel, useMenu } from "@/ui/Menu";
+import { MENU_ITEM, MENU_ITEM_TEXT, MenuPanel, useMenu } from "@/ui/Menu";
 import { Press } from "@/ui/Press";
 import { pickPhoto } from "@/actions/photo";
 import { setPhoto, useApp } from "@/state/app";
@@ -94,10 +94,10 @@ function PhotoButtons() {
         // After the menu's fade-out: iOS will not present the camera or the library over a modal still closing.
         setTimeout(onPress, 300);
       }}
-      className="h-12 flex-row items-center gap-3 rounded-xl px-3"
+      className={MENU_ITEM}
     >
-      <Icon icon={icon} size={20} tone={danger ? "recovery-red-text" : "foreground-secondary"} strokeWidth={1.75} />
-      <Text className={cn("text-body font-medium", danger && "text-recovery-red-text")}>{label}</Text>
+      <Icon icon={icon} size={18} tone={danger ? "recovery-red-text" : "foreground-secondary"} strokeWidth={1.75} />
+      <Text className={cn(MENU_ITEM_TEXT, "font-medium", danger && "text-recovery-red-text")}>{label}</Text>
     </Press>
   );
   return (

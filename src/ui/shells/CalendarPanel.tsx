@@ -58,7 +58,7 @@ export function CalendarPanel(props: CalendarPanelProps) {
       .catch(() => requested.current.delete(month));
   };
   return (
-    <AppPane open={props.open} onClose={props.onClose} edge="top" scroll={false} bodyClassName="p-0">
+    <AppPane open={props.open} onClose={props.onClose} edge="top" scroll={false} bodyClassName="p-0" closeButton={false}>
       <MonthPanel {...props} months={months} load={load} />
     </AppPane>
   );
