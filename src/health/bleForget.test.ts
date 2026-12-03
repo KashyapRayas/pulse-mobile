@@ -1,5 +1,6 @@
 // "Delete everything" and the band: the real controller, with the native Bluetooth pieces mocked out.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AUTO_CONNECT_KEY, DEVICE_KEY, liveBle, STOPPED_KEY } from "./ble";
 
 const mocks = vi.hoisted(() => ({ store: new Map<string, string>() }));
 
@@ -24,8 +25,6 @@ vi.mock("react-native-ble-plx", () => ({
 }));
 vi.mock("../../modules/pulse-bt", () => ({ bondedDevices: async () => [] }));
 vi.mock("@/i18n/config", () => ({ i18n: { t: (k: string) => k } }));
-
-import { AUTO_CONNECT_KEY, DEVICE_KEY, liveBle, STOPPED_KEY } from "./ble";
 
 beforeEach(() => mocks.store.clear());
 
