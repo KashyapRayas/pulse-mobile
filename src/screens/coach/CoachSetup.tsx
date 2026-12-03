@@ -4,17 +4,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
+import { ArrowUpRight } from "lucide-react-native";
 import { PROVIDERS, providerOf } from "@/coach/providers";
 import { testDeviceKey } from "@/coach/session";
 import { saveProvider, setConsent, type CoachSetup } from "@/coach/storage";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
+import { FIELD_ERROR } from "@/ui/Field";
+import { Icon } from "@/ui/Icon";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
+import { TYPE } from "@/ui/type";
 import { BODY, Field, HINT, TextField } from "@/screens/settings/controls";
 
-const HEADING = "text-title font-bold leading-7 text-foreground";
-const ERROR = "text-meta text-recovery-red-text";
+// A heading inside a detail screen is a section title; the 24 px screen title belongs to the tab roots, and here it was
+// larger than the page's own 17 px title.
+const HEADING = cn(TYPE.section, "text-foreground");
 
 const BULLETS = ["consentSend", "consentTerms", "consentLocal", "consentAccuracy"] as const;
 
@@ -34,14 +39,14 @@ export function Consent() {
           </View>
         ))}
       </View>
-      {!!error && <Text className={ERROR}>{error}</Text>}
+      {!!error && <Text className={FIELD_ERROR}>{error}</Text>}
       <Button onPress={() => void setConsent(true).catch(() => setError(t("setup.consentFailed")))}>{t("setup.allow")}</Button>
     </View>
   );
 }
 
-/** Provider, key and model; `onSaved` runs after the key is stored (settings closes its form). */
-export function ConnectProvider({ current, onSaved }: { current: CoachSetup; onSaved?: () => void }) {
+/** Provider, key and model; `onSaved` runs after the key is stored (settings closes its form), `onCancel` adds a way out. */
+export function ConnectProvider({ current, onSaved, onCancel }: { current: CoachSetup; onSaved?: () => void; onCancel?: () => void }) {
   const { t } = useTranslation("coach");
   const [provider, setProvider] = useState(providerOf(current.provider)?.id ?? PROVIDERS[0].id);
   const p = providerOf(provider)!;
@@ -75,7 +80,7 @@ export function ConnectProvider({ current, onSaved }: { current: CoachSetup; onS
   };
 
   return (
-    <View className="gap-5">
+    <View className="gap-4">
       <View className="gap-2">
         <Text accessibilityRole="header" className={HEADING}>
           {t("setup.connectTitle")}
@@ -91,7 +96,7 @@ export function ConnectProvider({ current, onSaved }: { current: CoachSetup; onS
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
               onPress={() => pick(x.id)}
-              className={cn("h-10 justify-center rounded-full border px-4", on ? "border-coach/60 bg-secondary" : "border-border")}
+              className={cn("h-11 justify-center rounded-full border px-4", on ? "border-coach/60 bg-secondary" : "border-border")}
             >
               <Text className={cn("text-meta font-semibold", on ? "text-foreground" : "text-foreground-secondary")}>{x.label}</Text>
             </Press>
@@ -107,22 +112,34 @@ export function ConnectProvider({ current, onSaved }: { current: CoachSetup; onS
         <TextField accessibilityLabel={t("setup.keyLabel")} value={key} onChangeText={setKey} secureTextEntry autoCapitalize="none" autoCorrect={false} spellCheck={false} maxLength={500} placeholder={current.last4 && current.provider === provider ? `••••${current.last4}` : t("setup.keyPlaceholder")} />
       </Field>
       {!!p.keyUrl && (
-        <Text accessibilityRole="link" onPress={() => void Linking.openURL(p.keyUrl!).catch(() => {})} className="-mt-3 text-meta font-semibold text-coach-text">
-          {t("setup.getKey", { provider: p.label })}
-        </Text>
+        // 44 px to touch, the arrow says it opens outside the app, as the link rows in More do.
+        <Press accessibilityRole="link" onPress={() => void Linking.openURL(p.keyUrl!).catch(() => {})} className="min-h-11 flex-row items-center gap-1 self-start">
+          <Text className="text-meta font-semibold text-coach-text">{t("setup.getKey", { provider: p.label })}</Text>
+          <Icon icon={ArrowUpRight} size={14} tone="coach-text" strokeWidth={2} />
+        </Press>
       )}
       <Field label={t("setup.modelLabel")} hint={t("setup.modelHint")}>
         <TextField accessibilityLabel={t("setup.modelLabel")} value={model} onChangeText={setModel} autoCapitalize="none" autoCorrect={false} spellCheck={false} maxLength={120} />
       </Field>
       {!!error && (
-        <Text accessibilityRole="alert" className={ERROR}>
+        <Text accessibilityRole="alert" className={FIELD_ERROR}>
           {error}
         </Text>
       )}
-      <Button disabled={testing || (p.custom ? !server.trim() : !key.trim())} onPress={() => void save()}>
-        {testing ? t("setup.testing") : t("setup.testAndSave")}
-      </Button>
-      <Text className={HINT}>{p.custom ? t("setup.checkServer") : t("setup.checkKey")}</Text>
+      {/* The actions are one group (8 px between), and the caption that explains them sits 12 px under it. */}
+      <View className="gap-3">
+        <View className="gap-2">
+          <Button disabled={testing || (p.custom ? !server.trim() : !key.trim())} onPress={() => void save()}>
+            {testing ? t("setup.testing") : t("setup.testAndSave")}
+          </Button>
+          {onCancel && (
+            <Button variant="secondary" onPress={onCancel}>
+              {t("settings.cancel")}
+            </Button>
+          )}
+        </View>
+        <Text className={HINT}>{p.custom ? t("setup.checkServer") : t("setup.checkKey")}</Text>
+      </View>
     </View>
   );
 }

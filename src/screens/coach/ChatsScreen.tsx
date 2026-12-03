@@ -6,18 +6,20 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { router, type Href } from "expo-router";
 import { generateId } from "ai";
-import { SquarePen, Trash2 } from "lucide-react-native";
+import { MessageSquare, SquarePen, Trash2 } from "lucide-react-native";
 import { groupChats, mergeGroups, type ChatCursor, type ChatGroup, type ChatRow } from "@/coach/chats";
 import { deleteChat, listChats, subscribe } from "@/coach/storage";
 import { queryCtx } from "@/state/app";
+import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
 import { Icon } from "@/ui/Icon";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { DetailShell } from "@/ui/shells/DetailShell";
+import { EmptyState } from "@/ui/shells/EmptyState";
 import { GROUP_LABEL } from "@/ui/shells/LinkList";
-import { BODY, ConfirmDialog, SmallButton } from "@/screens/settings/controls";
+import { ConfirmDialog } from "@/screens/settings/controls";
 
 const GROUP_KEYS = { Today: "today", Yesterday: "yesterday", "Previous 7 days": "previous7", Earlier: "earlier" } as const;
 
@@ -30,6 +32,7 @@ function group(chats: ChatRow[]): ChatGroup[] {
 
 export function ChatsScreen() {
   const { t } = useTranslation("coach");
+  const { t: tc } = useTranslation("common");
   // A chat saved without words in it stores the English "New chat" (titleOf); show it in the app language.
   const chatTitle = (title: string) => (title === "New chat" ? t("chats.untitled") : title);
   const [groups, setGroups] = useState<ChatGroup[] | null>(null);
@@ -84,17 +87,18 @@ export function ChatsScreen() {
             <Text className="text-body font-semibold">{t("bar.newChat")}</Text>
           </Press>
           {failed ? (
-            <Text className={BODY}>{t("chats.loadFailed")}</Text>
+            // A failed read is not a dead end: say so and offer the retry.
+            <EmptyState icon={MessageSquare} body={t("chats.loadFailed")} action={{ label: tc("actions.tryAgain"), onClick: load }} />
           ) : groups?.length === 0 ? (
-            <Text className={BODY}>{t("chats.empty")}</Text>
+            <EmptyState icon={MessageSquare} body={t("chats.empty")} />
           ) : (
             groups?.map((g) => (
               <View key={g.label} className="gap-2">
                 <Text className={GROUP_LABEL}>{t(`chats.${GROUP_KEYS[g.label]}`)}</Text>
-                <Card>
+                <Card className="py-0">
                   {g.chats.map((chat, i) => (
                     <View key={chat.id} className={i > 0 ? "flex-row items-center border-t border-border" : "flex-row items-center"}>
-                      <Press accessibilityRole="link" onPress={() => open(`/coach?c=${encodeURIComponent(chat.id)}`)} className="min-h-13 flex-1 justify-center py-3 pl-4">
+                      <Press accessibilityRole="link" activeBg="bg-fill-hover" onPress={() => open(`/coach?c=${encodeURIComponent(chat.id)}`)} className="min-h-13 flex-1 justify-center py-3 pl-4">
                         <Text numberOfLines={1} className="text-body font-medium">
                           {chatTitle(chat.title)}
                         </Text>
@@ -108,7 +112,11 @@ export function ChatsScreen() {
               </View>
             ))
           )}
-          {next && <SmallButton label={pending ? t("chats.loading") : t("chats.showOlder")} onPress={older} />}
+          {next && (
+            <Button variant="secondary" disabled={pending} onPress={older}>
+              {pending ? t("chats.loading") : t("chats.showOlder")}
+            </Button>
+          )}
           <ConfirmDialog
             open={!!doomed}
             title={t("chats.deleteTitle")}
