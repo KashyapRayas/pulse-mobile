@@ -80,7 +80,7 @@
   "delete": {
     "button": "Usuń wszystko",
     "title": "Usunąć wszystko?",
-    "description": "Usuwa wszystko, co Pulse zapisał na tym telefonie: zaimportowane dane, wyniki, dziennik, wpisy, profil i ustawienia. Health Connect zachowuje własną kopię. Najpierw wyeksportuj to, co chcesz zachować (Więcej › Twoje dane).",
+    "description": "Usuwa wszystko, co Pulse zapisał na tym telefonie: zaimportowane dane, wyniki, dziennik, wpisy, czaty i klucz Coacha, profil i ustawienia. Health Connect zachowuje własną kopię. Wcześniej możesz wyeksportować dzienne wyniki i dziennik (Więcej › Twoje dane).",
     "titleFinal": "Usunąć wszystko na dobre?",
     "descriptionFinal": "Tego nie da się cofnąć: Twoje dane są tylko na tym telefonie, więc nic ich nie przywróci. Pulse znów poprosi o Twój profil.",
     "confirmFinal": "Tak, usuń wszystko",
@@ -166,7 +166,7 @@
     "reimportTitle": "Zaimportować historię ponownie?",
     "reimportBody": "Pulse czyta ostatnie 180 dni z Health Connect jeszcze raz i ocenia je na nowo, dla danych udostępnionych przez aplikację z opóźnieniem. Twój dziennik i profil zostają.",
     "sampleTitle": "Użyć danych przykładowych?",
-    "sampleConfirmBody": "Pulse usuwa to, co zaimportował z Health Connect, i wypełnia każdy ekran 180 dniami wygenerowanych danych. Twój profil zostaje na wypadek powrotu.",
+    "sampleConfirmBody": "Pulse usuwa to, co zaimportował z Health Connect, oraz Twój dziennik i wpisy, i wypełnia każdy ekran 180 dniami wygenerowanych danych. Dziennik i wpisy nie wrócą po ponownej zmianie. Twój profil i Coach zostają.",
     "sampleFailed": "Nie udało się utworzyć danych przykładowych. Spróbuj ponownie."
   },
   "bg": {

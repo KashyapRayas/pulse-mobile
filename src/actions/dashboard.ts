@@ -27,6 +27,11 @@ export async function dashboardChoice(): Promise<DashboardKey[] | null> {
   return saved;
 }
 
+/** After "Delete everything": forget the choice held in memory, so Home shows the default list and the next save starts clean. */
+export function forgetDashboard(): void {
+  saved = null;
+}
+
 /**
  * Saves the chosen metrics in order. The default list is stored as nothing (the web stores no rows), so a later change
  * of default (a band synced for the first time) still reaches it.

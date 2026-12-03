@@ -21,6 +21,11 @@ export async function recentMetrics(): Promise<string[]> {
   return cache;
 }
 
+/** After "Delete everything": forget the list held in memory, or the next push would write it back. */
+export function forgetRecentMetrics(): void {
+  cache = [];
+}
+
 /** Puts `key` first, keeping the five newest. */
 export async function pushRecentMetric(key: string): Promise<void> {
   const next = [key, ...(await recentMetrics()).filter((k) => k !== key)].slice(0, RECENT_MAX);

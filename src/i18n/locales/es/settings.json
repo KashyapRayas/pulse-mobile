@@ -80,7 +80,7 @@
   "delete": {
     "button": "Borrar todo",
     "title": "¿Borrar todo?",
-    "description": "Elimina todo lo que Pulse guardó en este teléfono: datos importados, puntuaciones, diario, registros, perfil y ajustes. Health Connect conserva su propia copia. Antes exporta lo que quieras guardar (Más › Tus datos).",
+    "description": "Elimina todo lo que Pulse guardó en este teléfono: datos importados, puntuaciones, diario, registros, chats y clave del Coach, perfil y ajustes. Health Connect conserva su propia copia. Antes puedes exportar tus puntuaciones diarias y el diario (Más › Tus datos).",
     "titleFinal": "¿Borrar todo para siempre?",
     "descriptionFinal": "No se puede deshacer: tus datos están solo en este teléfono, así que nada podrá recuperarlos. Pulse te pedirá tu perfil de nuevo.",
     "confirmFinal": "Sí, borrar todo",
@@ -165,7 +165,7 @@
     "reimportTitle": "¿Reimportar tu historial?",
     "reimportBody": "Pulse vuelve a leer los últimos 180 días de Health Connect y los puntúa de nuevo, por si una app compartió datos tarde. Tu diario y tu perfil se conservan.",
     "sampleTitle": "¿Usar datos de ejemplo?",
-    "sampleConfirmBody": "Pulse elimina lo que importó de Health Connect y llena cada pantalla con 180 días de datos generados. Tu perfil se conserva para cuando vuelvas.",
+    "sampleConfirmBody": "Pulse elimina lo que importó de Health Connect, además de tu diario y tus registros, y llena cada pantalla con 180 días de datos generados. El diario y los registros no vuelven al cambiar de nuevo. Tu perfil y el Coach se conservan.",
     "sampleFailed": "No se pudieron crear los datos de ejemplo. Inténtalo de nuevo."
   },
   "bg": {

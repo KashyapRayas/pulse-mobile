@@ -322,7 +322,6 @@ export function DataSource({ now }: { now: number }) {
         confirmLabel={t("source.useSample")}
         pendingLabel={t("source.useSample")}
         pending={false}
-        confirmVariant="primary"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           setConfirm(null);

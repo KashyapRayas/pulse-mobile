@@ -24,6 +24,11 @@ export async function homeLayout(): Promise<HomeLayout> {
   return saved;
 }
 
+/** After "Delete everything": forget the layout held in memory, so Home draws the default one. */
+export function forgetHomeLayout(): void {
+  saved = HOME_DEFAULT;
+}
+
 /** Saves the layout; the default removes the stored one. */
 export async function saveHomeLayout(layout: HomeLayout): Promise<ActionResult> {
   const next = normalizeLayout(layout);

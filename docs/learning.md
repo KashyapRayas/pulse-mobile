@@ -200,7 +200,7 @@ The web redraws the orb on a 2D canvas every frame. The first port did the same 
 A person who has not finished onboarding must land on it. `app/_layout.tsx` reads `onboarded` from the app state (`src/state/app.ts`: a profile, a source and a first completed run) and wraps the tabs in `<Stack.Protected guard={onboarded}>` and onboarding in the opposite guard. A protected screen is not in the navigator at all, so Home never mounts before its data exists; when the first run ends, the guards flip and the navigator moves to the tabs. Boot applies the stored theme before the first frame.
 ## Delete everything: clear the Store
 
-Settings › Delete everything calls `reset()` (`src/state/app.ts`, halo's): every table is emptied, the source and the Health Connect changes token are forgotten, and the gate sends the person back to onboarding. The database file stays open; nothing restarts.
+Settings › Delete everything calls `reset()` (`src/state/app.ts`, halo's): every table is emptied, the Coach's chats, key and consent are erased first (`eraseCoach`), the personal and per-person AsyncStorage keys listed in `src/state/resetKeys.ts` go (a test fails on a new `pulse.*` key nobody decided), the source and the Health Connect changes token are forgotten, and the gate sends the person back to onboarding. The database file stays open; nothing restarts.
 ## Share sheet exports
 
 `expo-file-system` writes the CSV or JSON as a `File` in `Paths.cache`, and `expo-sharing`'s `shareAsync(file.uri)` hands it to the system share sheet (Save to Files, AirDrop, Drive). Both modules are imported inside the action, so the file builders stay testable in Node.
