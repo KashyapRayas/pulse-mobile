@@ -141,14 +141,14 @@ function Pane({
   });
 
   // Linear's sheet header: the close at the left, the title centred, an empty 36 px twin at the right so the title sits
-  // on the pane's axis. 48 px tall, 12 px from the sides.
+  // on the pane's axis. It grows with its muted line, 8 px above and below; the body starts 16 px under it (spec §4.8).
   const bar = (
     <View>
       {edge === "bottom" && <View className="mt-1.5 h-1 w-9 self-center rounded-full bg-border" />}
       {header !== undefined ? (
         header
       ) : title || closeButton ? (
-        <View className="h-12 flex-row items-center px-3">
+        <View className="min-h-12 flex-row items-center px-3 py-2">
           {closeButton ? (
             <Press accessibilityRole="button" accessibilityLabel={t("actions.close")} onPress={onClose} activeBg="bg-fill-hover" activeScale={0.92} className="size-9 items-center justify-center rounded-full bg-secondary">
               <Icon icon={X} size={16} tone="foreground-secondary" strokeWidth={2} />
@@ -156,14 +156,14 @@ function Pane({
           ) : (
             <View className="size-9" />
           )}
-          <View className="min-w-0 flex-1 px-2">
+          <View className="min-w-0 flex-1 gap-1 px-2">
             {!!title && (
               <Text accessibilityRole="header" numberOfLines={1} className={cn("text-center text-popover-foreground", TYPE.navTitle)}>
                 {title}
               </Text>
             )}
             {!!subtitle && (
-              <Text numberOfLines={1} className="text-center text-caption text-muted-foreground">
+              <Text numberOfLines={1} className="text-center text-meta text-muted-foreground">
                 {subtitle}
               </Text>
             )}
@@ -173,6 +173,9 @@ function Pane({
       ) : null}
     </View>
   );
+
+  // Every pane with a header keeps 16 px of air between it and its body; a foot takes the body's 12 px instead.
+  const hasHeader = edge === "bottom" && (header !== undefined || !!title || closeButton);
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={() => dismissible && onClose()} statusBarTranslucent navigationBarTranslucent>
@@ -193,7 +196,7 @@ function Pane({
         >
           {edge === "bottom" ? <GestureDetector gesture={pan}>{bar}</GestureDetector> : bar}
           {scroll ? (
-            <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingBottom: 16 }} showsVerticalScrollIndicator={false} bounces={false}>
+            <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingTop: hasHeader ? 16 : 0, paddingBottom: footer ? 0 : 16 }} showsVerticalScrollIndicator={false} bounces={false}>
               {children}
             </ScrollView>
           ) : (

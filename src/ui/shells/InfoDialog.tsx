@@ -30,7 +30,7 @@ export function InfoDialog({ open, onClose, title, body, icon, chip, action }: I
     <AppPane
       open={open}
       onClose={onClose}
-      bodyClassName="px-4 pt-3"
+      bodyClassName="px-4"
       footer={
         action && (
           <Button

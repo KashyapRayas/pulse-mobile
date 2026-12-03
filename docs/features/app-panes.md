@@ -19,8 +19,9 @@ All frames are 393 × 852 pt at 3x (`1179 × 2676` px), so 1 pt = 3 px. `Mobbin`
   198 from a 248 page). It is content-height; the display-options sheet is 68 % of the screen.
 - **A tall sheet** (settings, create issue): full width, rounded top corners of the same 32 to 35 pt, starting ~8 pt
   under the status bar; rows or the composer fill the height.
-- **Header**: a 36 pt close (X) circle 12 pt from the left, the title **centred at 17 pt semibold**, an optional 36 pt
-  action at the right. The display-options sheet has no header at all: grabber, then content.
+- **Header**: at least 48 pt tall (8 pt above and below its text), a 36 pt close (X) circle 12 pt from the left, the
+  title **centred at 17 pt semibold** over its muted line 4 pt below, an optional 36 pt action at the right, then
+  **16 pt of air** before the body. The display-options sheet has no header at all: grabber, then content.
 - **Grabber**: 36 × 4 pt, 5 pt below the pane's top, 10 pt above the first content.
 - **Rows**: **50 pt** tall, 16 pt from the card's edge, label 16 pt regular, value 16 pt regular grey with a small
   chevron. Rows sit in **inset cards 16 pt from the pane's sides**, card corner 12 pt, fill `#F1F1F1`; a 1 pt
@@ -47,9 +48,10 @@ same role had different sizes on different screens.
 1. **One pane shape.** Popups are detached cards: **8 pt off the screen's sides and foot**, 32 pt corners, the pane
    fill, and a **20 % (light) / 35 % (dark) scrim** so the app behind stays readable. The calendar keeps hanging from
    the top, now with 32 pt lower corners.
-2. **A Linear header.** The grabber, then a 48 pt header: the close in a 36 pt circle at the left, the title centred
-   at 17 pt semibold with an optional muted line, an empty twin at the right. The calendar has no header: it closes
-   from the scrim or Back.
+2. **A Linear header with room to breathe.** The grabber, then a header of at least 48 pt: the close in a 36 pt circle
+   at the left, the title centred at 17 pt semibold over an optional muted line 4 pt below it, an empty twin at the
+   right, and 16 pt before the first row or card — the negative space the sheet was missing, above all between "Ask
+   about" with its line and the six topics. The calendar has no header: it closes from the scrim or Back.
 3. **A reading hierarchy.** The info card moves its title into the content at 20 pt semibold (Linear's create sheet),
    with the icon and status chip above it, body at 16 pt and one grey action in the foot.
 4. **One button family in panes.** 48 pt, 10 pt corners, 16 pt labels: the primary is filled indigo, the other

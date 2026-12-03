@@ -415,7 +415,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
 
   if (step === "estimating") {
     body = (
-      <View className="gap-4 pt-2" accessibilityLiveRegion="polite">
+      <View className="gap-4" accessibilityLiveRegion="polite">
         {photo ? (
           <Image source={{ uri: `data:${photo.mediaType};base64,${photo.base64}` }} resizeMode="cover" accessibilityLabel={t("food.photoAlt")} className="h-48 w-full rounded-2xl bg-inset" />
         ) : (
@@ -440,7 +440,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
   } else if (step === "failed" && problem) {
     const copy = problemCopy(problem, provider, !!photo);
     body = (
-      <View className="gap-3 pt-2">
+      <View className="gap-3">
         <Notice title={copy.title} alert={problem !== "no_food"}>
           <Text className={BODY}>{copy.body}</Text>
           {problem === "no_food" && note ? <Text className={BODY}>{note}</Text> : null}
@@ -466,7 +466,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
   } else if (step === "review") {
     const total = drafts.reduce((t, d) => ({ kcal: t.kcal + n0(d.form.kcal), protein: t.protein + n0(d.form.protein), carbs: t.carbs + n0(d.form.carbs), fat: t.fat + n0(d.form.fat) }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {note ? <Notice>{note}</Notice> : null}
         <Section title={t("food.total")}>
           <View accessible accessibilityLabel={t("food.totalA11y", { kcal: Math.round(total.kcal), protein: gramsText(total.protein), carbs: gramsText(total.carbs), fat: gramsText(total.fat) })} className="flex-row flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -522,7 +522,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     );
   } else if (showTyped) {
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {!edit && step === "start" && todayLine}
         {!edit && !hasKey && setup !== undefined && noKey}
         {mealSection}
@@ -549,7 +549,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
   } else {
     // The ways in (a coach key is set up, or the setup is still loading).
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {todayLine}
         {notice === "no_key" ? noKey : null}
         <Section title={t("food.estimateTitle")}>
