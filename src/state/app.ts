@@ -26,7 +26,7 @@ import { seedDemoFood } from "@/data/seedFood";
 import { RESET_KEYS } from "@/state/resetKeys";
 import { forgetChanges } from "@/health/sync";
 import { localDay } from "@/lib/time";
-import { report, resetTelemetryId } from "@/lib/telemetry";
+import { report, reportError, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
 import type { QueryCtx } from "@/queries/ctx";
 import { ensureDefaultTags } from "@/queries/journal";
@@ -193,9 +193,13 @@ function run(scoreOnly = false): Promise<void> {
 
 let booted = false;
 /** Opens the store, reads what's saved and decides the first screen; then refreshes in the background. Once. */
+/** Boot's way of applying a theme choice to the screens, kept for "Delete everything", which sets it back to the phone's. */
+let applyThemeChoice: ((theme: string) => void) | null = null;
+
 export async function boot(applyTheme: (theme: string) => void): Promise<void> {
   if (booted) return;
   booted = true;
+  applyThemeChoice = applyTheme;
   try {
     await applyLanguage(await readChoice());
     const st = await openStore();
@@ -416,12 +420,20 @@ export async function reset(): Promise<void> {
   await clearWidgets();
   deleteAllPhotos();
   await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY, ...RESET_KEYS]).catch(() => {});
-  // Modules that read these keys once keep them in memory; forget those too, or the next edit writes them back.
-  const { forgetPersonalState } = await import("./resetCaches");
-  await forgetPersonalState();
+  // Modules that read these keys once keep them in memory; forget those too, or the next edit writes them back. The data
+  // is already gone by now, so a failure here must not stop the reset short of the line that sends the person to onboarding.
+  try {
+    const { forgetPersonalState } = await import("./resetCaches");
+    await forgetPersonalState();
+  } catch (e) {
+    void reportError("reset.forget_failed", e);
+  }
+  // The theme and the language were stored choices too: back to the phone's, on screen now.
+  applyThemeChoice?.("system");
+  await applyLanguage("auto").catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
-  patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });
+  patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false, theme: "system" });
   dataChanged();
 }
 

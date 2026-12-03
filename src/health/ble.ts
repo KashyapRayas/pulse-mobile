@@ -624,10 +624,13 @@ class LiveHeartRate {
     this.emit();
   };
 
-  /** After "Delete everything": forget the band, the person's stop and the auto-connect choice held in memory (the stored keys are removed by the reset). */
+  /**
+   * After "Delete everything": forget the band, the person's stop and the auto-connect choice held in memory (the stored
+   * keys are removed by the reset). Auto-connect goes to what boot gives with no stored key: off.
+   */
   forgetAll = async (): Promise<void> => {
     await this.forget();
-    this.autoConnect = true;
+    this.autoConnect = false;
     this.emit();
   };
 

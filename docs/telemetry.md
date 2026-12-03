@@ -75,6 +75,7 @@ well inside the free tier's 5M spans; logs are a handful per sync, well inside i
 | `sync.permission_lost` | `read` | Health Connect read permissions are gone at boot |
 | `pipeline.failed` | `owner`, `kind` | Scoring threw after a sync |
 | `maintenance.failed` | `kind` | Storage upkeep threw |
+| `reset.forget_failed` | `kind` | Delete everything could not forget a setting held in memory (the data was already deleted; the reset still finished) |
 | `import.mismatch.<metric>` | `days` | Health Connect has `<metric>` on 2 or more of the last days where Pulse stored nothing or a different value (the data check's comparison) |
 | `import.empty.<type>` | | A granted core type has no record at all in the last 30 days |
 | `state.stuck.<score>` | `reason`, `days` | Recovery, Sleep Performance or Strain has shown the same reason instead of a value for 3 or more days while the band was worn |

@@ -25,6 +25,9 @@ confirmations say less than they do, and "Delete everything" does less than it s
   the dashboard and home layout, recent searches, the band's remembered device and auto-connect choice), so deleting the
   stored keys alone left the old values on screen until the app restarted, and the next edit wrote them back.
   `src/state/resetCaches.ts` forgets each in memory (and the band disconnects) right after the keys are removed.
+  The theme and language are put back to the phone's on screen at once too, the band's auto-connect goes to off (what a
+  fresh start gives), and a failure while forgetting is reported (`reset.forget_failed`) without stopping the reset short
+  of onboarding.
 - The Coach's chats are deleted a second time after the wipe, so a reply that was still streaming cannot leave one behind.
 
 ## Files
