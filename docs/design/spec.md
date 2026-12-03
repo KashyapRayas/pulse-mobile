@@ -710,7 +710,7 @@ buttons in a foot held out of the scroll are **48 px with 10 px corners**: prima
 red text. Over the **light scrim** (`--dim-soft`: 20 % light, 35 % dark) the app behind stays readable; it is never
 blacked out. It springs up (`PANE_RISE`), follows a drag down from its header with a rubber band, and closes past 28 %
 of its height or a 900 px/s flick (`shouldClosePane`, `src/ui/pane.ts`), on a scrim tap or on Back. Under reduced
-motion it fades. A confirmation that is working cannot be dismissed. Menus are anchored 16 px panels with **40 px
+motion it fades. A confirmation that is working cannot be dismissed. Menus are anchored 16 px panels with **44 px
 rows**, 16 px labels and 18 px icons (`MENU_ITEM`), with no dim.
 
 **ResponsiveSheet** (v1 props and behaviour kept: focus in on open, back to the trigger on close, `overscroll-contain`):

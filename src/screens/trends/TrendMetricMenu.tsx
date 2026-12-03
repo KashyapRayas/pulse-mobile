@@ -14,7 +14,6 @@ import { Press } from "@/ui/Press";
 
 export type TrendMetricOption = { key: string; label: string; icon?: LucideIcon };
 
-
 export function TrendMetricMenu({ current, options, onSelect }: { current: string; options: TrendMetricOption[]; onSelect: (key: string) => void }) {
   const { t } = useTranslation("trends");
   const on = options.find((o) => o.key === current) ?? options[0];
