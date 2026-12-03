@@ -416,6 +416,9 @@ export async function reset(): Promise<void> {
   await clearWidgets();
   deleteAllPhotos();
   await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY, ...RESET_KEYS]).catch(() => {});
+  // Modules that read these keys once keep them in memory; forget those too, or the next edit writes them back.
+  const { forgetPersonalState } = await import("./resetCaches");
+  await forgetPersonalState();
   await forgetChanges();
   await resetTelemetryId();
   patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });

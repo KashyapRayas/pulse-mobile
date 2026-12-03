@@ -21,6 +21,10 @@ confirmations say less than they do, and "Delete everything" does less than it s
   is `src/state/resetKeys.ts`; a test fails on any new persisted `pulse.*` key that is in neither the reset list nor the
   kept list. Kept on purpose: the error-report choice (forgetting it would turn reports back on), the update cache, and
   the notification and background settings (the OS keeps the schedules they drive).
+- **No restart needed.** Several modules read their key once and keep it in memory (goals, weekly plan, nutrition targets,
+  the dashboard and home layout, recent searches, the band's remembered device and auto-connect choice), so deleting the
+  stored keys alone left the old values on screen until the app restarted, and the next edit wrote them back.
+  `src/state/resetCaches.ts` forgets each in memory (and the band disconnects) right after the keys are removed.
 - The Coach's chats are deleted a second time after the wipe, so a reply that was still streaming cannot leave one behind.
 
 ## Files
