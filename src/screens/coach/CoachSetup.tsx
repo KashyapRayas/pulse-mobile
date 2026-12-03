@@ -126,15 +126,20 @@ export function ConnectProvider({ current, onSaved, onCancel }: { current: Coach
           {error}
         </Text>
       )}
-      <Button disabled={testing || (p.custom ? !server.trim() : !key.trim())} onPress={() => void save()}>
-        {testing ? t("setup.testing") : t("setup.testAndSave")}
-      </Button>
-      {onCancel && (
-        <Button variant="secondary" onPress={onCancel}>
-          {t("settings.cancel")}
-        </Button>
-      )}
-      <Text className={HINT}>{p.custom ? t("setup.checkServer") : t("setup.checkKey")}</Text>
+      {/* The actions are one group (8 px between), and the caption that explains them sits 12 px under it. */}
+      <View className="gap-3">
+        <View className="gap-2">
+          <Button disabled={testing || (p.custom ? !server.trim() : !key.trim())} onPress={() => void save()}>
+            {testing ? t("setup.testing") : t("setup.testAndSave")}
+          </Button>
+          {onCancel && (
+            <Button variant="secondary" onPress={onCancel}>
+              {t("settings.cancel")}
+            </Button>
+          )}
+        </View>
+        <Text className={HINT}>{p.custom ? t("setup.checkServer") : t("setup.checkKey")}</Text>
+      </View>
     </View>
   );
 }

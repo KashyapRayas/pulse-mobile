@@ -93,11 +93,12 @@ export function CoachSettings() {
           <Row label={t("settings.model")} value={setup.model ?? ""} />
           {!!custom && <Row label={t("settings.server")} value={setup.baseUrl ?? ""} />}
           <Row label={t("settings.apiKey")} value={setup.last4 ? `••••${setup.last4}` : custom ? t("settings.none") : t("settings.notSaved")} />
-          <View className="mt-4 flex-row gap-2">
-            <Button variant="secondary" className="flex-1" onPress={() => setChanging(true)}>
+          {/* Stacked, not side by side: "Schlüssel entfernen" and its kin do not fit half a card at 360 px in one 44 px line. */}
+          <View className="mt-4 gap-2">
+            <Button variant="secondary" onPress={() => setChanging(true)}>
               {t("settings.change")}
             </Button>
-            <Button variant="outline" className="flex-1" textClassName="text-recovery-red-text" onPress={() => setConfirm("key")}>
+            <Button variant="outline" textClassName="text-recovery-red-text" onPress={() => setConfirm("key")}>
               {custom ? t("settings.disconnect") : t("settings.removeKey")}
             </Button>
           </View>
