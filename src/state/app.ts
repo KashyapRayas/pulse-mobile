@@ -192,10 +192,10 @@ function run(scoreOnly = false): Promise<void> {
 // ── Boot ────────────────────────────────────────────────────────────────────
 
 let booted = false;
-/** Opens the store, reads what's saved and decides the first screen; then refreshes in the background. Once. */
 /** Boot's way of applying a theme choice to the screens, kept for "Delete everything", which sets it back to the phone's. */
 let applyThemeChoice: ((theme: string) => void) | null = null;
 
+/** Opens the store, reads what's saved and decides the first screen; then refreshes in the background. Once. */
 export async function boot(applyTheme: (theme: string) => void): Promise<void> {
   if (booted) return;
   booted = true;
@@ -429,7 +429,11 @@ export async function reset(): Promise<void> {
     void reportError("reset.forget_failed", e);
   }
   // The theme and the language were stored choices too: back to the phone's, on screen now.
-  applyThemeChoice?.("system");
+  try {
+    applyThemeChoice?.("system");
+  } catch {
+    // The stored choice is gone; the screens follow the phone at the next start.
+  }
   await applyLanguage("auto").catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
