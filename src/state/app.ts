@@ -398,6 +398,10 @@ export async function reimport(): Promise<void> {
 export async function reset(): Promise<void> {
   const { store } = state;
   if (running) await running.catch(() => {});
+  // The coach's key, consent and chats go first: the key is the one secret on the phone. Loaded on demand because
+  // coach/storage imports this module.
+  const { eraseCoach } = await import("@/coach/storage");
+  await eraseCoach(store);
   const { workoutRecorder } = await import("@/live/workoutRecorder");
   if (workoutNativeAvailable) await workoutNative.beginReset();
   // A poll that began before beginReset could still be ingesting; any later one sees the reset and stops.

@@ -5,6 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { UIMessage } from "ai";
 import * as SecureStore from "expo-secure-store";
+import type { Store } from "@/data/store";
 import { appStore } from "@/state/app";
 import { CHAT_PAGE, titleOf, type ChatCursor, type ChatRow } from "./chats";
 
@@ -109,5 +110,16 @@ export async function deleteChat(id: string): Promise<void> {
 
 export async function deleteAllChats(): Promise<void> {
   await appStore().deleteCoachChats();
+  emit();
+}
+
+/**
+ * Everything the coach keeps on the phone, for "Delete everything": the key, then the setup (consent, provider, the
+ * person's notes) and every chat. `store` is null before boot opened it, when there are no chats to delete.
+ */
+export async function eraseCoach(store: Pick<Store, "deleteCoachChats"> | null): Promise<void> {
+  await SecureStore.deleteItemAsync(API_KEY);
+  await AsyncStorage.removeItem(SETUP_KEY);
+  if (store) await store.deleteCoachChats();
   emit();
 }
