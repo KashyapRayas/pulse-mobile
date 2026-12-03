@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PANE_CLOSE_AT, PANE_FLICK, shouldClosePane } from "./pane";
+import { PANE_CLOSE_AT, PANE_FLICK, paneScrimHidden, shouldClosePane } from "./pane";
 
 describe("shouldClosePane", () => {
   it("closes a drag past a quarter of the pane's height", () => {
@@ -20,5 +20,16 @@ describe("shouldClosePane", () => {
 
   it("never closes on an upward drag", () => {
     expect(shouldClosePane(-300, -1000, 400)).toBe(false);
+  });
+});
+
+describe("paneScrimHidden", () => {
+  it("hides the scrim when the pane has its own exit", () => {
+    expect(paneScrimHidden(true, false)).toBe(true);
+    expect(paneScrimHidden(false, true)).toBe(true);
+  });
+
+  it("keeps the scrim reachable when it is the only exit (the calendar)", () => {
+    expect(paneScrimHidden(false, false)).toBe(false);
   });
 });

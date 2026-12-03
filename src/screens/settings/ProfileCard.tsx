@@ -108,7 +108,12 @@ function PhotoButtons() {
       <MenuPanel anchor={anchor} onClose={close} align="stretch">
         {item(Camera, t("profile.takePhoto"), () => void run("camera"))}
         {item(ImageIcon, t("profile.choosePhoto"), () => void run("library"))}
-        {has && item(Trash2, t("profile.removePhoto"), () => void remove(), true)}
+        {has && (
+          <>
+            <View accessibilityElementsHidden importantForAccessibility="no" className="mx-2 my-1 h-px bg-border" />
+            {item(Trash2, t("profile.removePhoto"), () => void remove(), true)}
+          </>
+        )}
       </MenuPanel>
     </View>
   );

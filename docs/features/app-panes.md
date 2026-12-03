@@ -22,13 +22,15 @@ All frames are 393 × 852 pt at 3x (`1179 × 2676` px), so 1 pt = 3 px. `Mobbin`
 - **Header**: at least 48 pt tall (8 pt above and below its text), a 36 pt close (X) circle 12 pt from the left, the
   title **centred at 17 pt semibold** over its muted line 4 pt below, an optional 36 pt action at the right, then
   **16 pt of air** before the body. The display-options sheet has no header at all: grabber, then content.
+  The close is drawn 36 pt and touched 44 pt (`hitSlop` 4). A pane with no close (a confirmation) drops both the close and its
+  twin, so its title takes the full width and wraps; a destructive question is never cut short.
 - **Grabber**: 36 × 4 pt, 5 pt below the pane's top, 10 pt above the first content.
 - **Rows**: **50 pt** tall, 16 pt from the card's edge, label 16 pt regular, value 16 pt regular grey with a small
   chevron. Rows sit in **inset cards 16 pt from the pane's sides**, card corner 12 pt, fill `#F1F1F1`; a 1 pt
   separator in the pane's fill between rows. Cards are **16 pt apart**.
 - **Section headers in a pane**: 15 pt medium grey ("Row properties"), a quiet action at the right ("Reset"), then
   chips (36 pt pills, 1 pt border, grey fill when on, 8 pt apart).
-- **Menus**: a rounded 16 pt panel anchored 8 pt under its trigger and aligned to it, no dim; rows **40 pt**, icon
+- **Menus**: a rounded 16 pt panel anchored 8 pt under its trigger and aligned to it, no dim; rows **44 pt** (40 read too small: the rows touch, and a miss could land on a destructive one), icon
   18 pt, label 16 pt; a separator between groups; destructive red.
 - **Buttons in panes** are 48 pt tall with an inset corner (10 pt): the one primary action filled indigo, secondary
   actions flat grey with 16 pt labels, destructive actions red text on grey. Plain text actions ("Continue") are
@@ -56,7 +58,7 @@ same role had different sizes on different screens.
    with the icon and status chip above it, body at 16 pt and one grey action in the foot.
 4. **One button family in panes.** 48 pt, 10 pt corners, 16 pt labels: the primary is filled indigo, the other
    actions flat grey, destructive actions red text on grey (Cancel, Dismiss, Delete, Disconnect, Enter yourself).
-5. **Linear's rows.** Navigation and settings rows are 48 pt and menus 40 pt with 16 pt labels and 18 pt icons; the
+5. **Linear's rows.** Navigation and settings rows are 48 pt and menus 44 pt with 16 pt labels and 18 pt icons; the
    tools sheet's grouped rows are 50 pt in a 12 pt inset card on the pane-row fill, 16 pt gaps. The whole app uses the
    same `MENU_ITEM` row so the "+" menu, the settings dropdowns, the activity and trend menus and the photo menu match.
 6. **Motion unchanged.** Spring in, drag down from the header (28 % of the height or a 900 px/s flick), scrim tap and
@@ -72,7 +74,7 @@ measured values, so a screen inherits them by using the kit:
 | Home, Health hub, Recovery, Sleep, Strain, Stress, Journal, Reports, Goals, Activity, Trends, Metric/Trend, Search, More, Settings, Onboarding: headers | `PageShell`/`TitleHeader` 24 pt bold left at roots, `DetailHeader`/`TaskPage` centred 17 at detail screens, back and info in 36 pt glass circles | Unchanged; matches Linear's root and detail bars |
 | The same screens: sections and cards | `SectionShell` (17 pt title over cards), `Card` 10 pt corner, 16 pt inset | Unchanged; matches Linear's card inset and section rhythm |
 | The same screens: list rows | `LinkList` now 48 pt, icon 20, chevron 18, hairline after the icon; settings rows 48 pt | Changed to Linear's 48/16/18 row |
-| Every menu (Home "+", activity "…", trend metric, settings selects, profile photo) | New shared `MENU_ITEM`/`MENU_ITEM_TEXT`: 40 pt, 16 pt label, 18 pt icon, 12 pt inset; panel corner 16 pt | Previously 48/44 pt rows with 14 pt labels and three different radii |
+| Every menu (Home "+", activity "…", trend metric, settings selects, profile photo) | New shared `MENU_ITEM`/`MENU_ITEM_TEXT`: 44 pt, 16 pt label, 18 pt icon, 12 pt inset; panel corner 16 pt | Previously 48/44 pt rows with 14 pt labels and three different radii |
 | Coach, tools and food sheets | `Sheet` on `AppPane`, rows 50 pt in a 12 pt inset card, 48 pt actions | Changed |
 | Info card, confirmations, Dismiss journal | `AppPane`: detached 8 pt, 32 pt corners, centred header, 48 pt buttons | Changed |
 | Calendar | `AppPane edge="top"`, 32 pt lower corners, light scrim | Changed |
@@ -87,7 +89,7 @@ flowchart LR
   P -->|ConfirmDialog / DismissDialog| A
   P -->|Sheet: coach, tools, food| A
   P -->|CalendarPanel| B[AppPane, top]
-  P -->|MenuPanel| M[Anchored 16 pt panel, 40 pt rows, no dim]
+  P -->|MenuPanel| M[Anchored 16 pt panel, 44 pt rows, no dim]
   A --> D[Tap scrim, drag down, Back] --> C[Closed]
   B --> D
 ```
@@ -134,7 +136,7 @@ None. No pipeline, import, `SCORING_VERSION` or `IMPORT_VERSION` change, and no 
 4. Coach: "+" (tools sheet), long-press a message, and a food item's edit sheet. All are detached panes; the tools rows
    are 50 pt in one inset card; Copy/Edit and the food actions are 48 pt, squared-off buttons rather than pills.
 5. Tap the date pill. The calendar still drops from the top, now with 32 pt lower corners over the light scrim.
-6. Open the "+" menu, a settings dropdown, the activity "…" menu and the profile photo menu: 40 pt rows with 16 pt
+6. Open the "+" menu, a settings dropdown, the activity "…" menu and the profile photo menu: 44 pt rows with 16 pt
    labels, 18 pt icons, 16 pt panel corners, no dim, anchored as before.
 7. Check a list page (More, Search, Health Monitor readings) and Settings: rows are 48 pt and line up across screens.
 8. Remove animations in Android accessibility settings: panes fade instead of sliding; a drag still follows the

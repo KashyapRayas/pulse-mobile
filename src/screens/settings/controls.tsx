@@ -315,7 +315,7 @@ export function ConfirmDialog({
       closeButton={false}
       dismissible={!pending}
       footer={
-        <View className="flex-col-reverse gap-2">
+        <View className="flex-col-reverse gap-3">
           <Button variant="secondary" className="h-12" textClassName="text-body font-medium" onPress={onCancel} disabled={pending}>
             {t("actions.cancel")}
           </Button>
@@ -324,7 +324,7 @@ export function ConfirmDialog({
               {pending ? pendingLabel : confirmLabel}
             </Button>
           ) : (
-            <Button variant="secondary" className="h-12" textClassName="text-body font-medium text-recovery-red-text" haptic onPress={onConfirm} disabled={pending}>
+            <Button variant="secondary" className="h-12 border-recovery-red/45" textClassName="text-body font-medium text-recovery-red-text" haptic onPress={onConfirm} disabled={pending}>
               {pending ? pendingLabel : confirmLabel}
             </Button>
           )}

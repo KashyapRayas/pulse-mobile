@@ -21,11 +21,11 @@ export function useMenu() {
 }
 
 /**
- * A menu item, as Linear's phone menus (Mobbin, 2026 build): 40 px tall, a 16 px label, an 18 px muted icon, 12 px from
+ * A menu item, as Linear's phone menus (Mobbin, 2026 build): 44 px tall (the rows touch, so a miss lands on the next one), a 16 px label, an 18 px muted icon, 12 px from
  * the panel's edge. Shared so the "+" menu, the settings dropdowns, the activity and trend menus and the photo menu
  * cannot drift apart. Add `MENU_ITEM_TEXT` for the label.
  */
-export const MENU_ITEM = "min-h-10 flex-row items-center gap-3 rounded-lg px-3 py-2";
+export const MENU_ITEM = "min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2";
 export const MENU_ITEM_TEXT = "min-w-0 flex-1 text-body";
 
 /**

@@ -3,6 +3,7 @@
 // (rounded-2xl bg-popover p-1.5, ring, min-w-64, 8 px under the trigger, aligned to its end): the kit's MenuPanel.
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { View } from "react-native"
 import { router, type Href } from "expo-router"
 import { CalendarDays, Ellipsis, HeartPulse, Trash2, type LucideIcon } from "lucide-react-native"
 import { workoutRecorder } from "@/live/workoutRecorder"
@@ -41,10 +42,13 @@ export function ActivityMenu({ strainHref, settingsHref, activityId }: { strainH
         {item(CalendarDays, t("menu.strainForDay"), strainHref)}
         {item(HeartPulse, t("menu.hrSettings"), settingsHref)}
         {!!recorded.id && (
-          <Press activeBg="bg-fill-pressed" accessibilityRole="button" onPress={() => { close(); setAsking(true) }} className={MENU_ITEM}>
-            <Icon icon={Trash2} size={18} tone="destructive" strokeWidth={1.75} />
-            <Text className={cn(MENU_ITEM_TEXT, "font-medium text-destructive")}>{t("workouts:detail.delete")}</Text>
-          </Press>
+          <>
+            <View accessibilityElementsHidden importantForAccessibility="no" className="mx-2 my-1 h-px bg-border" />
+            <Press activeBg="bg-fill-pressed" accessibilityRole="button" onPress={() => { close(); setAsking(true) }} className={MENU_ITEM}>
+              <Icon icon={Trash2} size={18} tone="destructive" strokeWidth={1.75} />
+              <Text className={cn(MENU_ITEM_TEXT, "font-medium text-destructive")}>{t("workouts:detail.delete")}</Text>
+            </Press>
+          </>
         )}
       </MenuPanel>
       <ConfirmDialog

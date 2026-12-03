@@ -15,7 +15,7 @@ import { haptic } from "./haptics";
 import { Icon } from "./Icon";
 import { DURATION, EASE } from "./motion";
 import { usePanelStyle } from "./Panel";
-import { shouldClosePane } from "./pane";
+import { paneScrimHidden, shouldClosePane } from "./pane";
 import { Press } from "./Press";
 import { Text } from "./Text";
 import { TYPE } from "./type";
@@ -135,53 +135,74 @@ function Pane({
   const dim = useAnimatedStyle(() => ({ opacity: p.value * interpolate(drag.value, [0, height.value], [1, 0.4], Extrapolation.CLAMP) }));
   const card = useAnimatedStyle(() => {
     const away = height.value + (edge === "bottom" ? insets.bottom : insets.top) + 24;
-    if (reduced) return { opacity: p.value };
+    // Reduced motion fades instead of sliding, but a drag still follows the finger.
+    if (reduced) return { opacity: p.value, transform: [{ translateY: edge === "bottom" ? drag.value : 0 }] };
     const y = edge === "bottom" ? (1 - p.value) * away + drag.value : -(1 - p.value) * away;
     return { transform: [{ translateY: y }] };
   });
 
   // Linear's sheet header: the close at the left, the title centred, an empty 36 px twin at the right so the title sits
   // on the pane's axis. It grows with its muted line, 8 px above and below; the body starts 16 px under it (spec §4.8).
+  // Without a close (a confirmation, a dismissal) there is nothing to balance, so the title takes the full width and
+  // wraps: a destructive question is never cut short. The close is drawn 36 px and touched 44 px (hitSlop 4).
   const bar = (
     <View>
       {edge === "bottom" && <View className="mt-1.5 h-1 w-9 self-center rounded-full bg-border" />}
       {header !== undefined ? (
         header
       ) : title || closeButton ? (
-        <View className="min-h-12 flex-row items-center px-3 py-2">
-          {closeButton ? (
-            <Press accessibilityRole="button" accessibilityLabel={t("actions.close")} onPress={onClose} activeBg="bg-fill-hover" activeScale={0.92} className="size-9 items-center justify-center rounded-full bg-secondary">
+        <View className={cn("min-h-12 flex-row items-center py-2", closeButton ? "px-3" : "px-4")}>
+          {closeButton && (
+            <Press
+              accessibilityRole="button"
+              accessibilityLabel={t("actions.close")}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              onPress={onClose}
+              activeBg="bg-fill-hover"
+              activeScale={0.92}
+              className="size-9 items-center justify-center rounded-full bg-secondary"
+            >
               <Icon icon={X} size={16} tone="foreground-secondary" strokeWidth={2} />
             </Press>
-          ) : (
-            <View className="size-9" />
           )}
-          <View className="min-w-0 flex-1 gap-1 px-2">
+          <View className={cn("min-w-0 flex-1 gap-1", closeButton && "px-2")}>
             {!!title && (
-              <Text accessibilityRole="header" numberOfLines={1} className={cn("text-center text-popover-foreground", TYPE.navTitle)}>
+              <Text accessibilityRole="header" numberOfLines={closeButton ? 2 : undefined} className={cn("text-center text-popover-foreground", TYPE.navTitle)}>
                 {title}
               </Text>
             )}
             {!!subtitle && (
-              <Text numberOfLines={1} className="text-center text-meta text-muted-foreground">
+              <Text numberOfLines={2} className="text-center text-meta text-muted-foreground">
                 {subtitle}
               </Text>
             )}
           </View>
-          <View className="size-9" />
+          {closeButton && <View className="size-9" />}
         </View>
       ) : null}
     </View>
   );
 
   // Every pane with a header keeps 16 px of air between it and its body; a foot takes the body's 12 px instead.
+  const scrimHidden = paneScrimHidden(closeButton, !!footer);
   const hasHeader = edge === "bottom" && (header !== undefined || !!title || closeButton);
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={() => dismissible && onClose()} statusBarTranslucent navigationBarTranslucent>
       <GestureHandlerRootView style={styles.fill}>
         <Animated.View style={[StyleSheet.absoluteFill, dim]}>
-          {dismissible ? <Pressable accessibilityLabel={t("actions.close")} onPress={onClose} className="flex-1 bg-dim-soft" /> : <View className="flex-1 bg-dim-soft" />}
+          {dismissible ? (
+            <Pressable
+              accessible={!scrimHidden}
+              importantForAccessibility={scrimHidden ? "no" : "auto"}
+              accessibilityRole="button"
+              accessibilityLabel={t("actions.close")}
+              onPress={onClose}
+              className="flex-1 bg-dim-soft"
+            />
+          ) : (
+            <View className="flex-1 bg-dim-soft" />
+          )}
         </Animated.View>
         <Animated.View
           accessibilityViewIsModal
