@@ -415,7 +415,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
 
   if (step === "estimating") {
     body = (
-      <View className="gap-4 pt-2" accessibilityLiveRegion="polite">
+      <View className="gap-4" accessibilityLiveRegion="polite">
         {photo ? (
           <Image source={{ uri: `data:${photo.mediaType};base64,${photo.base64}` }} resizeMode="cover" accessibilityLabel={t("food.photoAlt")} className="h-48 w-full rounded-2xl bg-inset" />
         ) : (
@@ -433,14 +433,14 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
       </View>
     );
     footer = (
-      <Button variant="outline-pill" onPress={cancel}>
+      <Button variant="secondary" className="h-12" onPress={cancel}>
         {t("actions.cancel", { ns: "common" })}
       </Button>
     );
   } else if (step === "failed" && problem) {
     const copy = problemCopy(problem, provider, !!photo);
     body = (
-      <View className="gap-3 pt-2">
+      <View className="gap-3">
         <Notice title={copy.title} alert={problem !== "no_food"}>
           <Text className={BODY}>{copy.body}</Text>
           {problem === "no_food" && note ? <Text className={BODY}>{note}</Text> : null}
@@ -454,11 +454,11 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {canRetry && (
-          <Button onPress={other ? again : retry}>
+          <Button className="h-12" onPress={other ? again : retry}>
             {other ? (photo ? t("food.tryAnotherPhoto") : t("food.changeDescription")) : t("actions.tryAgain", { ns: "common" })}
           </Button>
         )}
-        <Button variant={canRetry ? "outline-pill" : "default"} onPress={typeIt}>
+        <Button variant={canRetry ? "secondary" : "default"} className="h-12" onPress={typeIt}>
           {t("food.enterYourself")}
         </Button>
       </>
@@ -466,7 +466,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
   } else if (step === "review") {
     const total = drafts.reduce((t, d) => ({ kcal: t.kcal + n0(d.form.kcal), protein: t.protein + n0(d.form.protein), carbs: t.carbs + n0(d.form.carbs), fat: t.fat + n0(d.form.fat) }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {note ? <Notice>{note}</Notice> : null}
         <Section title={t("food.total")}>
           <View accessible accessibilityLabel={t("food.totalA11y", { kcal: Math.round(total.kcal), protein: gramsText(total.protein), carbs: gramsText(total.carbs), fat: gramsText(total.fat) })} className="flex-row flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -512,17 +512,17 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {errorLine}
-        <Button onPress={saveReview} disabled={saving || !drafts.length}>
+        <Button className="h-12" onPress={saveReview} disabled={saving || !drafts.length}>
           {saving ? t("food.saving") : drafts.length > 1 ? t("food.saveMany", { count: drafts.length }) : t("actions.save", { ns: "common" })}
         </Button>
-        <Button variant="outline-pill" onPress={typeIt} disabled={saving}>
+        <Button variant="secondary" className="h-12" onPress={typeIt} disabled={saving}>
           {t("food.enterYourself")}
         </Button>
       </>
     );
   } else if (showTyped) {
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {!edit && step === "start" && todayLine}
         {!edit && !hasKey && setup !== undefined && noKey}
         {mealSection}
@@ -536,11 +536,11 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
     footer = (
       <>
         {errorLine}
-        <Button onPress={saveTyped} disabled={saving}>
+        <Button className="h-12" onPress={saveTyped} disabled={saving}>
           {saving ? t("food.saving") : edit ? t("food.saveChanges") : t("actions.save", { ns: "common" })}
         </Button>
         {!edit && hasKey && (
-          <Button variant="outline-pill" onPress={again} disabled={saving}>
+          <Button variant="secondary" className="h-12" onPress={again} disabled={saving}>
             {t("food.estimateInstead")}
           </Button>
         )}
@@ -549,7 +549,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
   } else {
     // The ways in (a coach key is set up, or the setup is still loading).
     body = (
-      <View className="gap-6 pt-2">
+      <View className="gap-6">
         {todayLine}
         {notice === "no_key" ? noKey : null}
         <Section title={t("food.estimateTitle")}>
@@ -578,7 +578,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
               className="text-body"
             />
           </Field>
-          <Button variant="secondary" onPress={fromText} disabled={text.trim().length < 2 || !hasKey}>
+          <Button variant="secondary" className="h-12" onPress={fromText} disabled={text.trim().length < 2 || !hasKey}>
             <Icon icon={Sparkles} size={16} tone="secondary-foreground" />
             <Text className="text-meta font-medium tracking-normal text-secondary-foreground">{t("food.estimateFromDescription")}</Text>
           </Button>
@@ -590,7 +590,7 @@ function Sheet({ edit, at: at0, meal: meal0, timeZone, today }: { edit: FoodItem
           )}
         </Section>
         <Section title={t("food.enterTitle")}>
-          <Button variant="secondary" onPress={typeIt}>
+          <Button variant="secondary" className="h-12" onPress={typeIt}>
             <Icon icon={PencilLine} size={16} tone="secondary-foreground" />
             <Text className="text-meta font-medium tracking-normal text-secondary-foreground">{t("food.typeFood")}</Text>
           </Button>

@@ -274,7 +274,7 @@ function DeviceRow({ d, onPress, aside, rule }: { d: FoundDevice; onPress: () =>
       accessibilityRole="button"
       accessibilityLabel={detail ? t("live.connectToDetail", { name: d.name ?? t("live.unnamedDevice"), detail }) : t("live.connectTo", { name: d.name ?? t("live.unnamedDevice") })}
       onPress={onPress}
-      className={cn("min-h-14 flex-row items-center gap-3 py-2", rule && ROW_RULE)}
+      className={cn("min-h-12 flex-row items-center gap-3 py-2", rule && ROW_RULE)}
     >
       <View className="size-11 shrink-0 items-center justify-center rounded-xl bg-fill-faint">
         <Icon icon={Watch} size={20} tone={d.likely ? "recovery-red-text" : "foreground-secondary"} strokeWidth={2} />

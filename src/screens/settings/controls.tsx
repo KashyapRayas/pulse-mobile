@@ -3,9 +3,10 @@
 // built here from the same classes and tokens, never from a platform control.
 import { useTranslation } from "react-i18next";
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
-import { Modal, Pressable, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, TextInput, View, type TextInputProps } from "react-native";
 import Animated, { interpolateColor, useAnimatedStyle, useDerivedValue, withTiming } from "react-native-reanimated";
 import { Check, ChevronDown, type LucideIcon } from "lucide-react-native";
+import { AppPane } from "@/ui/AppPane";
 import { FACES } from "@/ui/fontClasses";
 import { alpha } from "@/ui/color";
 import { cn } from "@/ui/cn";
@@ -13,11 +14,10 @@ import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
-import { usePanelStyle } from "@/ui/Panel";
 import { ring as ringLayer, useShadow } from "@/ui/shadow";
 import { useTheme } from "@/ui/theme";
 import { Press } from "@/ui/Press";
-import { MenuPanel, useMenu } from "@/ui/Menu";
+import { MENU_ITEM, MenuPanel, useMenu } from "@/ui/Menu";
 import type { Box } from "@/ui/menuPlace";
 import { DURATION } from "@/ui/motion";
 import { BAR_CORNERS } from "@/ui/radius";
@@ -25,8 +25,8 @@ import { FIELD_ERROR, FIELD_HINT, FieldLabel } from "@/ui/Field";
 
 /** Body copy under a heading (web: max-w-[65ch] text-body leading-[22px] text-foreground-secondary). */
 export const BODY = "text-body text-foreground-secondary";
-/** One settings row: 52 px at least, 12 px above and below its text (Linear's settings rows), its label and hint 4 px apart. */
-export const ROW = "min-h-13 flex-row items-center justify-between gap-3 py-3";
+/** One settings row: 48 px at least, 12 px above and below its text (Linear's settings rows), its label and hint 4 px apart. */
+export const ROW = "min-h-12 flex-row items-center justify-between gap-3 py-3";
 export const ROW_LABEL = "text-body";
 export const ROW_VALUE = "shrink text-right text-body text-foreground-secondary tabular-nums";
 export const HINT = FIELD_HINT;
@@ -166,12 +166,12 @@ export function ChoiceMenu<T extends string>({ anchor, close, value, options, on
             haptic.select();
             onChange(o.value);
           }}
-          className="min-h-12 flex-row items-center gap-3 rounded-xl px-3 py-2"
+          className={MENU_ITEM}
         >
           {o.icon && <Icon icon={o.icon} size={18} tone="foreground-secondary" strokeWidth={1.75} />}
           <View className="min-w-0 flex-1 gap-1">
             <Text className="text-body font-medium">{o.label}</Text>
-            {!!o.detail && <Text className={HINT}>{o.detail}</Text>}
+            {!!o.detail && <Text className="text-meta text-muted-foreground">{o.detail}</Text>}
           </View>
           {o.value === value && <Icon icon={Check} size={16} tone="foreground" strokeWidth={2.25} />}
         </Press>
@@ -275,9 +275,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
 }
 
 /**
- * The web's Dialog as a confirmation: a centred popover card over the strong dim, a body, then the two actions in a
- * muted footer (the main action on top, Cancel under it, as the web stacks them on a phone). A native <Modal> with a
- * fade, so the OS back gesture cancels it.
+ * A confirmation as an app pane (spec §4.8, docs/features/app-panes.md): the title in the pane's header, the body under
+ * it, then the two actions in its foot (the main action on top, Cancel under it). Back and the scrim cancel it, except
+ * while it is working.
  */
 export function ConfirmDialog({
   open,
@@ -304,43 +304,41 @@ export function ConfirmDialog({
   confirmVariant?: "outline" | "primary";
 }) {
   const { t } = useTranslation();
-  const panel = usePanelStyle({ ring: "border", shadow: null });
   useEffect(() => {
     if (open && confirmVariant === "outline") haptic.warning();
   }, [open, confirmVariant]);
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={() => !pending && onCancel()} statusBarTranslucent navigationBarTranslucent>
-      <Pressable accessibilityLabel={t("actions.close")} accessible={false} onPress={() => !pending && onCancel()} className="flex-1 items-center justify-center bg-dim-strong px-4">
-        <Pressable accessible={false} onPress={() => {}} className="w-full max-w-sm overflow-hidden rounded-xl bg-popover" style={panel}>
-          <View className="gap-4 p-4">
-            <View className="gap-2">
-              <Text accessibilityRole="header" className="text-body font-medium">
-                {title}
-              </Text>
-              <Text className="text-meta text-muted-foreground">{description}</Text>
-            </View>
-            {!!error && (
-              <Text accessibilityRole="alert" className="text-caption font-medium text-recovery-red-text">
-                {error}
-              </Text>
-            )}
-          </View>
-          <View className="flex-col-reverse gap-2 border-t border-border bg-muted/50 p-4">
-            <Button variant="secondary" onPress={onCancel} disabled={pending}>
-              {t("actions.cancel")}
+    <AppPane
+      open={open}
+      onClose={onCancel}
+      title={title}
+      closeButton={false}
+      dismissible={!pending}
+      footer={
+        <View className="flex-col-reverse gap-3">
+          <Button variant="secondary" className="h-12" textClassName="text-body font-medium" onPress={onCancel} disabled={pending}>
+            {t("actions.cancel")}
+          </Button>
+          {confirmVariant === "primary" ? (
+            <Button className="h-12" textClassName="text-body font-semibold" onPress={onConfirm} disabled={pending}>
+              {pending ? pendingLabel : confirmLabel}
             </Button>
-            {confirmVariant === "primary" ? (
-              <Button onPress={onConfirm} disabled={pending}>
-                {pending ? pendingLabel : confirmLabel}
-              </Button>
-            ) : (
-              <Button variant="outline" haptic textClassName="text-recovery-red-text" onPress={onConfirm} disabled={pending}>
-                {pending ? pendingLabel : confirmLabel}
-              </Button>
-            )}
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+          ) : (
+            <Button variant="secondary" className="h-12 border-recovery-red/45" textClassName="text-body font-medium text-recovery-red-text" haptic onPress={onConfirm} disabled={pending}>
+              {pending ? pendingLabel : confirmLabel}
+            </Button>
+          )}
+        </View>
+      }
+    >
+      <View className="gap-2">
+        <Text className="text-body text-foreground-secondary">{description}</Text>
+        {!!error && (
+          <Text accessibilityRole="alert" className="text-caption font-medium text-recovery-red-text">
+            {error}
+          </Text>
+        )}
+      </View>
+    </AppPane>
   );
 }

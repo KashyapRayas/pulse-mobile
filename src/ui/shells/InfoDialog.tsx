@@ -1,16 +1,12 @@
-import { i18n } from "@/i18n/config";
+import { View } from "react-native";
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
-import { X } from "lucide-react-native";
 import type { ChipTone } from "@/lib/bands";
+import { AppPane } from "../AppPane";
 import { Button } from "../Button";
 import { StatusChip } from "../metrics/primitives";
 import { P } from "../Prose";
 import { Text } from "../Text";
-import { usePanelStyle } from "../Panel";
-import { useTheme } from "../theme";
 import { push } from "../navigate";
-import { Press } from "../Press";
 
 export type InfoContent = {
   title: string;
@@ -18,56 +14,49 @@ export type InfoContent = {
   body: ReactNode;
   /** A 28 px icon above the title. */
   icon?: ReactNode;
-  /** Status chip beside the title ("Within 24 - 28"). */
+  /** Status chip above the title ("Within 24 - 28"). */
   chip?: { tone: ChipTone; text: string };
-  /** One outline action, e.g. "Open trend view". */
+  /** One action, e.g. "Open trend view". */
   action?: { label: string; href: string };
 };
 
 /**
- * The reference app's centred info card (spec §4.8) for every explanation: an opaque card over an 85 % dim with no
- * blur. A native <Modal> (fade), so the OS back gesture closes it and focus returns to the opener on its own.
+ * Every explanation, as an app pane (spec §4.8, docs/features/app-panes.md): Linear's shape for a reading sheet — the
+ * close in the pane's header, then an icon, the status chip, the title at 20 px semibold and the copy at 16, with one
+ * grey action in the foot. Over the light scrim, so the screen behind stays readable.
  */
 export function InfoDialog({ open, onClose, title, body, icon, chip, action }: InfoContent & { open: boolean; onClose: () => void }) {
-  const { c } = useTheme();
-  const panel = usePanelStyle({ ring: "popover-ring" });
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable accessibilityLabel={i18n.t("common:actions.close")} onPress={onClose} className="flex-1 items-center justify-center bg-dim-strong px-4">
-        {/* The card swallows taps, so only the dim closes the dialog. */}
-        <Pressable
-          accessible={false}
-          onPress={() => {}}
-          className="max-h-[80%] w-full max-w-[360px] overflow-hidden rounded-3xl bg-popover"
-          style={panel}
-        >
-          <ScrollView contentContainerClassName="p-6" showsVerticalScrollIndicator={false}>
-            {!!icon && <View className="mb-4">{icon}</View>}
-            <View className="mb-3 flex-row items-start gap-2 pr-8">
-              {chip && <StatusChip tone={chip.tone}>{chip.text}</StatusChip>}
-              <Text accessibilityRole="header" className="shrink text-body font-medium tracking-normal text-popover-foreground">
-                {title}
-              </Text>
-            </View>
-            <View className="gap-4">{typeof body === "string" ? <P>{body}</P> : body}</View>
-            {action && (
-              <Button
-                variant="outline-pill"
-                className="mt-6 h-12 w-full"
-                onPress={() => {
-                  onClose();
-                  push(action.href);
-                }}
-              >
-                {action.label}
-              </Button>
-            )}
-          </ScrollView>
-          <Press activeBg="bg-fill-hover" accessibilityRole="button" accessibilityLabel={i18n.t("common:actions.close")} onPress={onClose} className="absolute right-3 top-3 size-11 items-center justify-center rounded-full">
-            <X size={22} color={c.foreground} strokeWidth={1.75} />
-          </Press>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <AppPane
+      open={open}
+      onClose={onClose}
+      bodyClassName="px-4"
+      footer={
+        action && (
+          <Button
+            variant="secondary"
+            className="h-12 w-full"
+            textClassName="text-body font-medium"
+            onPress={() => {
+              onClose();
+              push(action.href);
+            }}
+          >
+            {action.label}
+          </Button>
+        )
+      }
+    >
+      {!!icon && <View className="mb-3">{icon}</View>}
+      {!!chip && (
+        <View className="mb-2 flex-row">
+          <StatusChip tone={chip.tone}>{chip.text}</StatusChip>
+        </View>
+      )}
+      <Text accessibilityRole="header" className="mb-3 text-value font-semibold text-popover-foreground">
+        {title}
+      </Text>
+      <View className="gap-4">{typeof body === "string" ? <P>{body}</P> : body}</View>
+    </AppPane>
   );
 }

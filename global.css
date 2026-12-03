@@ -100,6 +100,7 @@
   --glass-rim: rgb(0 0 0 / 0.08);
   --glass-lens: rgb(0 0 0 / 0.05);
   --dim: rgb(0 0 0 / 0.35);
+  --dim-soft: rgb(0 0 0 / 0.2);
   --dim-strong: rgb(0 0 0 / 0.6);
   --card-edge: rgb(255 255 255 / 0);
   --on-media: 255 255 255;
@@ -271,6 +272,7 @@
   --glass-rim: rgb(255 255 255 / 0.08);
   --glass-lens: rgb(255 255 255 / 0.06);
   --dim: rgb(0 0 0 / 0.6);
+  --dim-soft: rgb(0 0 0 / 0.35);
   --dim-strong: rgb(0 0 0 / 0.8);
   --card-edge: rgb(255 255 255 / 0);
   --on-media: 255 255 255;

@@ -30,7 +30,7 @@ export function MetricPicker({ current, r }: { current?: TrendMetricKey; r?: str
     <CardButton
       accessibilityLabel={t("chooseMetric", { group: groupLabel(metric.group as GroupKey), label: metric.label })}
       onPress={() => push(`/trends-metric?current=${metric.key}${r ? `&r=${r}` : ""}`)}
-      className="min-h-14 w-full flex-row items-center gap-3 px-4 py-2"
+      className="min-h-12 w-full flex-row items-center gap-3 px-4 py-2"
     >
       <View className="min-w-0 flex-1">
         <Text className="text-caption font-medium text-muted-foreground">{groupLabel(metric.group as GroupKey)}</Text>

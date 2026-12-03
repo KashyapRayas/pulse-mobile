@@ -21,7 +21,15 @@ export function useMenu() {
 }
 
 /**
- * The web's dropdown panel (shadcn DropdownMenuContent with MENU_PANEL): rounded-2xl bg-popover p-1.5, a 1 px
+ * A menu item, as Linear's phone menus (Mobbin, 2026 build): 44 px tall (the rows touch, so a miss lands on the next one), a 16 px label, an 18 px muted icon, 12 px from
+ * the panel's edge. Shared so the "+" menu, the settings dropdowns, the activity and trend menus and the photo menu
+ * cannot drift apart. Add `MENU_ITEM_TEXT` for the label.
+ */
+export const MENU_ITEM = "min-h-11 flex-row items-center gap-3 rounded-lg px-3 py-2";
+export const MENU_ITEM_TEXT = "min-w-0 flex-1 text-body";
+
+/**
+ * The web's dropdown panel (shadcn DropdownMenuContent with MENU_PANEL): rounded-4xl bg-popover p-1.5, a 1 px
  * foreground/10 ring and the overlay shadow, 8 px below the trigger and aligned to it (`start`, `end`, or `stretch` for
  * the trigger's width). Like Radix, it flips above only when it does not fit below and fits better above, and it never
  * covers its trigger. A tap outside closes it; there is no dim. It shows and goes at once, no fade: the modal's fade read
@@ -56,7 +64,7 @@ export function MenuPanel({ anchor, onClose, align, className, children }: { anc
             // The panel swallows taps, so only outside it closes the menu.
             onStartShouldSetResponder={() => true}
             onLayout={(e) => setPanel({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-            className={cn("absolute rounded-2xl p-1.5", className)}
+            className={cn("absolute rounded-4xl p-1.5", className)}
             style={place ?? { left: 0, top: 0, width: align === "stretch" ? anchor.w : undefined, opacity: 0 }}
           >
             <ScrollView bounces={false} showsVerticalScrollIndicator={false}>{children}</ScrollView>

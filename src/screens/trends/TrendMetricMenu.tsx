@@ -8,13 +8,11 @@ import { cn } from "@/ui/cn";
 import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
 import { Text } from "@/ui/Text";
-import { MenuPanel, useMenu } from "@/ui/Menu";
+import { MENU_ITEM, MENU_ITEM_TEXT, MenuPanel, useMenu } from "@/ui/Menu";
 import { CardButton, Turn } from "./parts";
 import { Press } from "@/ui/Press";
 
 export type TrendMetricOption = { key: string; label: string; icon?: LucideIcon };
-
-const ITEM = "text-meta font-medium tracking-normal";
 
 export function TrendMetricMenu({ current, options, onSelect }: { current: string; options: TrendMetricOption[]; onSelect: (key: string) => void }) {
   const { t } = useTranslation("trends");
@@ -33,9 +31,9 @@ export function TrendMetricMenu({ current, options, onSelect }: { current: strin
       </View>
       <MenuPanel anchor={anchor} onClose={close} align="stretch">
         {options.map((o) => (
-          <Press activeBg="bg-fill-pressed" key={o.key} accessibilityRole="menuitem" accessibilityState={{ selected: o.key === on.key }} onPress={() => (close(), o.key !== on.key && (haptic.select(), onSelect(o.key)))} className="h-12 flex-row items-center gap-3 rounded-xl px-3">
-            <View accessibilityElementsHidden className="size-6 items-center justify-center">{o.icon && <Icon icon={o.icon} size={20} tone="muted-foreground" strokeWidth={1.75} />}</View>
-            <Text numberOfLines={1} className={cn(ITEM, "min-w-0 flex-1")}>{o.label}</Text>
+          <Press activeBg="bg-fill-pressed" key={o.key} accessibilityRole="menuitem" accessibilityState={{ selected: o.key === on.key }} onPress={() => (close(), o.key !== on.key && (haptic.select(), onSelect(o.key)))} className={MENU_ITEM}>
+            <View accessibilityElementsHidden className="size-5 items-center justify-center">{o.icon && <Icon icon={o.icon} size={18} tone="muted-foreground" strokeWidth={1.75} />}</View>
+            <Text numberOfLines={1} className={cn(MENU_ITEM_TEXT, "font-medium")}>{o.label}</Text>
             {o.key === on.key && <Icon icon={Check} size={16} tone="foreground" strokeWidth={2.25} />}
           </Press>
         ))}

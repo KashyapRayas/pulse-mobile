@@ -29,9 +29,9 @@ export const MORE_COLUMN = "w-full gap-6";
 
 /** The label over a group of rows (TYPE.group), as Linear's "Favorites" and "Teams". */
 export const GROUP_LABEL = `px-1 ${TYPE.group}`;
-const ROW = "min-h-14 flex-row items-center gap-3 px-4 py-3";
+const ROW = "min-h-12 flex-row items-center gap-3 px-4 py-3";
 /** The hairline between two rows starts where the row's text does: after the icon when the group has icons (Linear's inset list). */
-const Rule = ({ inset }: { inset: boolean }) => <View className={cn("h-px bg-border", inset ? "ml-[50px]" : "ml-4")} />;
+const Rule = ({ inset }: { inset: boolean }) => <View className={cn("h-px bg-border", inset ? "ml-12" : "ml-4")} />;
 
 /**
  * A group of rows (More, Settings, How it works): the group label, then one card holding the rows, a hairline between
@@ -58,13 +58,13 @@ export function LinkList({ title, rows, className }: { title: string; rows: Link
               onPress={() => (r.external ? Linking.openURL(r.href) : push(r.href))}
               className={ROW}
             >
-              {r.icon && <Icon icon={r.icon} size={22} tone="foreground-secondary" strokeWidth={1.5} />}
+              {r.icon && <Icon icon={r.icon} size={20} tone="foreground-secondary" strokeWidth={1.5} />}
               <View className="min-w-0 flex-1 gap-1">
                 <Text className={TYPE.rowTitle}>{r.label}</Text>
                 {!!r.description && <Text className={TYPE.rowSub}>{r.description}</Text>}
               </View>
               {typeof r.aside === "string" ? <Text className={cn("shrink-0", TYPE.rowAside)}>{r.aside}</Text> : r.aside}
-              <Icon icon={r.external ? ArrowUpRight : ChevronRight} size={20} tone="muted-foreground" />
+              <Icon icon={r.external ? ArrowUpRight : ChevronRight} size={18} tone="muted-foreground" />
             </Press>
           </View>
         ))}
@@ -86,12 +86,12 @@ export function LinkListSkeleton({ title, rows }: { title: string; rows: Omit<Li
           <View key={i}>
             {i > 0 && <Rule inset={inset} />}
             <View className={ROW}>
-              {r.icon && <Icon icon={r.icon} size={22} tone="foreground-secondary" strokeWidth={1.5} />}
+              {r.icon && <Icon icon={r.icon} size={20} tone="foreground-secondary" strokeWidth={1.5} />}
               <View className="min-w-0 flex-1 gap-1">
                 {r.label ? <Text className={TYPE.rowTitle}>{r.label}</Text> : <SkeletonText className="w-28" />}
                 {!!r.description && <Text className={TYPE.rowSub}>{r.description}</Text>}
               </View>
-              <Icon icon={ChevronRight} size={20} tone="muted-foreground" />
+              <Icon icon={ChevronRight} size={18} tone="muted-foreground" />
             </View>
           </View>
         ))}

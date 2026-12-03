@@ -3,6 +3,7 @@
 // (rounded-2xl bg-popover p-1.5, ring, min-w-64, 8 px under the trigger, aligned to its end): the kit's MenuPanel.
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { View } from "react-native"
 import { router, type Href } from "expo-router"
 import { CalendarDays, Ellipsis, HeartPulse, Trash2, type LucideIcon } from "lucide-react-native"
 import { workoutRecorder } from "@/live/workoutRecorder"
@@ -10,7 +11,8 @@ import { useRecordedOf } from "@/screens/workout/recordedOf"
 import { ConfirmDialog } from "@/screens/settings/controls"
 import { Icon } from "@/ui/Icon"
 import { Text } from "@/ui/Text"
-import { MenuPanel, useMenu } from "@/ui/Menu"
+import { MENU_ITEM, MENU_ITEM_TEXT, MenuPanel, useMenu } from "@/ui/Menu"
+import { cn } from "@/ui/cn"
 import { push } from "@/ui/navigate"
 import { Press } from "@/ui/Press"
 
@@ -26,9 +28,9 @@ export function ActivityMenu({ strainHref, settingsHref, activityId }: { strainH
     push(href)
   }
   const item = (icon: LucideIcon, label: string, href: string) => (
-    <Press activeBg="bg-fill-pressed" accessibilityRole="link" onPress={() => go(href)} className="h-12 flex-row items-center gap-3 rounded-xl px-3">
-      <Icon icon={icon} size={20} tone="foreground-secondary" strokeWidth={1.75} />
-      <Text className="text-meta font-medium tracking-normal">{label}</Text>
+    <Press activeBg="bg-fill-pressed" accessibilityRole="link" onPress={() => go(href)} className={MENU_ITEM}>
+      <Icon icon={icon} size={18} tone="foreground-secondary" strokeWidth={1.75} />
+      <Text className={cn(MENU_ITEM_TEXT, "font-medium")}>{label}</Text>
     </Press>
   )
   return (
@@ -40,10 +42,13 @@ export function ActivityMenu({ strainHref, settingsHref, activityId }: { strainH
         {item(CalendarDays, t("menu.strainForDay"), strainHref)}
         {item(HeartPulse, t("menu.hrSettings"), settingsHref)}
         {!!recorded.id && (
-          <Press activeBg="bg-fill-pressed" accessibilityRole="button" onPress={() => { close(); setAsking(true) }} className="h-12 flex-row items-center gap-3 rounded-xl px-3">
-            <Icon icon={Trash2} size={20} tone="destructive" strokeWidth={1.75} />
-            <Text className="text-meta font-medium tracking-normal text-destructive">{t("workouts:detail.delete")}</Text>
-          </Press>
+          <>
+            <View accessibilityElementsHidden importantForAccessibility="no" className="mx-2 my-1 h-px bg-border" />
+            <Press activeBg="bg-fill-pressed" accessibilityRole="button" onPress={() => { close(); setAsking(true) }} className={MENU_ITEM}>
+              <Icon icon={Trash2} size={18} tone="destructive" strokeWidth={1.75} />
+              <Text className={cn(MENU_ITEM_TEXT, "font-medium text-destructive")}>{t("workouts:detail.delete")}</Text>
+            </Press>
+          </>
         )}
       </MenuPanel>
       <ConfirmDialog

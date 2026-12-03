@@ -37,8 +37,9 @@ module.exports = {
     colors: { ...colors, transparent: "transparent", current: "currentColor" },
     spacing,
     // Tailwind's rem-based radii, restated in px with the web app's names, on Linear's tighter scale: swatches 2, chips 4,
-    // inputs 6, rows and buttons 8, cards 10, info card 12, sheets 16. src/ui/radius.ts holds the same numbers.
-    borderRadius: { none: "0px", xs: "2px", sm: "4px", DEFAULT: "4px", md: "6px", lg: "8px", xl: "8px", "2xl": "10px", "3xl": "12px", "4xl": "16px", full: "9999px" },
+    // inputs 6, rows and buttons 8, cards 10, info card 12, panes 16; 5xl is the detached pane's own corner (32, measured
+    // off Linear's phone sheets). src/ui/radius.ts holds the same numbers.
+    borderRadius: { none: "0px", xs: "2px", sm: "4px", DEFAULT: "4px", md: "6px", lg: "8px", xl: "8px", "2xl": "10px", "3xl": "12px", "4xl": "16px", "5xl": "32px", full: "9999px" },
     // The one type scale, measured off Linear's iOS app (docs/design/linear-mobile.md "Measured"): ten steps, each with
     // its line height and Inter's optical tracking. Rows and reading text are 16, as on a phone, not a desktop's 13-15.
     // No other size is written anywhere (src/ui/typeScale.test.ts), and the small steps carry no `leading-*` of their

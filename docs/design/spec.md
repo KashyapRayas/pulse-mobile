@@ -253,8 +253,8 @@ Blur radii use Tailwind's scale: `backdrop-blur-md` = 12 px, `backdrop-blur-xl` 
 | **Ground** | page | §2.1, fixed, opaque |
 | **Card** (opaque) | cards, banners, monitor cards, chart cards | `rounded-2xl bg-linear-to-b from-card-top to-card shadow-[inset_0_1px_0_var(--card-edge)]` (no ring, no drop shadow: cards sit on the ground) |
 | **Glass bar** | tab bar, rail, sidebar, floating action | `bg-linear-to-b from-glass-top to-glass-bottom backdrop-blur-md backdrop-saturate-150 shadow-(--glass-shadow) ring-1 ring-(--glass-rim) [box-shadow:inset_0_1px_0_var(--glass-edge),var(--glass-shadow)]` |
-| **Flat panel** (opaque) | the top calendar panel (§5.16), the header sync popover | calendar as built: `bg-background-mid border-b-[1.5px] border-background-top` over `bg-black/65` with no blur (README calendar: fill about `#1a2129`, a lighter 1.3 pt band along the bottom edge, no blur on the dim). Sync popover: `rounded-2xl bg-popover ring-1 ring-white/8` |
-| **Overlay** (opaque) | info card, bottom sheet, right sheet, dropdowns, tooltips | info card `rounded-3xl bg-linear-to-b from-[#2a373f] to-popover ring-1 ring-white/8`; sheet `bg-linear-to-b from-sheet to-sheet-bottom shadow-[inset_0_1px_0_var(--sheet-edge)]`; tooltip `rounded-xl bg-popover ring-1 ring-white/10 shadow-[0_8px_24px_rgb(0_0_0/0.45)]` |
+| **Flat panel** (opaque) | the top calendar pane (§5.16), the header sync popover | calendar: the top app pane — `bg-popover` over the light scrim (`--dim-soft`), 16 px lower corners, no blur. Sync popover: `rounded-2xl bg-popover ring-1 ring-white/8` |
+| **Overlay** (opaque) | info card, sheets, dropdowns, tooltips | info card and every dialog: the detached app pane (`bg-popover`, 32 px corners, 8 px off the sides and foot, over `--dim-soft`); dropdowns `rounded-4xl bg-popover` (16 px) with the overlay shadow; tooltip `rounded-xl bg-popover ring-1 ring-white/10 shadow-[0_8px_24px_rgb(0_0_0/0.45)]` |
 
 Write the arbitrary box-shadow once per material inside the component's `cva` base, never per call site.
 
@@ -692,40 +692,55 @@ Props: `{ variant: "section" | "card"; title: string; info?: { title; body }; ac
 
 | Overlay | When | Phone | ≥ 768 | Evidence |
 |---|---|---|---|---|
-| `CalendarPanel` | Date jump | Flat panel from the top, `bg-black/65` dim, no blur (§5.16, built) | Hangs under the header beside the rail / sidebar | README calendar |
-| `ResponsiveSheet` | Tasks: journal check-in, vital detail, contributor detail, impact detail | Bottom drawer (vaul) | Right sheet, floating | [latest-sheet-edit-1], [latest-sheet-behaviors-1] |
-| `InfoDialog` (new) | Explanations: every "How X works", "About X", tag explanations, the Strain Target note, an HRV-style vital explainer | Centred card | Centred card | [latest-popover-info-1] |
+| `CalendarPanel` | Date jump | Top app pane from the top, 32 px lower corners, over the light scrim, no blur (§5.16, built) | Hangs under the header beside the rail / sidebar | README calendar |
+| `ResponsiveSheet` | Tasks: journal check-in, vital detail, contributor detail, impact detail | Bottom app pane (was a bottom drawer) | Right sheet, floating | [latest-sheet-edit-1], [latest-sheet-behaviors-1] |
+| `InfoDialog` (new) | Explanations: every "How X works", "About X", tag explanations, the Strain Target note, an HRV-style vital explainer | Bottom app pane | Bottom app pane | [latest-popover-info-1] |
+
+**App panes (2026-12-03, `docs/features/app-panes.md`).** Every popup presents as an app pane, measured off Linear's
+phone sheets (Mobbin, 2026 build; 1 pt = 3 px): `AppPane` (`src/ui/AppPane.tsx`) is a detached card **8 pt off the
+screen's sides and foot** for the info card, confirmations, "Dismiss journal?" and the coach, tools and food sheets,
+with **32 px corners** on all four sides; the calendar hangs from the top full width with 32 px lower corners. The
+pane fill, **16 px padding**, a 36 × 4 grabber 6 px below the top, then a header at least 48 px tall (8 px above and
+below its text): the close in a 36 px circle 12 px from the left, the title **centred at 17 px semibold** over an
+optional 14 px muted line 4 px below it, an empty twin at the right, and **16 px of air between the header and the
+body**. The
+info card has no header title: its title moves into the content at 20 px semibold, under its icon and chip. Rows in a
+pane are **50 px** in **12 px inset cards** 16 px apart (the tools sheet), section headers 15 px medium, and the
+buttons in a foot held out of the scroll are **48 px with 10 px corners**: primary filled, secondary grey, destructive
+red text. Over the **light scrim** (`--dim-soft`: 20 % light, 35 % dark) the app behind stays readable; it is never
+blacked out. It springs up (`PANE_RISE`), follows a drag down from its header with a rubber band, and closes past 28 %
+of its height or a 900 px/s flick (`shouldClosePane`, `src/ui/pane.ts`), on a scrim tap or on Back. Under reduced
+motion it fades. A confirmation that is working cannot be dismissed. Menus are anchored 16 px panels with **44 px
+rows**, 16 px labels and 18 px icons (`MENU_ITEM`), with no dim.
 
 **ResponsiveSheet** (v1 props and behaviour kept: focus in on open, back to the trigger on close, `overscroll-contain`):
 
-- Phone: shadcn `Drawer`. Content `rounded-t-[28px] bg-linear-to-b from-sheet to-sheet-bottom shadow-[inset_0_1px_0_var(--sheet-edge)] max-h-[92svh]`; `tall` = `h-[92svh]`. Grabber `mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-white/25`. Overlay `bg-(--dim-strong)`.
-- Header row: `X` close (44 px) at the left, the title centred in the info card title role, an optional action at the right; description under it in caption role [latest-sheet-edit-1], [latest-sheet-behaviors-1].
-- Body sections are labelled with a caption-role caps label followed by a hairline that runs to the right edge ("TIME" followed by a rule in [latest-sheet-edit-1]): `flex items-center gap-3 text-xs font-bold tracking-[0.08em] uppercase text-muted-foreground after:h-px after:flex-1 after:bg-white/10`.
-- Footer: stacked full-width buttons, primary `h-14 rounded-full bg-foreground text-primary-foreground` (sheet primary button role), secondary `h-14 rounded-full ring-1 ring-foreground/70 text-foreground` [latest-sheet-edit-1]; `gap-3 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),16px)]`, no top border.
+- Phone: the bottom app pane (§4.8): `rounded-t-4xl bg-popover`, grabber `h-1 w-9 rounded-full bg-border`, over the light scrim `--dim-soft`; the content scrolls, the buttons sit in the pane's foot with the safe area under them.
+- Header row: the title at the left in the nav-title role with an optional muted line under it, the `X` close in a 36 px `bg-secondary` circle at the right, then the body.
+- Footer: stacked full-width buttons, primary `h-12 rounded-full bg-primary`, secondary `h-12 rounded-full bg-secondary`; in the pane's foot, 12 px apart, held out of the scroll.
 - ≥ 768: shadcn `Sheet side="right"`, content `inset-y-3 right-3 h-auto w-[420px] rounded-[28px]` with the same fill (a floating sheet, **inferred**, matching the floating rail), header with `X` at the right.
 - Fields inside sheets: `h-11 rounded-lg bg-field px-3` read-only value fields and inputs ("22 Sep at 22:57" [latest-sheet-edit-1]).
 
-**InfoDialog** (`shells/InfoDialog.tsx`, Radix Dialog):
+**InfoDialog** (`shells/InfoDialog.tsx`), as the detached app pane:
 
 ```
-        ┌────────────────────────────────┐
-        │ (icon)                       ✕ │   icon 28 px, close 44 px hit
-        │ [✓] HRV                        │   status chip + title (info card title role), optional
-        │     WITHIN 24 - 28             │
-        │ Body paragraphs, 15/22, max    │
-        │ 6 short paragraphs, scrolls    │
-        │ inside past 70svh.             │
-        │ Fine print (caption role).     │
-        │ ┌────────────────────────────┐ │
-        │ │       OPEN TREND VIEW      │ │   optional outline action, h-12 rounded-full
-        │ └────────────────────────────┘ │
-        └────────────────────────────────┘
-         dim rgb(0 0 0 / 0.85), page barely visible
+   ┌───────────────────────────────────┐        8 pt off the sides and foot, 32 px corners
+   │              ▬▬▬                  │        grabber 36 × 4
+   │  ✕                                │        close 36 px circle at the left, no header title
+   │  (icon)                           │        icon 28 px
+   │  [✓] HRV                          │        status chip, then title 20 px semibold
+   │  Body paragraphs, 16/22, scrolls  │
+   │  inside the pane, at most 80 %.   │
+   │  Fine print (caption role).       │
+   │  ┌──────────────────────────────┐ │
+   │  │        OPEN TREND VIEW       │ │        one grey action, h-12 rounded-2xl, in the foot
+   │  └──────────────────────────────┘ │
+   └───────────────────────────────────┘
+     light scrim rgb(0 0 0 / 0.2), the page still readable
 ```
 
-- Content `fixed left-1/2 top-1/2 -translate-1/2 w-[calc(100%-32px)] max-w-[360px] max-h-[80svh] overflow-y-auto overscroll-contain rounded-3xl bg-linear-to-b from-[#2a373f] to-popover p-6 ring-1 ring-white/8`. Overlay `bg-(--dim-strong)`, no blur.
-- Props: `{ title; icon?; chip?: { tone; text }; body: ReactNode; action?: { label; href } }`. Every v1 info sheet's copy moves here unchanged (§7.15 and each screen's "Info sheet" paragraph).
-- Motion §2.7; focus trapped; Esc and tapping the dim close; focus returns to the trigger.
+- Frame: `AppPane` (§4.8). Props: `{ title; icon?; chip?: { tone; text }; body: ReactNode; action?: { label; href } }`. Every v1 info sheet's copy moves here unchanged (§7.15 and each screen's "Info sheet" paragraph).
+- Motion §2.7; focus trapped; Back and a scrim tap close; focus returns to the trigger.
 
 **CalendarPanel ≥ 768 offset.** With the rail and sidebar replacing the shadcn Sidebar, the panel's left offset becomes `md:left-[112px] xl:left-[256px]` (was `left-12`, `xl:left-64`; CAL6 updated in §11).
 
@@ -1276,11 +1291,11 @@ The reference app's current calendar [calendar-recovery-current-2026-05, calenda
  │  4    5    6    7    8    9   10             │  numerals in band colours
  │ …                             (30)  31       │  selected day: 32 px circle; future grey
  │                 • <34%  • 34% - 66%  • >66%  │  legend, text-xs semibold, right
- └──────────────────────────────────────────────┘  1.5 px band, border-background-top
-          page below dimmed bg-black/65, no blur
+ └──────────────────────────────────────────────┘  16 px lower corners (the pane)
+          page below under the light scrim (--dim-soft), no blur
 ```
 
-- Radix `Dialog` with its own overlay and content (not shadcn's `DialogContent`, whose overlay blurs). Panel `fixed inset-x-0 top-0 bg-background-mid pt-[env(safe-area-inset-top)] border-b-[1.5px] border-background-top`, square corners, no shadow. Overlay `bg-black/65`, no blur. Tap the dim or press Esc to close.
+- The top app pane (§4.8): the panel is the shared `AppPane` with `edge="top"`, `bg-popover` with 32 px lower corners, `pt-[env(safe-area-inset-top)]`; the light scrim (`--dim-soft`) covers the page below it, with no blur. A tap on the scrim or Back closes it; a drag does not (the pane hangs from the top).
 - ≥ 768: the same panel hangs under the top bar (`top: safe-area + 56 px`), beside the rail / sidebar (`md:left-[112px]`, `xl:left-[256px]`; v2, follows V1), the overlay covering the same region; the grid is `max-w-[560px]` centred (CAL6).
 - Header: month in the top-bar title role at 14 px (`text-sm font-bold tracking-[0.1em] uppercase`), "May"; outside the current year "December 2025" (CAL2). Chevrons `ChevronLeft`/`ChevronRight` 32 px, stroke 1.5, white; disabled `text-foreground/50` when the month would be after today's or before `firstDay`'s.
 - Weekdays: three-letter caps, Monday first (`WEEK_STARTS_ON`, a `weekStartsOn` prop overrides) (CAL3).
@@ -3055,6 +3070,7 @@ as the web app's spec §11 LN rows record. Layout, kit and every metric state ar
 | LN14 | Chip icons centred on two-line text, 4 px from it; tiles of uneven height; titles and hints touching | `LineIcon` puts an icon on its text's first line; the chip gap is 6 px; tiles in a row stretch to equal height with top-aligned values; a 4 px gap between a title and its hint; settings rows 12 px above and below |
 | LN15 | Two filled pills in teal and blue, unrelated to the monoline wordmark | A frame with the wordmark's beat, in its stroke and corners (square top-left like the P), mono; every icon and the splash rendered from `markPath` |
 | LN16 | The round action opened the day's check-in (the coach only with a key saved) | It is the AI coach, always (`CoachAction`): the Journal is already the third tab, and the check-in opens from there. A chip wraps to two lines inside its column, its mark on the first line's middle |
+| LN17 | Every popup was a native `<Modal>` over an 85 % black dim: an info card centred on the page, the coach's sheet floating 12 px off the edges, the calendar a slab from the top; list and menu rows mixed 44, 48 and 56 px heights with 14 and 16 px labels | **App panes** (2026-12-03, `docs/features/app-panes.md`): `AppPane` (`src/ui/AppPane.tsx`) presents the info card, confirmations, "Dismiss journal?", the coach, tools and food sheets as detached cards **8 pt off the sides and foot**, 32 px corners, a header of at least 48 px with 8 px above and below the title and its muted line, the close at the left, the title centred at 17, 16 px of air under the header, 16 px padding and 48 px foot actions; the calendar hangs from the top with 32 px lower corners. Over the light scrim `--dim-soft` (20 % light, 35 % dark). A spring in, a drag down from the header (28 % of the height or a 900 px/s flick), a scrim tap and Back close it; reduced motion fades. Rows: lists and settings 48 px, pane groups 50 px in 12 px cards, menus 40 px with 16 px labels and 18 px icons (`MENU_ITEM`); all button labels 16 px | Measured off Linear's phone sheets and menus on Mobbin (2026 build): display options 8 pt inset, 32 to 35 px corners, 16 px padding, 50 px rows 16 px apart, 40 px menu rows, 48 px actions ([display options](https://mobbin.com/explore/screens/f02d53ae-347f-46d6-9ce4-96063f4edc90), [project menu](https://mobbin.com/explore/screens/f8a9de1f-ef1c-45e6-8db3-9239bdd5c690)) |
 | DR1 | Home's day banner was a 56 px row with the title only, opening an info dialog of sentences | **Day in Review**, as the web (pulse `DayReview.tsx`). The banner is a card: "Your daily outlook" before 17:00 today, "Your day in review" after it and on past days; a one-line headline built from the numbers, never praise; Sleep, Recovery and Strain as coloured values. It opens `/day-review?d=` (a task page): three score tiles against the mean of the 7 days before (shown with 3 or more of them; a mark only past 3 points, 2.5 for Strain, the web's 0.5 of 21, because Strain here is a percent); the Strain track runs 0 to 100% (further on a day past 100) with the target band and a marker; "What moved Recovery" (the two largest drivers, signed points); the stress split; Energy Bank started, charged, drained, now or ended; sleep against need with bed and wake and the stages bar. A block the day did not measure is left out. The morning leads with last night; the evening ends with it. The view model is `src/queries/dayReview.ts` |
 | CH1 | Home's sections in a fixed order | **Customize Home** (pulse `home-layout.ts`). A quiet "Customize Home" button ends Home and opens `/customize-home`: every section with a switch and up and down buttons that move it only within its area: Under the dials (heart rate, the monitors or the phone's counts, coach cards), My Day (day banner, activities, tonight's sleep, journal, Energy Bank), Dashboard (My Dashboard, the Strain and recovery chart, Week in review). The dials always lead, and a Health Monitor alert is not a section, so hiding the monitors never hides a warning. Save and Reset to default; the default is stored as nothing (AsyncStorage `pulse.homeLayout`), and `normalizeLayout` drops unknown keys and puts new sections back in their default place. My Dashboard's own button is "Edit", so two buttons are never both called Customize |
 | SR1 | No search | **Metric search** (pulse `CommandMenu.tsx`, Linear's search), from a magnifier in Home's header: `/search?d=`. Every My Dashboard metric with its value on the day on screen and a mark against its 30-day average; tabs All, the five groups, Pages and actions. With no query, Recent (the last 5 metrics opened by any path, AsyncStorage `pulse.recentMetrics`) and Off your usual (1.5 SD or more, up to 4). Ranking: name prefix, then name, then synonyms; a group name matches only when no name does. A result opens the metric on that day. The header's sync text gives way to the magnifier below 430 dp |
@@ -3074,7 +3090,7 @@ as the web app's spec §11 LN rows record. Layout, kit and every metric state ar
 | I6 | Header trigger: ring row (Home) or compact hero (details) when the hero's bottom passes under the header; compact dial, gauge and stat sizes and their side stats (sticky.md B2, B6) | §4.3, §4.3a | Only Home's rings and Healthspan's orb are in the captures |
 | I7 | Tab lens slides between items (150 ms) | §2.7 | The lens is captured, its motion is not |
 | I8 | Detail header keeps small chevrons beside the date | §4.4 | The reference app shows only the date; journey 2 needs stepping |
-| I9 | Info card motion (scale 0.96 + blur 4 px → 0, 320 ms) | §2.7 | Card captured, motion not |
+| I9 | Info card motion: a pane springs up from its edge in about a quarter second, and a drag follows the finger | §2.7 | Linear's phone sheets are captured, their motion is not |
 | I10 | Floating right sheet on ≥ 768 | §4.8 | No the reference app tablet sheet capture |
 | I11 | Orb idle drift and entry bloom | §5.17, orb.md | Only the drag interaction is recorded |
 | I12 | Orb colour thresholds between captures (exact blend points) | §2.3, §5.17 | 17 dated captures bracket them; the curve between is interpolated |

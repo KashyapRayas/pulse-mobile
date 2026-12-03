@@ -90,7 +90,7 @@ function DataTypes({ perms }: { perms: PermissionState }) {
           haptic.toggle(!open);
           setOpen(!open);
         }}
-        className="min-h-13 flex-row items-center justify-between gap-3 rounded-md py-2"
+        className="min-h-12 flex-row items-center justify-between gap-3 rounded-md py-2"
       >
         <Text className={ROW_LABEL}>{t("source.dataTypes")}</Text>
         <View className="shrink flex-row items-center gap-2">
