@@ -80,7 +80,7 @@
   "delete": {
     "button": "Delete everything",
     "title": "Delete everything?",
-    "description": "Removes everything Pulse stored on this phone: imported data, scores, journal, logs, profile and settings. Health Connect keeps its own copy. Export what you want to keep first (More › Your data).",
+    "description": "Removes everything Pulse stored on this phone: imported data, scores, journal, logs, Coach chats and key, profile and settings. Health Connect keeps its own copy. You can export your daily scores and journal first (More › Your data).",
     "titleFinal": "Delete everything for good?",
     "descriptionFinal": "This can’t be undone: your data is only on this phone, so nothing can bring it back. Pulse asks for your profile again.",
     "confirmFinal": "Yes, delete it all",
@@ -164,7 +164,7 @@
     "reimportTitle": "Re-import your history?",
     "reimportBody": "Pulse reads the last 180 days from Health Connect again and rescores them, for data an app shared late. Your journal and profile stay.",
     "sampleTitle": "Use sample data?",
-    "sampleConfirmBody": "Pulse removes what it imported from Health Connect and fills every screen with 180 days of generated data. Your profile is kept for when you switch back.",
+    "sampleConfirmBody": "Pulse removes what it imported from Health Connect, plus your journal entries and logs, and fills every screen with 180 days of generated data. The journal and logs don’t come back when you switch again. Your profile and Coach are kept.",
     "sampleFailed": "Couldn’t build the sample data. Try again."
   },
   "bg": {
