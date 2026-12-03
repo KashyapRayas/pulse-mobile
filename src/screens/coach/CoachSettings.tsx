@@ -1,6 +1,8 @@
 // Coach settings `/coach/settings` (spec §7.21 Settings › Coach), ported from pulse src/app/(app)/coach/CoachSettings.tsx
 // via halo: Provider, Model and the key as ••••last4; Change, Remove key, Delete chats, Turn off; and About you, up to
 // 500 characters of the person's own notes for the coach. Without consent or a provider, the setup steps instead.
+// Built as the other Settings sections are: one `SectionShell` card per group, kit `Button`s under the content (16 px
+// above the group, 8 px between), the destructive ones outlined in red, and Turn off, the biggest, apart at the foot.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -9,12 +11,12 @@ import { MAX_NOTES } from "@/coach/instructions";
 import { providerLabel, providerOf } from "@/coach/providers";
 import { useCoachSetup } from "@/coach/session";
 import { deleteAllChats, removeProvider, setAutoAnalysis, setConsent, setInstructions } from "@/coach/storage";
-import { Card } from "@/ui/Card";
+import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
 import { toast } from "@/ui/Toast";
 import { DetailShell } from "@/ui/shells/DetailShell";
-import { GROUP_LABEL } from "@/ui/shells/LinkList";
-import { ConfirmDialog, Field, HINT, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SmallButton, SwitchRow, TextField } from "@/screens/settings/controls";
+import { SectionShell } from "@/ui/shells/SectionShell";
+import { ConfirmDialog, HINT, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SwitchRow, TextField } from "@/screens/settings/controls";
 import { cn } from "@/ui/cn";
 import { ConnectProvider, Consent } from "./CoachSetup";
 
@@ -22,7 +24,7 @@ const failed = () => toast.error(i18n.t("coach:settings.saveFailed"));
 
 function Row({ label, value, first }: { label: string; value: string; first?: boolean }) {
   return (
-    <View className={cn(ROW, "px-4", !first && ROW_RULE)}>
+    <View className={cn(ROW, !first && ROW_RULE)}>
       <Text className={ROW_LABEL}>{label}</Text>
       <Text className={ROW_VALUE}>{value}</Text>
     </View>
@@ -33,7 +35,8 @@ function Notes({ saved }: { saved: string | null }) {
   const { t } = useTranslation("coach");
   const [text, setText] = useState(saved ?? "");
   return (
-    <Field label={t("settings.aboutYou")} hint={t("settings.aboutHint")} optional>
+    <View className="gap-3">
+      <Text className={HINT}>{t("settings.aboutHint")}</Text>
       <TextField
         accessibilityLabel={t("settings.aboutYou")}
         value={text}
@@ -43,7 +46,7 @@ function Notes({ saved }: { saved: string | null }) {
         maxLength={MAX_NOTES}
         placeholder={t("settings.aboutPlaceholder")}
       />
-    </Field>
+    </View>
   );
 }
 
@@ -81,37 +84,41 @@ export function CoachSettings() {
     setup === undefined ? null : !setup.consent ? (
       <Consent />
     ) : !setup.provider || changing ? (
-      <View className="gap-4">
-        <ConnectProvider current={setup} onSaved={() => setChanging(false)} />
-        {changing && <SmallButton label={t("settings.cancel")} onPress={() => setChanging(false)} />}
-      </View>
+      <ConnectProvider current={setup} onSaved={() => setChanging(false)} onCancel={changing ? () => setChanging(false) : undefined} />
     ) : (
       <View className="gap-6">
-        <View className="gap-2">
-          <Text className={GROUP_LABEL}>{t("settings.provider")}</Text>
-          <Card>
-            <Row first label={t("settings.provider")} value={providerLabel(setup.provider)} />
-            <Row label={t("settings.model")} value={setup.model ?? ""} />
-            {!!custom && <Row label={t("settings.server")} value={setup.baseUrl ?? ""} />}
-            <Row label={t("settings.apiKey")} value={setup.last4 ? `••••${setup.last4}` : custom ? t("settings.none") : t("settings.notSaved")} />
-          </Card>
-          <View className="flex-row flex-wrap gap-2">
-            <SmallButton label={t("settings.change")} onPress={() => setChanging(true)} />
-            <SmallButton label={custom ? t("settings.disconnect") : t("settings.removeKey")} onPress={() => setConfirm("key")} />
+        {/* info={false}: a card titled "Activities" would otherwise pick up the metric explanation of that name. */}
+        <SectionShell variant="card" title={t("settings.provider")} info={false}>
+          <Row first label={t("settings.provider")} value={providerLabel(setup.provider)} />
+          <Row label={t("settings.model")} value={setup.model ?? ""} />
+          {!!custom && <Row label={t("settings.server")} value={setup.baseUrl ?? ""} />}
+          <Row label={t("settings.apiKey")} value={setup.last4 ? `••••${setup.last4}` : custom ? t("settings.none") : t("settings.notSaved")} />
+          <View className="mt-4 flex-row gap-2">
+            <Button variant="secondary" className="flex-1" onPress={() => setChanging(true)}>
+              {t("settings.change")}
+            </Button>
+            <Button variant="outline" className="flex-1" textClassName="text-recovery-red-text" onPress={() => setConfirm("key")}>
+              {custom ? t("settings.disconnect") : t("settings.removeKey")}
+            </Button>
           </View>
-        </View>
-        <Notes key={setup.instructions ?? ""} saved={setup.instructions} />
-        <View className="gap-2">
-          <Text className={GROUP_LABEL}>{t("settings.activities")}</Text>
+        </SectionShell>
+        <SectionShell variant="card" title={t("settings.aboutYou")} info={false}>
+          <Notes key={setup.instructions ?? ""} saved={setup.instructions} />
+        </SectionShell>
+        <SectionShell variant="card" title={t("settings.activities")} info={false}>
           <SwitchRow rule={false} label={t("settings.analyze")} hint={t("settings.analyzeHint")} value={setup.autoAnalysis} onChange={(on) => void setAutoAnalysis(on).catch(failed)} />
-        </View>
-        <View className="gap-2">
-          <Text className={GROUP_LABEL}>{t("settings.chats")}</Text>
+        </SectionShell>
+        <SectionShell variant="card" title={t("settings.chats")} info={false}>
           <Text className={HINT}>{t("settings.chatsHint")}</Text>
-          <View className="flex-row flex-wrap gap-2">
-            <SmallButton label={t("settings.deleteChats")} onPress={() => setConfirm("chats")} />
-            <SmallButton label={t("settings.turnOff")} onPress={() => setConfirm("off")} />
-          </View>
+          <Button variant="outline" className="mt-4" textClassName="text-recovery-red-text" onPress={() => setConfirm("chats")}>
+            {t("settings.deleteChats")}
+          </Button>
+        </SectionShell>
+        {/* The biggest action (it removes the key and the consent) apart from the rest, last, as Delete everything is. */}
+        <View className="pt-2">
+          <Button variant="outline" textClassName="text-recovery-red-text" onPress={() => setConfirm("off")}>
+            {t("settings.turnOff")}
+          </Button>
         </View>
       </View>
     );
