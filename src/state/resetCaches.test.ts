@@ -1,4 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { DASHBOARD_KEY, dashboardChoice, saveDashboard } from "@/actions/dashboard";
+import { HOME_LAYOUT_KEY, homeLayout, saveHomeLayout } from "@/actions/homeLayout";
+import { pushRecentMetric, RECENT_METRICS_KEY, recentMetrics } from "@/actions/recentMetrics";
+import { PLAN_DEFAULTS } from "@/core/algorithms/weeklyPlan";
+import { DASHBOARD_DEFAULT } from "@/lib/dashboard";
+import { HOME_DEFAULT } from "@/lib/homeLayout";
+import { GOALS_KEY, updateGoals } from "./goals";
+import { NUTRITION_TARGETS_KEY, saveNutritionTargets } from "./nutrition";
+import { forgetPersonalState } from "./resetCaches";
+import { RESET_KEYS } from "./resetKeys";
+import { PLAN_KEY, updatePlan } from "./weeklyPlan";
 
 const mocks = vi.hoisted(() => ({ store: new Map<string, string>(), forgetAll: vi.fn(async () => {}) }));
 
@@ -12,19 +24,6 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.mock("@/health/ble", () => ({ liveBle: { forgetAll: mocks.forgetAll } }));
 vi.mock("@/i18n/config", () => ({ i18n: { t: (k: string) => k } }));
-
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DASHBOARD_KEY, dashboardChoice, saveDashboard } from "@/actions/dashboard";
-import { HOME_LAYOUT_KEY, homeLayout, saveHomeLayout } from "@/actions/homeLayout";
-import { pushRecentMetric, RECENT_METRICS_KEY, recentMetrics } from "@/actions/recentMetrics";
-import { PLAN_DEFAULTS } from "@/core/algorithms/weeklyPlan";
-import { DASHBOARD_DEFAULT } from "@/lib/dashboard";
-import { HOME_DEFAULT } from "@/lib/homeLayout";
-import { GOALS_KEY, updateGoals } from "./goals";
-import { NUTRITION_TARGETS_KEY, saveNutritionTargets } from "./nutrition";
-import { forgetPersonalState } from "./resetCaches";
-import { RESET_KEYS } from "./resetKeys";
-import { PLAN_KEY, updatePlan } from "./weeklyPlan";
 
 beforeEach(() => {
   mocks.store.clear();
