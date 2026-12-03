@@ -15,6 +15,14 @@ confirmations say less than they do, and "Delete everything" does less than it s
   not come back when the person later connects Health Connect again. The profile and the Coach are kept. The confirm
   button is red like the other destructive confirms, not the primary style.
 
+- **Delete everything now removes what the dialog says.** Found in review: it only removed the source and own profile
+  from AsyncStorage, so the workout and breathing logs, goals, weekly plan, nutrition targets, dashboard and home layout,
+  the paired band, recent searches, dismissed hints and the appearance, language and haptics choices survived. The list
+  is `src/state/resetKeys.ts`; a test fails on any new persisted `pulse.*` key that is in neither the reset list nor the
+  kept list. Kept on purpose: the error-report choice (forgetting it would turn reports back on), the update cache, and
+  the notification and background settings (the OS keeps the schedules they drive).
+- The Coach's chats are deleted a second time after the wipe, so a reply that was still streaming cannot leave one behind.
+
 ## Files
 
 | File | Change |

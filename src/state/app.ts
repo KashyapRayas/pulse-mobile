@@ -23,6 +23,7 @@ import { initI18n, type LanguageChoice } from "@/i18n/config";
 import { localeFor, readChoice, resolveChoice, saveChoice } from "@/i18n/language";
 import { setLocale } from "@/lib/locale";
 import { seedDemoFood } from "@/data/seedFood";
+import { RESET_KEYS } from "@/state/resetKeys";
 import { forgetChanges } from "@/health/sync";
 import { localDay } from "@/lib/time";
 import { report, resetTelemetryId } from "@/lib/telemetry";
@@ -410,9 +411,11 @@ export async function reset(): Promise<void> {
   if (workoutNativeAvailable) await workoutNative.finishReset();
   workoutRecorder.clearView();
   if (store) await store.clearAll();
+  // A coach turn that was streaming when the reset began can still save its chat; the chats go again after the wipe.
+  if (store) await store.deleteCoachChats();
   await clearWidgets();
   deleteAllPhotos();
-  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY]).catch(() => {});
+  await AsyncStorage.multiRemove([SOURCE_KEY, OWN_PROFILE_KEY, ...RESET_KEYS]).catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
   patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false });
