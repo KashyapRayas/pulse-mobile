@@ -6,7 +6,7 @@ import { TYPE } from "./type";
 
 /** One segment (the web's SEGMENT_ITEM): 40 px, 8 px corners; the chosen one adds SEGMENT_ON. Add the width and padding. */
 export const SEGMENT = "h-10 items-center justify-center rounded-md";
-export const SEGMENT_ON = "bg-secondary";
+export const SEGMENT_ON = "bg-foreground";
 
 /**
  * The W / M / 6M segmented control (web: SEGMENT_TRACK and SEGMENT_ITEM in primitives.tsx, a ToggleGroup): a muted
@@ -47,7 +47,7 @@ export function Segmented<T extends string>({
             }}
             className={cn(SEGMENT, fill ? "flex-1 px-2" : "min-w-11 px-3", on && SEGMENT_ON)}
           >
-            <Text className={cn(textClassName, on ? "text-foreground" : "text-muted-foreground")} numberOfLines={1} adjustsFontSizeToFit>
+            <Text className={cn(textClassName, on ? "text-background" : "text-muted-foreground")} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {o.label}
             </Text>
           </Pressable>

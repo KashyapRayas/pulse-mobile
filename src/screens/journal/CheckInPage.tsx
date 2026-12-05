@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { Check, ChevronLeft, ChevronRight, LoaderCircle, Pencil, X } from "lucide-react-native";
 import { addCustomTag, loadCheckIn, saveCheckIn } from "@/actions/journal";
@@ -45,10 +45,12 @@ type Confirm = { to: string | null };
 
 function Spinner() {
   const { c } = useTheme();
+  const reduce = useReducedMotion();
   const turn = useSharedValue(0);
   useEffect(() => {
+    if (reduce) return;
     turn.value = withRepeat(withTiming(360, { duration: 1000, easing: Easing.linear }), -1);
-  }, [turn]);
+  }, [reduce, turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
   return (
     <Animated.View style={style}>

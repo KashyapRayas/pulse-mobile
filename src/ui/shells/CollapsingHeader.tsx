@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import Animated, { useAnimatedStyle, useDerivedValue, type DerivedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, type DerivedValue } from "react-native-reanimated";
 import { cn } from "../cn";
 import { Text } from "../Text";
 import { DetailHeaderRow, detailRowHeight, type DetailHeaderProps } from "./DetailHeader";
@@ -20,7 +20,8 @@ export type HeaderStats = { left?: HeaderStat; right?: HeaderStat };
 export const COLLAPSE_ROW = 62;
 
 function Stat({ stat, progress }: { stat?: HeaderStat; progress: DerivedValue<number> }) {
-  const style = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateY: 4 * (1 - progress.value) }] }));
+  const reduce = useReducedMotion();
+  const style = useAnimatedStyle(() => ({ opacity: progress.value, transform: reduce ? [] : [{ translateY: 4 * (1 - progress.value) }] }));
   if (!stat) return <View className="flex-1" />;
   return (
     <Animated.View style={[style, { flex: 1, alignItems: "center", gap: 2 }]}>
@@ -38,8 +39,9 @@ function Stat({ stat, progress }: { stat?: HeaderStat; progress: DerivedValue<nu
  */
 export function CollapsingHeader({ compact, stats, progress, onHeight, ...row }: DetailHeaderProps & { compact: ReactNode; stats?: HeaderStats; progress: DerivedValue<number>; onHeight?: (height: number) => void }) {
   const expanded = useDerivedValue(() => COLLAPSE_ROW * progress.value);
+  const reduce = useReducedMotion();
   const center = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
-  const hero = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ scale: 0.85 + 0.15 * progress.value }] }));
+  const hero = useAnimatedStyle(() => ({ opacity: progress.value, transform: reduce ? [] : [{ scale: 0.85 + 0.15 * progress.value }] }));
   const rowH = detailRowHeight(row);
   return (
     <HeaderFrame rows={rowH} expanded={expanded} extra={COLLAPSE_ROW} onHeight={onHeight}>

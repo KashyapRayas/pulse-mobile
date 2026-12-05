@@ -173,9 +173,11 @@ export function deltaTone(
 
 export type ChipTone = "optimal" | "warning" | "alert" | "neutral";
 export const CHIP_TONE_CLASS: Record<ChipTone, string> = {
-  optimal: "bg-optimal/15 text-optimal-text",
-  warning: "bg-warning/15 text-warning-text",
-  alert: "bg-recovery-red/15 text-recovery-red-text",
+  // The status is carried by the text colour and the caller's glyph; the fill stays the neutral chip so the 13 px label
+  // keeps 4.5:1 against it (the tone tint read 4.35:1 in the light theme).
+  optimal: "bg-secondary text-optimal-text",
+  warning: "bg-secondary text-warning-text",
+  alert: "bg-secondary text-recovery-red-text",
   neutral: "bg-secondary text-foreground-secondary",
 };
 

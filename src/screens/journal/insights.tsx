@@ -61,7 +61,7 @@ export function MetricToggle({ metric }: { metric: ImpactMetricKey }) {
             }}
             className={cn(SEGMENT, "min-w-11 px-2", on && SEGMENT_ON)}
           >
-            <Text className={cn("text-meta font-medium tracking-normal", on ? "text-foreground" : "text-muted-foreground")}>{t(`metricTitle.${value}`)}</Text>
+            <Text className={cn("text-meta font-medium tracking-normal", on ? "text-background" : "text-muted-foreground")}>{t(`metricTitle.${value}`)}</Text>
           </Pressable>
         );
       })}

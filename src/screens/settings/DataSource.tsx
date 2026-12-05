@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AppState, Pressable, Share, View } from "react-native";
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { Check, ChevronDown, Minus, RefreshCw, TriangleAlert } from "lucide-react-native";
 import { askPermissions, openHealthConnectSettings, permissionState, READ_TYPES, skippedTypes, type PermissionState, type ReadType } from "@/health/connect";
 import { runDataCheck } from "@/health/dataCheck";
@@ -120,14 +120,15 @@ function DataTypes({ perms }: { perms: PermissionState }) {
 const LABEL = "text-meta font-medium tracking-normal";
 
 function Spinner({ spinning }: { spinning: boolean }) {
+  const reduce = useReducedMotion();
   const turn = useSharedValue(0);
   useEffect(() => {
-    if (spinning) turn.value = withRepeat(withTiming(360, { duration: 900, easing: Easing.linear }), -1);
+    if (spinning && !reduce) turn.value = withRepeat(withTiming(360, { duration: 900, easing: Easing.linear }), -1);
     else {
       cancelAnimation(turn);
       turn.value = 0;
     }
-  }, [spinning, turn]);
+  }, [spinning, reduce, turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
   return (
     <Animated.View style={style}>
@@ -281,7 +282,7 @@ export function DataSource({ now }: { now: number }) {
             <Button variant="secondary" onPress={() => void openHealthConnectSettings()}>
               {t("source.openHealthConnect")}
             </Button>
-            <Button variant="secondary" disabled={syncing} onPress={() => setConfirm("sample")}>
+            <Button variant="outline" disabled={syncing} textClassName="text-recovery-red-text" onPress={() => setConfirm("sample")}>
               {t("source.useSample")}
             </Button>
           </>

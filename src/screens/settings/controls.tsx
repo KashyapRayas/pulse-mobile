@@ -57,20 +57,23 @@ export function Field({ label, hint, error, optional, children }: { label: strin
 /** The inset ring the web draws with `ring-2` on focus or on an invalid field. */
 export const ringStyle = (color: string | null) => (color ? { boxShadow: ringLayer(color, { width: 2 }) } : undefined);
 
+/** A text field's boundary: 3.8:1 on the light ground and 3.7:1 on the dark one; the old 1 px `input` token was 1.38:1. */
+const FIELD_EDGE = "border border-foreground/[0.55] dark:border-foreground/[0.40]";
+
 /** A profile field's box (the web's FIELD: h-13 rounded-xl bg-field), for a text field or a button that opens a picker. */
-export const FIELD_BOX = "h-13 rounded-xl bg-field";
+export const FIELD_BOX = cn("h-13 rounded-xl bg-field", FIELD_EDGE);
 /** The same box in the Edit profile sheet: 44 px. */
-export const FIELD_BOX_COMPACT = "h-11 rounded-xl bg-field";
+export const FIELD_BOX_COMPACT = cn("h-11 rounded-xl bg-field", FIELD_EDGE);
 
 const FIELDS = {
   /** Profile fields (web FIELD): h-13 rounded-xl bg-field px-4 text-heading. */
   field: { box: FIELD_BOX, input: "px-4 text-heading" },
   /** The behaviour search (web: h-12 rounded-xl bg-foreground/[0.06] pl-11 text-body). */
-  search: { box: "h-12 rounded-xl border border-input bg-fill-faint", input: "px-4 text-body" },
+  search: { box: cn("h-12 rounded-xl bg-fill-faint", FIELD_EDGE), input: "px-4 text-body" },
   /** The web's plain Input (shadcn: h-11 rounded-lg border border-input, dark:bg-input/30 px-3 text-body). */
-  input: { box: "h-11 rounded-lg border border-input dark:bg-input/30", input: "px-3 text-body" },
+  input: { box: cn("h-11 rounded-lg dark:bg-input/30", FIELD_EDGE), input: "px-3 text-body" },
   /** A number at the end of a settings row (Goals): the plain Input at 36 px, its digits right-aligned. */
-  number: { box: "h-9 rounded-lg border border-input dark:bg-input/30", input: "px-2 text-right text-body tabular-nums" },
+  number: { box: cn("h-9 rounded-lg dark:bg-input/30", FIELD_EDGE), input: "px-2 text-right text-body tabular-nums" },
   /** Profile fields in the Edit profile sheet: 44 px and 15 px type, nearer the web's sheet forms than onboarding's. */
   compact: { box: FIELD_BOX_COMPACT, input: "px-4 text-body" },
 } as const;
@@ -316,7 +319,8 @@ export function ConfirmDialog({
       dismissible={!pending}
       footer={
         <View className="flex-col-reverse gap-3">
-          <Button variant="secondary" className="h-12" textClassName="text-body font-medium" onPress={onCancel} disabled={pending}>
+          {/* Cancel is a ghost so the destructive action is the only filled button: in grayscale the two were identical. */}
+          <Button variant="ghost" className="h-12" textClassName="text-body font-medium" onPress={onCancel} disabled={pending}>
             {t("actions.cancel")}
           </Button>
           {confirmVariant === "primary" ? (

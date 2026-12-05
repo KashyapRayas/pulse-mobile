@@ -3,7 +3,7 @@
 // a long press copies it.
 import { useMemo } from "react";
 import { View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { SNAP } from "./Motion";
 import { parseProse, type Span } from "@/coach/prose";
 import { Text } from "@/ui/Text";
@@ -29,8 +29,9 @@ const Spans = ({ spans }: { spans: Span[] }) => (
  * fades in as it arrives (a block already shown keeps growing in place).
  */
 export function Prose({ text, live }: { text: string; live?: boolean }) {
+  const reduce = useReducedMotion();
   const blocks = useMemo(() => parseProse(text), [text]);
-  const entering = live ? FadeIn.duration(SNAP) : undefined;
+  const entering = live && !reduce ? FadeIn.duration(SNAP) : undefined;
   return (
     <View className="gap-3">
       {blocks.map((b, i) =>

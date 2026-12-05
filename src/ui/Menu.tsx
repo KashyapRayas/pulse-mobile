@@ -47,17 +47,18 @@ export function MenuPanel({ anchor, onClose, align, className, children }: { anc
 
   return (
     <Modal visible={anchor !== null} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable
+      <View
         ref={root}
         collapsable={false}
-        accessibilityLabel={i18n.t("ui:menu.close")}
-        onPress={onClose}
         onLayout={(e) => {
           const { width, height } = e.nativeEvent.layout;
           root.current?.measure((_x, _y, _w, _h, pageX, pageY) => setFrame({ x: pageX, y: pageY, w: width, h: height }));
         }}
         className="flex-1"
       >
+        {/* The dismiss layer is a sibling, not the panel's ancestor: an accessible parent merges the menu items into one
+            element on iOS and can hide them on Android. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={i18n.t("ui:menu.close")} onPress={onClose} className="absolute inset-0" />
         {anchor && (
           <Panel
             ringOutside
@@ -70,7 +71,7 @@ export function MenuPanel({ anchor, onClose, align, className, children }: { anc
             <ScrollView bounces={false} showsVerticalScrollIndicator={false}>{children}</ScrollView>
           </Panel>
         )}
-      </Pressable>
+      </View>
     </Modal>
   );
 }

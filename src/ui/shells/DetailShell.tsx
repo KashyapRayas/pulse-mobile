@@ -2,7 +2,7 @@ import { i18n } from "@/i18n/config";
 import { Children, cloneElement, isValidElement, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useIsFocused } from "expo-router";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { DURATION } from "../motion";
 import { Card } from "../Card";
 import { Skeleton, SkeletonText } from "../Skeleton";
@@ -57,6 +57,7 @@ export type DetailShellProps = {
 };
 
 export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+  const reduce = useReducedMotion();
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
   const inHeader = dateSwitcher?.placement === "header";
@@ -115,7 +116,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
           )}
           {!!(summary || !hero) && insight}
           {below ? (
-            <Animated.View removeClippedSubviews entering={fade ? FadeIn.duration(DURATION.base) : undefined} className="gap-8">
+            <Animated.View removeClippedSubviews entering={fade && !reduce ? FadeIn.duration(DURATION.base) : undefined} className="gap-8">
               {primary}
               {secondary && secondary.length > 0 && <View removeClippedSubviews className="gap-3">{Children.toArray(secondary)}</View>}
               {footer}

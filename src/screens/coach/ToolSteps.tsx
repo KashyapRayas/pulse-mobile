@@ -1,10 +1,10 @@
 // A run of the coach's lookups as one line, as Claude folds its tool use: while it works, a spinner and the current step
 // under a shimmer ("Reading your sleep…"); once done, "Looked at 3 things", which opens to the steps, each with a check
 // (or a cross when it failed).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import Animated, { FadeIn, FadeOut, useAnimatedStyle, useDerivedValue, withTiming } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { Check, ChevronDown, X } from "lucide-react-native";
 import type { Step } from "@/coach/parts";
 import { i18n } from "@/i18n/config";
@@ -26,13 +26,17 @@ const doneLabel = (name: string) => i18n.t(`coach:steps.${key(name)}` as "coach:
 export function ToolSteps({ steps }: { steps: Step[] }) {
   const { t } = useTranslation("coach");
   const [open, setOpen] = useState(false);
-  const turn = useDerivedValue(() => withTiming(open ? 180 : 0, { duration: DURATION.fast, easing: EASE.standard }));
+  const reduce = useReducedMotion();
+  const turn = useSharedValue(open ? 180 : 0);
+  useEffect(() => {
+    turn.value = withTiming(open ? 180 : 0, { duration: reduce ? 0 : DURATION.fast, easing: EASE.standard });
+  }, [open, reduce, turn]);
   const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
   const running = steps.find((s) => s.state === "running");
 
   if (running)
     return (
-      <Animated.View key="running" entering={FadeIn.duration(DURATION.fast)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
+      <Animated.View key="running" entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
         <Spinner />
         <Shimmer>
           <Text className="text-meta text-foreground">{runningLabel(running.name)}</Text>
@@ -46,7 +50,7 @@ export function ToolSteps({ steps }: { steps: Step[] }) {
   const failed = ok.length < steps.length;
   const summary = !ok.length ? t("chat.toolFailed") : ok.length === 1 ? doneLabel(ok[0].name) : t("steps.summary", { count: ok.length });
   return (
-    <Animated.View key="done" entering={FadeIn.duration(DURATION.fast)} className="gap-1">
+    <Animated.View key="done" entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} className="gap-1">
       <Press
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -66,7 +70,7 @@ export function ToolSteps({ steps }: { steps: Step[] }) {
       </Press>
       {failed && ok.length > 0 && <Text className="pl-6 text-meta text-recovery-red-text">{t("chat.toolFailed")}</Text>}
       {open && (
-        <Animated.View entering={FadeIn.duration(DURATION.fast)} exiting={FadeOut.duration(DURATION.fast)} className="ml-2 border-l border-border pl-4">
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} exiting={reduce ? undefined : FadeOut.duration(DURATION.fast)} className="ml-2 border-l border-border pl-4">
           {steps.map((s, i) => (
             <View key={i} className="min-h-7 flex-row items-center gap-2">
               <Icon icon={s.state === "failed" ? X : Check} size={13} tone={s.state === "failed" ? "recovery-red-text" : "optimal-text"} strokeWidth={2.25} />
