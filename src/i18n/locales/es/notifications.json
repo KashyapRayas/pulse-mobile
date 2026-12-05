@@ -39,5 +39,11 @@
     "withParts": "{{range}}: {{parts}}.",
     "empty": "Ya está tu semana del {{range}}."
   },
-  "windDown": { "title": "A descansar", "body": "A la cama a las {{time}} para cubrir tu Sleep Need de esta noche." }
+  "windDown": { "title": "A descansar", "body": "A la cama a las {{time}} para cubrir tu Sleep Need de esta noche." },
+  "workoutDetected": {
+    "title": "Entrenamiento detectado",
+    "bodySport": "{{minutes}} min, probablemente {{sport}}. Toca para registrarlo.",
+    "bodyFamily": "{{minutes}} min de actividad: {{family}}. Toca para registrarlo.",
+    "bodyUnknown": "{{minutes}} min de frecuencia cardíaca elevada. Toca para indicar qué fue."
+  }
 }

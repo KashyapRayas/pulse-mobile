@@ -5,6 +5,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ScoreRow, Store } from "@/data/store";
 import { addDays, localDay } from "@/lib/time";
 import { SOURCE_KEY } from "@/state/source";
+import { sportHistory } from "@/queries/sportHistory";
+import { decideDetected, dueWindows } from "./detected";
 import { decide, EMPTY_MARKERS, markSent, type Alert, type AlertSource, type Markers } from "./decide";
 import { cancelBedtime, notificationPermission, scheduleBedtime, sendNow } from "./notify";
 import { readSettings, type BackgroundSettings } from "./settings";
@@ -31,7 +33,7 @@ export async function readSource(): Promise<AlertSource> {
 }
 
 /** Any alert on (the check-in reminder is startup.ts's). */
-const anyAlert = (s: BackgroundSettings) => s.recoveryReady || s.cantSync || s.strainTarget || s.healthMonitor || s.weeklyReport || s.bedtime;
+const anyAlert = (s: BackgroundSettings) => s.recoveryReady || s.cantSync || s.strainTarget || s.healthMonitor || s.weeklyReport || s.bedtime || s.workoutDetected;
 
 /** The bedtime reminder planned from yesterday's and today's rows. */
 const bedtimePlan = (s: BackgroundSettings, source: AlertSource, markers: Markers, rows: readonly ScoreRow[], today: string, timeZone: string, now: number) =>
@@ -70,6 +72,9 @@ export async function notifyAfterRun(store: Store, timeZone: string, now = Math.
       settings.weeklyReport ? store.getReports() : Promise.resolve([]),
     ]);
     const row = rows.find((r) => r.day === today) ?? null;
+    // Detected workouts of today and yesterday that are over and not yet announced; the history is read only for those.
+    const windows = settings.workoutDetected ? rows.filter((r) => r.day === today || r.day === addDays(today, -1)).flatMap((r) => r.detected ?? []) : [];
+    const history = dueWindows(windows, now, markers.detectedSeen).length ? await sportHistory(store, today) : [];
     const due = [
       ...decide({ now, timeZone, source, settings, recoveryToday: row?.recovery?.value ?? null, lastSyncTs: sync.lastSyncTs, markers }),
       ...decideSmart({
@@ -83,6 +88,7 @@ export async function notifyAfterRun(store: Store, timeZone: string, now = Math.
         reports: reports.map((r) => r.data),
         markers,
       }),
+      ...decideDetected({ now, timeZone, source, enabled: settings.workoutDetected, windows, history, markers }),
     ];
     const sent: Alert[] = [];
     for (const a of due) if (await sendNow(a)) sent.push(a);

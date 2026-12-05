@@ -23,9 +23,10 @@ because:
   family's glyph, not "Workout".
 - **A notification when Pulse notices a workout** ("Workout detected: 54 min, probably badminton. Tap to log it"). It
   opens the log form already filled with the start, the length and the likely sport, with the other likely sports as
-  one-tap choices. Saving writes the session to Health Connect, as any logged workout, so Google Health shows it too.
+  one-tap choices (no sport is pre-picked unless the owner's own history backs it). Saving writes the session to Health Connect, as any logged workout, so Google Health shows it too.
 - **The detected row on Activities is tappable** and opens the same prefilled form.
-- A switch under Settings › Notifications turns the prompt off.
+- A switch under Settings › Notifications turns the prompt off. It is on from the start (the other alerts start off), because
+  it only does anything once Pulse has the notification permission it already asks for when a workout starts.
 
 ## What "accurate" means here
 
@@ -59,6 +60,12 @@ flowchart TD
   Row --> Form
   Form -->|save| HC
 ```
+
+Rules of the prompt: it waits until the window ended at least 8 minutes ago (the sync lags the band and a pause in play
+is not the end), drops one older than 6 hours, sends one notification for the newest window and marks older ones as
+seen, and never repeats a window. The log form opens on a sport only when the guess is backed by the owner's history; for a
+family-only guess the owner picks, with the likely sports one tap away. The guess is display only: it reads all the
+labelled history, including workouts after the window, and changes no score.
 
 ## Files
 

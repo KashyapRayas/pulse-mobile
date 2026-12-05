@@ -2,6 +2,9 @@
 // Cost is stage 2's stored result (src/core/algorithms/activityCost.ts) with the screens' names; the wording lives here
 // so every surface says the same thing.
 import { i18n } from "@/i18n/config";
+import { guessSport, type Labelled } from "@/core/algorithms/sportGuess";
+import { familyName, sportName } from "@/lib/sportName";
+import { detectedLogHref } from "@/lib/url";
 import { activityCostConfig, barelyMoves } from "@/core/algorithms/activityCost";
 import type { DetectedActivity, DetectedKind } from "@/core/algorithms/autoWorkout";
 import { ACTIVITY_NAME, ms, type QueryCtx } from "./common";
@@ -89,10 +92,17 @@ export const DETECTED_LABEL: Record<DetectedKind, string> = {
   },
 };
 
-/** A stored detected window as the screens show it. */
-export const detectedItem = (d: DetectedActivity): DetectedItem => ({
+/**
+ * A stored detected window as the screens show it. Named by the sport when the person's own history backs it, else by
+ * the family the pattern fits ("Racket sports"), else by what its steps say (walking, running, other cardio).
+ */
+export const detectedItem = (d: DetectedActivity, { history, timeZone }: { history: readonly Labelled[]; timeZone: string }): DetectedItem => {
+  const guess = guessSport(d.sig ?? null, history);
+  return {
   kind: d.kind,
-  label: DETECTED_LABEL[d.kind],
+  label: guess.sport ? sportName(guess.sport) : guess.family && guess.family !== "foot" ? familyName(guess.family) : DETECTED_LABEL[d.kind],
+  guess,
+  logHref: detectedLogHref(d, timeZone, guess.likely, guess.sport),
   start: ms(d.start),
   end: ms(d.end),
   avgHr: d.avgHr,
@@ -100,4 +110,5 @@ export const detectedItem = (d: DetectedActivity): DetectedItem => ({
   // A detected window has no engine units, so no strain on the percent scale.
   strain: null,
   steps: d.steps,
-});
+  };
+};

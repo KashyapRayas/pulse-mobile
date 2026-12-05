@@ -142,7 +142,6 @@
     },
     "pick": "Choose a sport",
     "likely": "Most likely",
-    "detectedTitle": "Pulse noticed this",
     "detectedBody": "About {{minutes}} min of raised heart rate with no workout saved. Check what it was, then save it.",
     "sportA11y": "Activity: {{name}}. Choose another"
   },

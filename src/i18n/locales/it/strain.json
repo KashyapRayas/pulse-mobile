@@ -212,7 +212,8 @@
     "title": "Rilevata",
     "line": "{{label}}, {{hr}} bpm medi",
     "lineSteps": "{{label}}, {{hr}} bpm medi, {{steps}} passi",
-    "note": "Attività rilevata: 12 minuti o più di frequenza cardiaca elevata senza un allenamento registrato, etichettata in base ai tuoi passi. È mostrata come riferimento e non aggiunge nulla ai tuoi punteggi."
+    "hint": "Registrala come attività",
+    "note": "Attività rilevata: 10 minuti o più di frequenza cardiaca elevata senza un allenamento registrato. Pulse indica lo sport solo quando la tua cronologia lo conferma. Tocca una voce per registrarla come attività. Non aggiunge nulla ai tuoi punteggi."
   },
   "menu": {
     "more": "Altro su questa attività",

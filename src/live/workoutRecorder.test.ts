@@ -213,6 +213,24 @@ describe("WorkoutRecorder", () => {
     expect(fake.saveExercise).toHaveBeenCalledTimes(1);
   });
 
+  it("starts a racket sport as the recorder's 'other' with the sport riding along, and saves it to Health Connect as badminton", async () => {
+    const r = await recorder();
+    fake.native.start.mockImplementationOnce(async (config: unknown) => JSON.stringify({ ...session("live"), ...(config as object), status: "recording" }));
+    await r.start("badminton", { restingHr: 55, maxHr: 190, sex: "male", estimatedMaxHr: false, timeZone: "UTC" });
+    expect(fake.native.start).toHaveBeenLastCalledWith(expect.objectContaining({ type: "other", sport: "badminton" }));
+
+    put(session("done", { status: "completed", revision: 2, endedAt: 200_000, type: "other", sport: "badminton" } as never), 1);
+    await r.refresh();
+    await vi.waitFor(() => expect(fake.saveExercise).toHaveBeenCalledWith(expect.objectContaining({ clientRecordId: "done", exerciseType: 2, title: "workouts:sports.badminton" })));
+  });
+
+  it("leaves 'sport' off when the sport is one of the recorder's six", async () => {
+    const r = await recorder();
+    fake.native.start.mockRejectedValueOnce(new Error("activeWorkout"));
+    await r.start("run", { restingHr: 55, maxHr: 190, sex: "male", estimatedMaxHr: false, timeZone: "UTC" });
+    expect(fake.native.start.mock.calls.at(-1)![0]).not.toHaveProperty("sport");
+  });
+
   it("keeps a workout under two minutes (wall clock) on the phone: the import would drop it", async () => {
     put(session("short", { status: "completed", revision: 2, endedAt: 100_000 }), 1);
     const r = await recorder();

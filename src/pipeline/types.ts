@@ -16,6 +16,7 @@ import type { HrvStatus } from "@/core/algorithms/hrvStatus";
 import type { PrimaryBenefit, TeLabel } from "@/core/algorithms/trainingEffect";
 import type { TrainingReadiness } from "@/core/algorithms/trainingReadiness";
 import type { TrainingStatus } from "@/core/algorithms/trainingStatus";
+import type { Signature } from "@/core/algorithms/sportGuess";
 import type { RestingHrSource } from "./restingHr";
 import type { RecoveryBand } from "@/core/scoring/recovery";
 import type { DayAggs } from "@/core/engine/days";
@@ -86,8 +87,10 @@ import type { LoadStatus } from "@/core/engine/strain";
  * floors each baseline's SD near the measure's typical error; Banister TRIMP uses k 0.86 for women; the engine's max HR
  * is Tanaka's, not 220 − age; Pulse Age counts a missing factor as zero (no 9/n scaling) and leaves strength out when the
  * window has no strength workout.
+ * 33: each stored workout keeps its signature (heart-rate pattern and steps, sportGuess.ts), and a detected window its
+ * own, so Pulse can guess which sport an unlabelled workout was from the ones Health Connect labelled.
  */
-export const SCORING_VERSION = 32;
+export const SCORING_VERSION = 33;
 
 export type PipelineOptions = {
   timeZone: string;
@@ -216,6 +219,8 @@ export type Stage1Activity = {
   hrr: HrRecoveryResult | null;
   /** Version 21: the workout on the Pulse engine. */
   engine?: EngineWorkout;
+  /** Version 33: what the session looked like (sportGuess.ts), kept so a later unlabelled workout can be matched to it. */
+  sig?: Signature | null;
 };
 
 export type RecoveryRow = {

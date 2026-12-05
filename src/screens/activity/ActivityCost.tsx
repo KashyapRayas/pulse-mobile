@@ -12,7 +12,10 @@ import { Card, SECONDARY_ROW } from "@/ui/Card";
 import { cn } from "@/ui/cn";
 import { Divided } from "@/ui/Divided";
 import { Icon } from "@/ui/Icon";
-import { ACTIVITY_ICON } from "@/ui/icons";
+import { sportByKey } from "@/core/algorithms/sports";
+import { ACTIVITY_ICON, SPORT_ICON } from "@/ui/icons";
+import { push } from "@/ui/navigate";
+import { Press } from "@/ui/Press";
 import { CAPTION, DeltaMark, LABEL } from "@/ui/metrics/primitives";
 import { Text } from "@/ui/Text";
 import { HERO, LINE, StatRow } from "@/screens/strain/TrainingCards";
@@ -98,20 +101,25 @@ export function ActivityCostCard({ cost }: { cost: NonNullable<ActivityVM["cost"
 
 /**
  * A detected activity among the day's rows: the timeline row's shape (spec §5.12) with a dashed, unfilled chip and a
- * muted name, and no detail screen to open. Shown for reference only.
+ * muted name. It has no detail screen: tapping it opens the log form filled in with the window, to save it as a real
+ * activity (nothing is scored from it until then; Strain already counts its heart rate).
  */
 export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?: string }) {
   const { t } = useTranslation("strain");
   const s = clock(item.start, timeZone);
   const e = clock(item.end, timeZone);
   return (
-    <View
-      accessible
+    <Press
+      activeScale={0.96}
+      activeBg="bg-accent"
+      accessibilityRole="link"
       accessibilityLabel={t("detected.spoken", { label: item.label.toLowerCase(), hr: item.avgHr, start: s, end: e })}
+      accessibilityHint={t("detected.hint")}
+      onPress={() => push(item.logHref)}
       className={cn(SECONDARY_ROW, "h-14 flex-row items-center gap-3 pl-1.5 pr-3")}
     >
       <View className="h-11 w-[84px] shrink-0 flex-row items-center justify-center gap-1.5 rounded-md border-[1.5px] border-dashed border-strain">
-        <Icon icon={item.kind === "cardio" ? Activity : ACTIVITY_ICON[item.kind]} size={16} tone="strain-text" strokeWidth={1.75} />
+        <Icon icon={glyphOf(item)} size={16} tone="strain-text" strokeWidth={1.75} />
         <Text className="font-numeric text-value font-bold tabular-nums text-strain-text">{formatValue("pct", item.strain)}</Text>
       </View>
       <View className="min-w-0 flex-1 gap-1">
@@ -122,8 +130,15 @@ export function DetectedRow({ item, timeZone }: { item: DetectedItem; timeZone?:
         <Text className="font-numeric text-caption font-medium tabular-nums text-foreground-secondary">{s}</Text>
         <Text className="font-numeric text-caption font-medium tabular-nums text-foreground-secondary">{e}</Text>
       </View>
-    </View>
+    </Press>
   );
+}
+
+/** The sport's glyph when the guess names one or its likeliest, else what the steps say (walking, running, other cardio). */
+function glyphOf(item: DetectedItem) {
+  const sport = item.guess.sport ?? (item.guess.family && item.guess.family !== "foot" ? item.guess.likely[0] : undefined);
+  if (sport) return SPORT_ICON[sportByKey(sport).glyph];
+  return item.kind === "cardio" ? Activity : ACTIVITY_ICON[item.kind];
 }
 
 export function DetectedNote({ className }: { className?: string }) {

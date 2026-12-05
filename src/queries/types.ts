@@ -5,6 +5,7 @@
 import type { ChipTone, DashboardKey, FormatKey, GoodDirection, RecoveryBand as Band, StressLevel } from "./_lib";
 import type { Metric, MetricTag, ReasonCode } from "@/lib/reasons";
 import type { EnergyBand } from "@/core/engine/energyBank";
+import type { SportGuess } from "@/core/algorithms/sportGuess";
 import type { SportKey } from "@/core/algorithms/sports";
 import type { BloodPressureCategory } from "@/core/scoring/bloodPressure";
 import type { BloodPressureSummary } from "./bloodPressure";
@@ -211,6 +212,10 @@ export type DetectedItem = {
   /** A percent, display only. */
   strain: number | null;
   steps: number | null;
+  /** The sport guess (sportGuess.ts): the family, a sport only when the person's own history backs it, and the likely ones. */
+  guess: SportGuess;
+  /** `/workout/log` filled in with this window, to save it as a real activity. */
+  logHref: string;
 };
 
 /** Mobile: one kind's Activity Cost (src/core/algorithms/activityCost.ts); `change` and `nextMorning` are Recovery points. */

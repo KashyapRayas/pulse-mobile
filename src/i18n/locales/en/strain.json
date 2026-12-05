@@ -204,7 +204,8 @@
     "title": "Detected",
     "line": "{{label}}, {{hr}} bpm avg",
     "lineSteps": "{{label}}, {{hr}} bpm avg, {{steps}} steps",
-    "note": "Detected activity: 12 minutes or more of raised heart rate with no workout recorded, labelled from your steps. It is shown for reference and adds nothing to your scores."
+    "hint": "Log it as an activity",
+    "note": "Detected activity: 10 minutes or more of raised heart rate with no workout recorded. Pulse names the sport only when your own history backs it. Tap one to log it as an activity. It adds nothing to your scores."
   },
   "menu": {
     "more": "More for this activity",

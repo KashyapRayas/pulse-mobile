@@ -48,5 +48,11 @@
   "windDown": {
     "title": "Hora de desacelerar",
     "body": "Na cama às {{time}} para cumprir o Sleep Need de hoje."
+  },
+  "workoutDetected": {
+    "title": "Treino detectado",
+    "bodySport": "{{minutes}} min, provavelmente {{sport}}. Toque para registrar.",
+    "bodyFamily": "{{minutes}} min de atividade: {{family}}. Toque para registrar.",
+    "bodyUnknown": "{{minutes}} min de frequência cardíaca elevada. Toque para dizer o que foi."
   }
 }

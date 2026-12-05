@@ -39,5 +39,11 @@
     "withParts": "{{range}} : {{parts}}.",
     "empty": "Ta semaine du {{range}} est arrivée."
   },
-  "windDown": { "title": "Détente", "body": "Au lit avant {{time}} pour couvrir ton Sleep Need de ce soir." }
+  "windDown": { "title": "Détente", "body": "Au lit avant {{time}} pour couvrir ton Sleep Need de ce soir." },
+  "workoutDetected": {
+    "title": "Entraînement détecté",
+    "bodySport": "{{minutes}} min, probablement {{sport}}. Touchez pour l’enregistrer.",
+    "bodyFamily": "{{minutes}} min d’activité : {{family}}. Touchez pour l’enregistrer.",
+    "bodyUnknown": "{{minutes}} min de fréquence cardiaque élevée. Touchez pour dire ce que c’était."
+  }
 }

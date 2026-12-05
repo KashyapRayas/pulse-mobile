@@ -1,6 +1,7 @@
 // Activities `/activities`. Ported from Pulse's src/server/queries/activities.ts.
 import { addDays } from "@/lib/time";
 import { detectedItem, getActivityCost } from "./activityCost";
+import { sportHistory } from "./sportHistory";
 import { timelineOf, loadDays, type QueryCtx, todayOf, dayStrainOf } from "./common";
 import type { ActivitiesVM } from "./types";
 
@@ -10,7 +11,7 @@ export const ACTIVITY_PAGE_DAYS = 30;
 export async function getActivities(days = ACTIVITY_PAGE_DAYS, ctx: QueryCtx): Promise<ActivitiesVM> {
   const today = todayOf(ctx);
   const from = addDays(today, -(days - 1));
-  const [rows, all, sessions, cost] = await Promise.all([loadDays(ctx, from, today), ctx.store.allExercises(), ctx.store.allSessions(), getActivityCost(ctx)]);
+  const [rows, all, sessions, cost, history] = await Promise.all([loadDays(ctx, from, today), ctx.store.allExercises(), ctx.store.allSessions(), getActivityCost(ctx), sportHistory(ctx.store, today)]);
   const exs = all.filter((e) => e.day >= from && e.day <= today).sort((a, b) => a.startTs - b.startTs || a.id.localeCompare(b.id));
   const byDay = new Map<string, typeof exs>([[today, []]]);
   for (const e of exs) byDay.set(e.day, [...(byDay.get(e.day) ?? []), e]);
@@ -28,7 +29,7 @@ export async function getActivities(days = ACTIVITY_PAGE_DAYS, ctx: QueryCtx): P
         minutes,
         steps: row?.metrics?.steps ?? null,
         dayStrain: dayStrainOf(row?.s1),
-        detected: (row?.detected ?? []).map(detectedItem).sort((a, b) => b.start - a.start),
+        detected: (row?.detected ?? []).map((d) => detectedItem(d, { history, timeZone: ctx.timeZone })).sort((a, b) => b.start - a.start),
       };
     });
   const older = all.some((e) => e.day < from) || sessions.some((s) => s.day < from);

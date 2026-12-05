@@ -43,5 +43,11 @@
     "withParts": "{{range}}: {{parts}}.",
     "empty": "Twój tydzień {{range}} jest już dostępny."
   },
-  "windDown": { "title": "Czas się wyciszyć", "body": "Połóż się do {{time}}, aby zrealizować dzisiejsze Sleep Need." }
+  "windDown": { "title": "Czas się wyciszyć", "body": "Połóż się do {{time}}, aby zrealizować dzisiejsze Sleep Need." },
+  "workoutDetected": {
+    "title": "Wykryto trening",
+    "bodySport": "{{minutes}} min, prawdopodobnie {{sport}}. Dotknij, aby zapisać.",
+    "bodyFamily": "{{minutes}} min aktywności: {{family}}. Dotknij, aby zapisać.",
+    "bodyUnknown": "{{minutes}} min podwyższonego tętna. Dotknij, aby wskazać, co to było."
+  }
 }

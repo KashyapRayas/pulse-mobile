@@ -57,7 +57,20 @@ describe("Activity Cost wording", () => {
 
 describe("detectedItem", () => {
   it("is the stored window in epoch ms with its label and Effort on the 0–21 scale", () => {
-    const d = detectedItem({ start: 1000, end: 2800, avgHr: 118, maxHr: 131, minutes: 30, kind: "walk", steps: 3200, effort: null });
-    expect(d).toEqual({ kind: "walk", label: "Walking", start: 1_000_000, end: 2_800_000, avgHr: 118, maxHr: 131, strain: null, steps: 3200 });
+    const d = detectedItem({ start: 1000, end: 2800, avgHr: 118, maxHr: 131, minutes: 30, kind: "walk", steps: 3200, effort: null }, { history: [], timeZone: "UTC" });
+    expect(d).toEqual({
+      kind: "walk", label: "Walking", start: 1_000_000, end: 2_800_000, avgHr: 118, maxHr: 131, strain: null, steps: 3200,
+      guess: { family: null, sport: null, likely: [], basis: "none" },
+      logHref: "/workout/log?d=1970-01-01&start=1970-01-01T00:16&minutes=30",
+    });
+  });
+
+  it("names the family and opens the log on its sports when the heart-rate pattern fits one", () => {
+    const sig = { min: 50, hrr: 0.64, swing: 0.1, surges: 1.2, foot: 0.4, cad: 100, spm: 52, stop: 0.74 };
+    const d = detectedItem({ start: 1000, end: 4000, avgHr: 140, maxHr: 170, minutes: 50, kind: "walk", steps: 3000, effort: null, sig }, { history: [], timeZone: "UTC" });
+    expect(d.label).toBe("Racket sports");
+    expect(d.guess).toMatchObject({ family: "racket", sport: null, basis: "pattern" });
+    expect(d.logHref).toContain("guess=badminton,tennis,tableTennis");
+    expect(d.logHref).not.toContain("type=");
   });
 });

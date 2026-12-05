@@ -219,6 +219,8 @@
     "healthMonitorHint": "Quando os sinais vitais da noite passada saem da sua faixa normal ou surge um sinal de doença; não repete enquanto durar.",
     "weeklyReport": "Relatório semanal",
     "weeklyReportHint": "Segunda de manhã, quando o relatório da semana passada fica pronto.",
+    "workoutDetected": "Treino detectado",
+    "workoutDetectedHint": "Quando o Pulse vê um longo trecho de frequência cardíaca elevada sem treino registrado; abre o registro, já preenchido.",
     "checkIn": "Check-in diário",
     "checkInHint": "Todo dia no horário abaixo; abre o Diário.",
     "checkInTime": "Horário do check-in",

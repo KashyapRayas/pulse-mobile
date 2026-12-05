@@ -1,4 +1,5 @@
 import { addDays as addDaysFns, format, isValid, parseISO, startOfISOWeek } from "date-fns";
+import { wall } from "./time";
 
 // URL state: the selected day `?d=YYYY-MM-DD` (KTD15) and the trend range `?r=` (spec §5.5, §8).
 
@@ -119,3 +120,15 @@ export function tabForPath(pathname: string): Tab {
 
 /** Where DetailHeader's back goes without history: the parent tab root. */
 export const parentHref = (pathname: string) => TAB_ROOT[tabForPath(pathname)];
+
+/**
+ * `/workout/log` filled in from a detected window (unix seconds): the day, the start as a wall string in `timeZone`,
+ * the length in whole minutes (at least 2, the form's floor) and the likely sports, best first. `sport` is set only when
+ * Pulse's guess is backed by the person's own history: the form then opens on it; otherwise the person picks.
+ */
+export function detectedLogHref(w: { start: number; end: number }, timeZone: string, likely: readonly string[] = [], sport?: string | null): string {
+  const at = wall(w.start, timeZone);
+  const minutes = Math.max(2, Math.round((w.end - w.start) / 60));
+  const params = [`d=${at.day}`, `start=${at.day}T${at.time.slice(0, 5)}`, `minutes=${minutes}`, ...(sport ? [`type=${sport}`] : []), ...(likely.length ? [`guess=${likely.slice(0, 3).join(",")}`] : [])];
+  return `/workout/log?${params.join("&")}`;
+}

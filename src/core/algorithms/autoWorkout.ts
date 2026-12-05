@@ -6,10 +6,11 @@
 // a span too (NOOP's strap
 // streams every second, a band's samples can stop), sleep is excluded as well as recorded workouts, and per-minute steps
 // label each window walking, running or other cardio in place of NOOP's WorkoutTypeClassifier (which reads its strap's
-// gait ticks). Steps also stand in for NOOP's motion confirmation: a window without them (cycling, rowing, or sitting
+// gait ticks). The window's signature (sportGuess.ts) is stored with it, to guess the sport. Steps also stand in for NOOP's motion confirmation: a window without them (cycling, rowing, or sitting
 // with a raised pulse) must average Zone 1 (half the heart-rate reserve, the app's zones) to count.
 import { maxSampleGapMin } from "@/core/scoring/strain";
 import type { HrSample } from "@/core/scoring/types";
+import { signatureOf, type Signature } from "./sportGuess";
 
 export const autoWorkoutConfig = {
   /** A sample is elevated at resting HR + this many bpm. */
@@ -44,12 +45,22 @@ export const autoWorkoutConfig = {
  * Bump when detection changes: stage 1's memo key holds it, so every day is detected again (no scores change, so
  * SCORING_VERSION stays).
  */
-export const AUTO_WORKOUT_VERSION = 2;
+export const AUTO_WORKOUT_VERSION = 3;
 
 export type DetectedKind = "walk" | "run" | "cardio";
 
 /** A detected window. Times are unix seconds; bpm are whole; `steps` is null with no step data in the window. */
-export type DetectedWorkout = { start: number; end: number; avgHr: number; maxHr: number; minutes: number; kind: DetectedKind; steps: number | null };
+export type DetectedWorkout = {
+  start: number;
+  end: number;
+  avgHr: number;
+  maxHr: number;
+  minutes: number;
+  kind: DetectedKind;
+  steps: number | null;
+  /** What the window looked like (sportGuess.ts), for guessing the sport; null without a max HR or enough heart rate. */
+  sig?: Signature | null;
+};
 
 /** As stage 1 stores it (`daily_scores.detected`): the window plus its Effort (0–100, null with too little HR), shown only. */
 export type DetectedActivity = DetectedWorkout & { effort: number | null };
@@ -117,7 +128,7 @@ export function detectWorkouts(hr: HrSample[], { restingHr, maxHr = null, steps 
     const avg = bpm.reduce((a, b) => a + b, 0) / bpm.length;
     const label = labelBySteps(steps, w.start, w.end);
     if (label.kind === "cardio" && avg < cardioFloor) continue;
-    out.push({ start: w.start, end: w.end, avgHr: Math.round(avg), maxHr: Math.max(...bpm), minutes: Math.floor((w.end - w.start) / 60), ...label });
+    out.push({ start: w.start, end: w.end, avgHr: Math.round(avg), maxHr: Math.max(...bpm), minutes: Math.floor((w.end - w.start) / 60), ...label, sig: maxHr === null ? null : signatureOf(hr, steps, w.start, w.end, rest, maxHr) });
   }
   return out;
 }

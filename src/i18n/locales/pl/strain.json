@@ -220,7 +220,8 @@
     "title": "Wykryta",
     "line": "{{label}}, śr. {{hr}} bpm",
     "lineSteps": "{{label}}, śr. {{hr}} bpm, {{steps}} kroków",
-    "note": "Wykryta aktywność: 12 minut lub więcej podwyższonego tętna bez zapisanego treningu, nazwana na podstawie Twoich kroków. Pokazana dla orientacji i nic nie dodaje do Twoich wyników."
+    "hint": "Zapisz jako aktywność",
+    "note": "Wykryta aktywność: co najmniej 10 minut podwyższonego tętna bez zapisanego treningu. Pulse podaje dyscyplinę tylko wtedy, gdy potwierdza ją Twoja własna historia. Dotknij wpisu, aby zapisać go jako aktywność. Nie wpływa na Twoje wyniki."
   },
   "menu": {
     "more": "Więcej o tej aktywności",

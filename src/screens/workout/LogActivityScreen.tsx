@@ -2,7 +2,7 @@
 // optional title, (Pulse's "workout detected" prompt opens it filled in: `start=2026-10-05T18:30&minutes=54&guess=badminton,tennis`) saved to Health Connect (so Google Health shows it too) and imported back like any workout. Its Strain
 // and zones come from the band's heart rate in that window. The check is manualWorkout.ts; the save is the recorder's.
 import { useState, useSyncExternalStore } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ import { sportByKey } from "@/core/algorithms/sports";
 import { sportName } from "@/lib/sportName";
 import { SPORT_ICON } from "@/ui/icons";
 import { Icon } from "@/ui/Icon";
+import { Press } from "@/ui/Press";
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { clock } from "@/lib/format";
 import { localDay } from "@/lib/time";
@@ -60,7 +61,7 @@ export function LogActivityScreen() {
 
   const today = localDay(now, vm.timeZone);
   const suggested = (guess ?? "").split(",").filter(isLogType).slice(0, 3);
-  const first = draftFor(parseDay(d, today).d, today, vm.timeZone, now, isLogType(type) ? type : (suggested[0] ?? ""));
+  const first = draftFor(parseDay(d, today).d, today, vm.timeZone, now, isLogType(type) ? type : "");
   // From the "workout detected" prompt: the start and length it noticed, to check and save.
   const noticed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start ?? "") && /^\d{1,4}$/.test(minutes ?? "");
   const form = draft ?? (noticed ? { ...first, start: start!, minutes: minutes! } : first);
@@ -130,16 +131,16 @@ export function LogActivityScreen() {
     >
       <View className="gap-6 pt-2">
         <Section title={t("log.activity")}>
-          <Pressable
+          <Press
             accessibilityRole="button"
             accessibilityLabel={t("log.sportA11y", { name: form.type ? sportName(form.type) : t("log.pick") })}
             onPress={() => setPicking(true)}
-            className="min-h-12 flex-row items-center gap-3 rounded-lg px-1 py-2 active:bg-accent"
+            className="min-h-12 flex-row items-center gap-3 py-2"
           >
             {form.type ? <Icon icon={SPORT_ICON[sportByKey(form.type).glyph]} size={20} tone="foreground" /> : null}
             <Text className={cn(TYPE.rowTitle, "min-w-0 flex-1", !form.type && "text-muted-foreground")} numberOfLines={1}>{form.type ? sportName(form.type) : t("log.pick")}</Text>
             <Icon icon={ChevronRight} size={18} tone="muted-foreground" />
-          </Pressable>
+          </Press>
           {noticed && (
             <View className="gap-2">
               <Text className={CAPTION}>{t("log.detectedBody", { minutes: form.minutes })}</Text>
