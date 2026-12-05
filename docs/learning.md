@@ -123,9 +123,20 @@ Every "i" opens the web's centred card over a strong dim (`InfoDialog`), a React
 
 The web shows a tooltip on hover. A phone has no hover, so `ScrubLayer` puts a gesture-handler pan (horizontal drag only, so a vertical swipe still scrolls the page) and a tap over the plot; the touched x becomes a cursor and a tooltip card. Tapping the pinned point again clears it.
 
-## No `tailwind-merge`, no `class-variance-authority`
+## `cn` is tailwind-merge, with the type scale registered
 
-The web components lean on `twMerge` so a later class overrides an earlier one. NativeWind resolves two conflicting classes by stylesheet order, not class order, so the ports write each class once and `cn()` only joins strings.
+The web components lean on `twMerge` so a later class overrides an earlier one, and `src/ui/cn.ts` does the same:
+`extendTailwindMerge` learns the radius the web added (`rounded-4xl`) and the type-scale steps (`text-body`, `text-meta`)
+so a later class replaces an earlier one of the same kind (`cn("h-11", "h-12")` is `h-12`, `cn("rounded-xl",
+"rounded-full")` is `rounded-full`) while a size and a colour both survive. The ports still write each class once where
+they can; the override is what lets a caller or the kit's own variant layer adjust a base. `cn.test.ts` asserts it.
+
+## `accessibilityState.busy` for a pending action
+
+A button that is working keeps its label ("Saving…") and is disabled; React Native's accessibility state also has
+`busy`, which TalkBack announces. `Button` takes `busy` and sets `{ disabled: true, busy: true }`, so the pending state
+is spoken without a second component or an extra live region. It is a state for a control, not a replacement for the
+status text a sighted user needs.
 
 ## `boxShadow` style for card edges
 

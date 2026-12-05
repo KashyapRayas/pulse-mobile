@@ -1,14 +1,13 @@
-// Settings › Profile › Delete everything. The web's "Delete account" (a quiet red-outlined pill at the foot of Account, a
-// dialog that asks for the password) without an account: the confirmation is entered twice in place of the password, then
-// every row and setting is deleted and the app goes back to onboarding (src/state/app.ts reset).
+// Settings › Profile › Delete everything. The web's "Delete account" at the foot of Account (a dialog in place of the
+// password) without an account: the confirmation is entered twice in place of the password, then every row and setting
+// is deleted and the app goes back to onboarding (src/state/app.ts reset). The button is the kit's destructive outline
+// (src/ui/Button.tsx `outline` in red), as the coach's Disconnect and Forget band use.
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { View } from "react-native";
 import { reset } from "@/state/app";
-import { haptic } from "@/ui/haptics";
-import { Text } from "@/ui/Text";
+import { Button } from "@/ui/Button";
 import { ConfirmDialog } from "./controls";
-import { Press } from "@/ui/Press";
 
 export function DeleteEverything() {
   const { t } = useTranslation("settings");
@@ -33,19 +32,11 @@ export function DeleteEverything() {
   };
   return (
     <>
-      <View className="items-center pb-2 pt-6">
-        <Press
-          activeBg="bg-recovery-red/10"
-          accessibilityRole="button"
-          onPress={() => {
-            haptic.tap();
-            setStep(1);
-          }}
-          // Outlined in red: easy to find, clearly destructive, still quieter than the everyday buttons above.
-          className="h-11 items-center justify-center rounded-full border border-recovery-red/45 px-5"
-        >
-          <Text className="text-meta font-medium tracking-normal text-recovery-red-text">{t("delete.button")}</Text>
-        </Press>
+      <View className="pt-6">
+        {/* The kit's destructive outline, as the coach's Disconnect and Forget band use it. */}
+        <Button variant="outline" haptic textClassName="text-recovery-red-text" onPress={() => setStep(1)}>
+          {t("delete.button")}
+        </Button>
       </View>
       <ConfirmDialog
         open={step === 1}

@@ -102,7 +102,7 @@ function PhotoButtons() {
   );
   return (
     <View ref={ref} collapsable={false} className="mt-4">
-      <Button variant="secondary" disabled={pending} onPress={open}>
+      <Button variant="secondary" busy={pending} onPress={open}>
         {pending ? t("profile.saving") : t("profile.photo")}
       </Button>
       <MenuPanel anchor={anchor} onClose={close} align="stretch">

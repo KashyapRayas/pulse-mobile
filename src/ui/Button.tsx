@@ -16,13 +16,14 @@ type Size = "touch" | "icon-touch";
 // the border (the padding box), with the radius 1 px smaller, as the browser clips it.
 const VARIANT: Record<Variant, { box?: string; fill?: string; text: string }> = {
   default: { fill: "bg-primary", text: "text-primary-foreground" },
-  // The web's `outline`: border-border bg-background; dark: border-input bg-input/30 (what the Disconnect and Delete confirms use).
+  // The web's `outline`: border-border bg-background; dark: border-input bg-input/30 (what Disconnect, Forget band and
+  // Delete everything use, the last with red text).
   outline: { box: "border-border dark:border-input", fill: "bg-background dark:bg-input/30", text: "text-foreground" },
   secondary: { fill: "bg-secondary", text: "text-secondary-foreground" },
   ghost: { text: "text-foreground" },
-  // The second action ("Delete", "Open trend view"): ring-1 ring-foreground/70, outside the box (a shadow below); the
-  // size gives the radius.
-  "outline-pill": { text: "text-foreground" },
+  // The second action ("Reset", "Restore default"): a pill with ring-1 ring-foreground/70, outside the box (a shadow
+  // below). The size keeps its own radius for the other variants; this one is always a pill (spec §5, v2 buttons).
+  "outline-pill": { box: "rounded-full", text: "text-foreground" },
 };
 const SIZE: Record<Size, { box: string; fill: string; text: string }> = {
   touch: { box: "h-11 gap-2 rounded-xl px-4", fill: "rounded-[11px]", text: "text-body font-medium" },
@@ -34,6 +35,8 @@ export type ButtonProps = {
   size?: Size;
   onPress?: () => void;
   disabled?: boolean;
+  /** A pending action: drawn as disabled and announced busy; the caller owns the label ("Saving…"). */
+  busy?: boolean;
   /** A string becomes the label in the variant's text style; anything else (an icon) is drawn as is. */
   children: ReactNode;
   className?: string;
@@ -44,7 +47,7 @@ export type ButtonProps = {
   haptic?: boolean;
 };
 
-export function Button({ variant = "default", size = "touch", onPress, disabled, children, className, textClassName, accessibilityLabel, haptic: feel = variant === "default" }: ButtonProps) {
+export function Button({ variant = "default", size = "touch", onPress, disabled, busy, children, className, textClassName, accessibilityLabel, haptic: feel = variant === "default" }: ButtonProps) {
   const { c } = useTheme();
   const v = VARIANT[variant];
   const s = SIZE[size];
@@ -53,13 +56,13 @@ export function Button({ variant = "default", size = "touch", onPress, disabled,
       activeScale={0.96}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
+      disabled={disabled || busy}
       onPress={() => {
         if (feel) haptic.tap();
         onPress?.();
       }}
-      className={cn("flex-row items-center justify-center border border-transparent", s.box, v.box, disabled && "opacity-disabled", className)}
+      className={cn("flex-row items-center justify-center border border-transparent", s.box, v.box, (disabled || busy) && "opacity-disabled", className)}
       style={variant === "outline-pill" ? { boxShadow: ring(c["focus-ring"], { inset: false }) } : undefined}
     >
       {!!v.fill && <View pointerEvents="none" className={cn("absolute inset-0", s.fill, v.fill)} />}
