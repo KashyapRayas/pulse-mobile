@@ -45,7 +45,13 @@ Keep the app's task list current (one step per stage below) and say in a line wh
    memory).
 2. Write the plan to `docs/features/<name>.md`: what the owner will see, the files to change, data and scoring effects
    (`SCORING_VERSION` / `IMPORT_VERSION` bumps), what stays out, and the phone checks. Mermaid for any flow.
-3. **Stop and ask** (one question, with your recommendation first) only when a choice changes what gets built: a rule
+3. When the feature adds or changes anything on screen (a screen, component, state, flow or motion), load the design
+   skills with the skill tool and apply them in the plan and the build: `ux-design` (hierarchy, states, flows,
+   accessibility), `emil-design-eng` (interaction polish: press and hover states, transitions, the invisible details),
+   and the animation skills. Use `animate-expo` to build motion, since this is a React Native app, and `animate` only
+   for web concepts it cites. Add `gestures` for drags and sheets, and `animation-vocabulary` to name an effect. Note in
+   the plan which skills shaped the design. Skip this step for features with no UI.
+4. **Stop and ask** (one question, with your recommendation first) only when a choice changes what gets built: a rule
    in `AGENTS.md` that the request would bend (a new Health Connect write type, a network call, a Store interface
    change), or two real designs with different results for the owner. Otherwise go on.
 
@@ -53,7 +59,10 @@ Keep the app's task list current (one step per stage below) and say in a line wh
 
 1. Implement the plan in small commits on `feat/<name>`. Tests go beside the code (`docs/review-standard.md` § Tests).
 2. Run all four checks. Fix and repeat until every one passes. Lint warnings already on `main` don't count.
-3. Review your own diff once against `docs/review-standard.md` before building the APK; fix what it finds.
+3. For UI changes, review the result once more with `ux-design` and `emil-design-eng`, and with `review-animations`
+   or `remove-animations` when the feature has motion (motion on keyboard actions or high-frequency surfaces goes).
+   Fix what they find.
+4. Review your own diff once against `docs/review-standard.md` before building the APK; fix what it finds.
 
 ## 4. Test APK (the owner's step)
 
