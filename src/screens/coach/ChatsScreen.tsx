@@ -82,10 +82,10 @@ export function ChatsScreen() {
       loading={!groups && !failed}
       primary={
         <View className="gap-6">
-          <Press accessibilityRole="button" onPress={() => open(`/coach?n=${generateId()}`)} className="h-12 flex-row items-center gap-2 self-start rounded-xl bg-secondary px-4">
+          <Button variant="secondary" className="h-12 self-start" onPress={() => open(`/coach?n=${generateId()}`)}>
             <Icon icon={SquarePen} size={18} />
             <Text className="text-body font-semibold">{t("bar.newChat")}</Text>
-          </Press>
+          </Button>
           {failed ? (
             // A failed read is not a dead end: say so and offer the retry.
             <EmptyState icon={MessageSquare} body={t("chats.loadFailed")} action={{ label: tc("actions.tryAgain"), onClick: load }} />
