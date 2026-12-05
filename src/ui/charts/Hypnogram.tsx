@@ -56,7 +56,8 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
   return (
     <ChartFigure summary={summary} height={HEIGHT}>
       {({ width, height }) => {
-        const x0 = 52;
+        // The lane names run to 13 letters in Russian: the label column grows to the longest, 52 px at least, 100 at most.
+        const x0 = Math.min(100, Math.max(52, Math.round(Math.max(...LANE_STAGE.map((s) => stageName(s).length)) * 7) + 16));
         const x1 = width - 8;
         const y0 = 12;
         const y1 = height - AXIS_H;

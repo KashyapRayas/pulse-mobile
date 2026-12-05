@@ -53,8 +53,9 @@ export function DetailHeaderRow({ title, subtitle, info, backHref, dateTitle, di
         <View className="h-11 justify-center">{back}</View>
         {!!titleIcon && <View className="h-11 justify-center"><View className="size-7 items-center justify-center">{titleIcon}</View></View>}
         <View className="min-w-0 flex-1 pt-3">
-          <Text accessibilityRole="header" className={cn(HEADER_TITLE)} numberOfLines={1}>{title}</Text>
-          {!!subtitle && <Text className="text-meta tabular-nums text-foreground-secondary" numberOfLines={1}>{subtitle}</Text>}
+          <Text accessibilityRole="header" className={cn(HEADER_TITLE)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
+          {/* The time range is the part that must not be cut: it shrinks to fit before it ellipsizes. */}
+          {!!subtitle && <Text className="text-meta tabular-nums text-foreground-secondary" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{subtitle}</Text>}
         </View>
         {!!right && <View className="h-11 justify-center">{right}</View>}
       </View>

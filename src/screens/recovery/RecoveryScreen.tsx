@@ -16,7 +16,7 @@ import { DetailShell } from "@/ui/shells/DetailShell"
 import { RECOVERY_INFO } from "@/screens/_lib/info"
 import { statProps, TodayVsLegend } from "@/screens/_lib/view"
 import { WeeklyTrends, WeeklyTrendsSkeleton } from "@/screens/trends/WeeklyTrends"
-import { useScreen } from "@/screens/useScreen"
+import { useHeldScreen } from "@/screens/useScreen"
 import { HrvStatusCard } from "@/screens/health/HrvStatusCard"
 import { BehaviorInsights } from "./BehaviorInsights"
 import { DialDetailSkeleton, Divided, ScreenError } from "./shared"
@@ -36,7 +36,7 @@ export const recoveryKey = (raw?: string) => ["recovery", raw || null] as const
 export function RecoveryScreen() {
   const { t } = useTranslation("recovery")
   const { d: raw } = useLocalSearchParams<{ d?: string }>()
-  const { data, error, reload } = useScreen(recoveryQuery(raw), recoveryKey(raw))
+  const { data, error, reload, stale } = useHeldScreen(recoveryQuery(raw), recoveryKey(raw))
 
   if (!data) return error ? <ScreenError retry={reload} /> : <RecoverySkeleton />
   const { d, today, vm, extras, weekly } = data
@@ -48,6 +48,7 @@ export function RecoveryScreen() {
       bodySkeleton={<WeeklySkeleton />}
       info={RECOVERY_INFO}
       dateSwitcher={{ mode: "day", placement: "header" }}
+      dimmed={stale}
       notch
       hero={<ScoreDial variant="recovery" size="lg" value={r.value} reason={r.reason} nightsLeft={r.nightsLeft} provisional={r.provisional} tags={r.tags} />}
       summary={

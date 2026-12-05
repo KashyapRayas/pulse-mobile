@@ -1,6 +1,7 @@
 import { i18n } from "@/i18n/config";
 import { Children, cloneElement, isValidElement, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { cn } from "../cn";
 import { useIsFocused } from "expo-router";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 import { DURATION } from "../motion";
@@ -52,11 +53,13 @@ export type DetailShellProps = {
   bodySkeleton?: ReactNode;
   /** A route's loading state: says "Loading…" to screen readers while skeletons show. */
   loading?: boolean;
+  /** The page shows the previous day while the next loads: the body is dimmed and announced busy. */
+  dimmed?: boolean;
   /** A static page with nothing to read: its body draws in the first frame instead of waiting for the slide to end. */
   instant?: boolean;
 };
 
-export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, dimmed, instant, onRefresh, floatingAction }: DetailShellProps) {
   const reduce = useReducedMotion();
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
@@ -81,7 +84,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
 
   return (
     <ScreenScroll header={header} top={headerHeight} onScroll={onScroll} healthspan={ground === "healthspan"} floatingAction={floatingAction} onRefresh={onRefresh ?? shellSync?.syncNow}>
-      {body && <View removeClippedSubviews className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>
+      {body && <View removeClippedSubviews className={cn("w-full px-4 pt-2", dimmed && "opacity-60")} accessibilityState={{ busy: !!loading || !!dimmed }}>
         {loading && <Text accessibilityLiveRegion="polite" className="absolute h-px w-px opacity-0">{title.trim() ? i18n.t("ui:loadingTitle", { title }) : i18n.t("common:loading")}</Text>}
         {dateSwitcher && !inHeader && (
           <View className="mb-6 items-center">

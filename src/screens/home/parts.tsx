@@ -15,7 +15,7 @@ export function CardButtonContent({ icon, label, compact = false }: { icon: Luci
   return (
     <>
       <Icon icon={icon} size={compact ? 17 : 20} tone="foreground" strokeWidth={2} />
-      <Text numberOfLines={1} className={compact ? "shrink text-caption font-medium tracking-normal" : "text-meta font-medium tracking-normal"}>{label}</Text>
+      <Text numberOfLines={compact ? 2 : 1} className={compact ? "shrink text-center text-caption font-medium tracking-normal" : "text-meta font-medium tracking-normal"}>{label}</Text>
     </>
   );
 }
