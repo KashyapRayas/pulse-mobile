@@ -153,5 +153,7 @@ export function useHeldScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: Scre
   const s = useScreen(query, key, opts);
   const [held, setHeld] = useState<T | undefined>(s.data);
   if (s.data !== undefined && s.data !== held) setHeld(s.data);
-  return { ...s, data: s.data ?? held, stale: s.data === undefined && held !== undefined };
+  // A failed load drops the held result, so the screen's error shows instead of a dimmed page that never settles.
+  const keep = s.data === undefined && held !== undefined && !s.error;
+  return { ...s, data: s.data ?? (keep ? held : undefined), stale: keep };
 }
