@@ -5,7 +5,7 @@ import { Text } from "./Text";
 import { TYPE } from "./type";
 
 /** One segment (the web's SEGMENT_ITEM): 40 px, 8 px corners; the chosen one adds SEGMENT_ON. Add the width and padding. */
-export const SEGMENT = "h-10 items-center justify-center rounded-md";
+export const SEGMENT = "min-h-10 items-center justify-center rounded-md";
 export const SEGMENT_ON = "bg-foreground";
 
 /**

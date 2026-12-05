@@ -50,6 +50,9 @@ function ScaledText({ style, drop, ...props }: ComponentProps<typeof RNText> & {
 }
 cssInterop(ScaledText, { className: "style" });
 
+/** The most the system font size may enlarge text before the fixed-height controls clip it. */
+const MAX_FONT_SCALE = 1.5;
+
 const FaceContext = createContext<Face>({ family: "sans", weight: "regular" });
 /** True inside another <Text>: nested text inherits its parent's colour natively, so only the outermost one needs a default. */
 const NestedContext = createContext(false);
@@ -62,6 +65,8 @@ export function Text({ className, style, numberOfLines, ...props }: ComponentPro
     <NestedContext.Provider value>
       <FaceContext.Provider value={face}>
         <ScaledText
+          // The OS font scale still applies, up to 1.5x: the fixed-height chrome (headers, buttons, chips) holds to there.
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           {...props}
           drop={!nested}
           className={nested || hasColorClass(rest) ? rest : `${rest} text-foreground`}
