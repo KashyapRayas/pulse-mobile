@@ -97,6 +97,8 @@ function Pane({
   const panel = usePanelStyle({ ring: "popover-ring" });
   const p = useSharedValue(0);
   const drag = useSharedValue(0);
+  // A pane on its way out cannot be caught: cancelling its exit would leave it on screen with `open` false.
+  const leaving = useSharedValue(false);
   // Until the pane is measured its height is taken as the window's, so the first frame starts fully below the screen.
   const height = useSharedValue(useWindowDimensions().height);
   const gone = useRef(onGone);
@@ -106,6 +108,7 @@ function Pane({
   const finish = () => gone.current();
 
   useEffect(() => {
+    leaving.set(!open);
     if (open) {
       drag.set(0);
       if (buzz) haptic.select();
@@ -117,7 +120,7 @@ function Pane({
         }),
       );
     }
-  }, [open, reduced, p, drag, buzz]);
+  }, [open, reduced, p, drag, leaving, buzz]);
 
   const grab = useSharedValue(0);
   // A top pane closes upward: its drag is mirrored so the same rule (distance or flick) serves both edges.
@@ -127,6 +130,7 @@ function Pane({
     .activeOffsetY(edge === "bottom" ? 10 : -10)
     .failOffsetX([-24, 24])
     .onStart(() => {
+      if (leaving.get()) return;
       // Catching the pane mid-flight: stop its springs and hold it where the finger found it.
       cancelAnimation(drag);
       cancelAnimation(p);
@@ -139,6 +143,7 @@ function Pane({
       drag.set((n > 0 ? n : n * 0.15) * dir);
     })
     .onEnd((e) => {
+      if (leaving.get()) return;
       const total = (grab.get() + e.translationY) * dir;
       if (shouldClosePane(total, e.velocityY * dir, height.value)) runOnJS(onClose)();
       else drag.set(withSpring(0, { ...PANE_SETTLE, velocity: e.velocityY }));
