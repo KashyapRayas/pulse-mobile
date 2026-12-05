@@ -31,7 +31,7 @@ import { STRAIN_INFO, STRAIN_TARGET_INFO } from "@/screens/_lib/info"
 import { CAPTION, hrSeries, statProps, TodayVsLegend } from "@/screens/_lib/view"
 import { DialDetailSkeleton, Divided, ScreenError } from "@/screens/recovery/shared"
 import { WeeklyTrends, WeeklyTrendsSkeleton } from "@/screens/trends/WeeklyTrends"
-import { useScreen } from "@/screens/useScreen"
+import { useHeldScreen } from "@/screens/useScreen"
 import { TrainingSection } from "./TrainingCards"
 import { CardButtonLink } from "@/screens/home/parts"
 import { GoalsCard } from "@/screens/goals/Goals"
@@ -63,7 +63,7 @@ const infoFor = (id: string, title: string) => {
 export function StrainScreen() {
   const { t: tr } = useTranslation("strain")
   const { d: raw } = useLocalSearchParams<{ d?: string }>()
-  const { data, error, reload } = useScreen(strainQuery(raw), strainKey(raw))
+  const { data, error, reload, stale } = useHeldScreen(strainQuery(raw), strainKey(raw))
 
   if (!data) return error ? <ScreenError retry={reload} /> : <StrainSkeleton />
   const { d, today, timeZone, vm, weekly } = data
@@ -76,6 +76,7 @@ export function StrainScreen() {
       bodySkeleton={<BodySkeleton />}
       info={STRAIN_INFO}
       dateSwitcher={{ mode: "day", placement: "header" }}
+      dimmed={stale}
       notch
       hero={<ScoreDial variant="strain" size="lg" value={s.value} reason={s.reason} target={t ? [t.low, t.high] : null} extraTags={vm.soFar && s.value !== null ? ["so_far"] : undefined} />}
       summary={

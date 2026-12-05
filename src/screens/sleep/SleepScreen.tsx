@@ -28,7 +28,7 @@ import { useShellCalendar } from "@/ui/shells/ShellStatus";
 import { Text } from "@/ui/Text";
 import { SLEEP_INFO, TONIGHT_INFO } from "../_lib/info";
 import { statProps } from "../_lib/view";
-import { useScreen } from "../useScreen";
+import { useHeldScreen } from "../useScreen";
 import { cardInfoFor } from "./cardInfoFor";
 import { HoursVsNeed, SleepConsistency, SleepEfficiency } from "./SleepCards";
 import { WeeklyTrends } from "../trends/WeeklyTrends";
@@ -66,14 +66,14 @@ export const sleepKey = (d: string) => ["sleep", d] as const;
 export function SleepScreen() {
   const [d] = useSelectedDay();
   const { timeZone } = useShellCalendar();
-  const { data, error, reload } = useScreen(sleepQuery(d), sleepKey(d));
-  // The web shows its skeleton on every navigation: another day's data is not this day's.
-  const shown = data?.vm.day === d && timeZone ? data : undefined;
+  const { data, error, reload, stale } = useHeldScreen(sleepQuery(d), sleepKey(d));
+  // Another day's data stays up, dimmed, until this day's arrives (`stale`); only the first load shows the skeleton.
+  const shown = data && timeZone ? data : undefined;
   if (!shown && error) return <ScreenError error={error} retry={async () => reload()} />;
-  return shown && timeZone ? <Sleep vm={shown.vm} weekly={shown.weekly} timeZone={timeZone} /> : <SleepSkeleton />;
+  return shown && timeZone ? <Sleep vm={shown.vm} weekly={shown.weekly} timeZone={timeZone} stale={stale} /> : <SleepSkeleton />;
 }
 
-function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[]; timeZone: string }) {
+function Sleep({ vm, weekly, timeZone, stale }: { vm: SleepPageVM; weekly: TrendViewVM[]; timeZone: string; stale: boolean }) {
   const { t } = useTranslation("sleep");
   const { t: coachT } = useTranslation("coach");
   const setup = useCoachSetup();
@@ -89,6 +89,7 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
         bodySkeleton={SLEEP_BODY_SKELETON}
         info={SLEEP_INFO}
         dateSwitcher={{ mode: "day", placement: "header" }}
+        dimmed={stale}
         notch
         hero={
           <ScoreDial

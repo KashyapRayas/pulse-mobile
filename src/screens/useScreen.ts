@@ -94,6 +94,9 @@ export type ScreenKey = readonly [string, ...unknown[]];
 
 export type ScreenState<T> = { data?: T; error?: Error; loading: boolean; reload: () => void };
 
+/** `useScreen` for a screen that steps through days: while the next key loads, `data` stays the last result and `stale` is true. */
+export type HeldScreenState<T> = ScreenState<T> & { stale: boolean };
+
 /** `eager`: show the result as soon as it is read, without waiting for the opening transition to end (a small read on a light page). */
 export function useScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKey, opts?: { eager?: boolean }): ScreenState<T> {
   const k = cacheKey(key);
@@ -139,4 +142,16 @@ export function useScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKe
 
   const shown = sameLanguage(entry) && settled ? (entry.data as T) : undefined;
   return { data: shown, error: error?.k === k ? error.error : undefined, loading: !fresh(entry), reload };
+}
+
+/**
+ * `useScreen` that keeps the last result on screen while another key (the next day) loads, so changing day dims the page
+ * in place instead of replacing it with a skeleton and resetting the scroll. `stale` is true while the held result is not
+ * the one asked for; the first load of the screen still has no data.
+ */
+export function useHeldScreen<T>(query: (ctx: QueryCtx) => Promise<T>, key: ScreenKey, opts?: { eager?: boolean }): HeldScreenState<T> {
+  const s = useScreen(query, key, opts);
+  const [held, setHeld] = useState<T | undefined>(s.data);
+  if (s.data !== undefined && s.data !== held) setHeld(s.data);
+  return { ...s, data: s.data ?? held, stale: s.data === undefined && held !== undefined };
 }
