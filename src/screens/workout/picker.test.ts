@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RecordedWorkout, WorkoutType } from "@/live/workout";
-import { matchesQuery, recentTypes, sortedTypes } from "./picker";
+import { groupedSports, matchesQuery, recentTypes, sortedTypes } from "./picker";
 
 const NAMES: Record<WorkoutType, string> = {
   walk: "Walking",
@@ -37,14 +37,32 @@ describe("matchesQuery", () => {
   });
 });
 
+describe("groupedSports", () => {
+  const nameOf = (k: string) => ({ badminton: "Badminton", tennis: "Tennis", padel: "Padel", run: "Running", walk: "Walking" })[k as "run"] ?? k;
+  it("groups by family in the families' order and A-Z inside a group", () => {
+    const racket = groupedSports(nameOf).find((g) => g.family === "racket")!;
+    expect(racket.sports.slice(0, 3)).toEqual(["badminton", "padel", "pickleball"].sort((a, b) => nameOf(a).localeCompare(nameOf(b))));
+    expect(groupedSports(nameOf)[0].family).toBe("foot");
+  });
+  it("keeps only the matches, and drops a family with none", () => {
+    expect(groupedSports(nameOf, "bad")).toEqual([{ family: "racket", sports: ["badminton"] }]);
+    expect(groupedSports(nameOf, "zzzz")).toEqual([]);
+  });
+});
+
 describe("recentTypes", () => {
   it("takes the sports of the last workouts once each, newest first", () => {
     const history = [workout("run"), workout("strength"), workout("run"), workout("walk")] as Pick<RecordedWorkout, "type" | "manual">[];
     expect(recentTypes(history)).toEqual(["run", "strength", "walk"]);
   });
 
-  it("skips workouts logged by hand, which were never recorded with the band", () => {
+  it("reads the sport picked, not the recorder's type it rode on", () => {
+    expect(recentTypes([{ type: "other", sport: "badminton" }, { type: "other" }])).toEqual(["badminton", "other"]);
+  });
+
+  it("skips workouts logged by hand, which were never recorded with the band, unless asked", () => {
     expect(recentTypes([workout("cycle", true), workout("walk")])).toEqual(["walk"]);
+    expect(recentTypes([workout("cycle", true), workout("walk")], 4, true)).toEqual(["cycle", "walk"]);
   });
 
   it("keeps four at most", () => {

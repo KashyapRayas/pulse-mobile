@@ -35,5 +35,11 @@
     "withParts": "{{range}}: {{parts}}.",
     "empty": "Deine Woche vom {{range}} ist da."
   },
-  "windDown": { "title": "Runterkommen", "body": "Geh um {{time}} ins Bett, um den heutigen Sleep Need zu decken." }
+  "windDown": { "title": "Runterkommen", "body": "Geh um {{time}} ins Bett, um den heutigen Sleep Need zu decken." },
+  "workoutDetected": {
+    "title": "Training erkannt",
+    "bodySport": "{{minutes}} Min., wahrscheinlich {{sport}}. Tippen zum Eintragen.",
+    "bodyFamily": "{{minutes}} Min. Aktivität: {{family}}. Tippen zum Eintragen.",
+    "bodyUnknown": "{{minutes}} Min. erhöhter Puls. Tippe, um anzugeben, was es war."
+  }
 }

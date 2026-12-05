@@ -2,6 +2,8 @@ import { AppState } from "react-native";
 import { i18n } from "@/i18n/config";
 import { appStore, isSyncing, refresh as syncNow, rescore } from "@/state/app";
 import { mapExercises, MIN_EXERCISE_SEC } from "@/health/import";
+import { sportByKey, type SportKey } from "@/core/algorithms/sports";
+import { sportName } from "@/lib/sportName";
 import { localDay } from "@/lib/time";
 import { deleteExercise, exerciseWriteAllowed, readAll, saveExercise } from "@/health/connect";
 import { liveBle } from "@/health/ble";
@@ -9,7 +11,7 @@ import { askNotificationPermission } from "@/background/notify";
 import { errorKind, report, reportError } from "@/lib/telemetry";
 import { workoutNative, workoutNativeAvailable } from "../../modules/pulse-workouts";
 import { LOG_HC, recorderType, type ManualWorkout } from "./manualWorkout";
-import { HC_EXERCISE, parseRecordedWorkout, parseWorkoutSample, type RecordedWorkout, type WorkoutSample, type WorkoutType } from "./workout";
+import { parseRecordedWorkout, parseWorkoutSample, sportOf, type RecordedWorkout, type WorkoutSample } from "./workout";
 
 export type WorkoutCalibration = Pick<RecordedWorkout, "restingHr" | "maxHr" | "sex" | "estimatedMaxHr" | "timeZone">;
 type State = { active: RecordedWorkout | null; viewed: RecordedWorkout | null; samples: WorkoutSample[]; history: RecordedWorkout[]; busy: boolean; loading: boolean; error: string | null };
@@ -100,8 +102,8 @@ class WorkoutRecorder {
         clientRecordId: session.id,
         start: session.startedAt,
         end: session.endedAt,
-        exerciseType: HC_EXERCISE[session.type],
-        title: i18n.t(`workouts:recorder.types.${session.type}`),
+        exerciseType: sportByKey(sportOf(session)).code,
+        title: sportName(sportOf(session)),
       });
       if (!hcId) return;
       // Discarded while it was being saved: take it back out.
@@ -194,7 +196,9 @@ class WorkoutRecorder {
     } finally { this.patch({ busy: false }); await this.refresh(); }
   }
   /** `calibration` may carry the start setup (workoutStart.ts); every field is kept on the session. */
-  start = (type: WorkoutType, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">>) => this.action(async () => {
+  start = (sport: SportKey, calibration: WorkoutCalibration & Partial<Pick<RecordedWorkout, "strainSetup" | "target" | "body">>) => this.action(async () => {
+    // The native recorder knows the six; the sport itself rides along in the session it keeps and hands back.
+    const type = sportByKey(sport).recorder;
     if (!workoutNativeAvailable) throw new Error("nativeUnavailable");
     await this.requireNotification();
     const band = liveBle.getSnapshot();
@@ -205,10 +209,10 @@ class WorkoutRecorder {
       const labels = {
         ...Object.fromEntries((["title", "recording", "waiting", "paused", "pause", "resume", "finish"] as const).map((key) => [key, i18n.t(`workouts:recorder.${key}`)])),
         // The notification card's title and zone labels (native String.format fills %d).
-        name: i18n.t(`workouts:recorder.types.${type}`),
+        name: sportName(sport),
         zone: i18n.t("workouts:live.zone", { zone: "%d" }),
       };
-      const session = parseRecordedWorkout(await workoutNative.start({ ...calibration, type, deviceId: device.id, deviceName: device.name, algorithmVersion: 1, labels }));
+      const session = parseRecordedWorkout(await workoutNative.start({ ...calibration, type, ...(sport !== type && { sport }), deviceId: device.id, deviceName: device.name, algorithmVersion: 1, labels }));
       this.owner = session.id;
       this.selectedId = null;
       this.activeSamples.clear();
@@ -268,7 +272,7 @@ class WorkoutRecorder {
         start: w.start,
         end: w.end,
         exerciseType: LOG_HC[w.type],
-        title: w.title ?? i18n.t(`workouts:log.types.${w.type}`),
+        title: w.title ?? sportName(w.type),
       });
       if (!hcId) throw new Error("healthPermission");
       const now = Date.now();
@@ -276,7 +280,7 @@ class WorkoutRecorder {
         schemaVersion: 1, id, type: recorderType(w.type), status: "completed", startedAt: w.start, endedAt: w.end,
         updatedAt: now, activeMs: w.end - w.start, revision: 1, seq: 0, epoch: 0, deviceId: "", deviceName: null, timeZone,
         restingHr: null, maxHr: null, sex: null, estimatedMaxHr: false, algorithmVersion: 1, link: "off", lastBpm: null,
-        lastSampleAt: null, error: null, hcId, manual: true, exerciseType: LOG_HC[w.type],
+        lastSampleAt: null, error: null, hcId, manual: true, exerciseType: LOG_HC[w.type], sport: w.type,
       };
       try {
         await appStore().workouts.ingest(session, [], 0);

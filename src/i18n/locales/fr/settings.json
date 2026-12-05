@@ -219,6 +219,8 @@
     "healthMonitorHint": "Quand les constantes de la nuit dernière sortent de ta plage normale ou qu’un signal de maladie apparaît ; pas de nouvelle alerte tant que ça dure.",
     "weeklyReport": "Rapport hebdomadaire",
     "weeklyReportHint": "Lundi matin, quand le rapport de la semaine dernière est prêt.",
+    "workoutDetected": "Entraînement détecté",
+    "workoutDetectedHint": "Quand Pulse voit une longue période de fréquence cardiaque élevée sans entraînement enregistré ; ouvre le journal, déjà rempli.",
     "checkIn": "Check-in quotidien",
     "checkInHint": "Chaque jour à l’heure ci-dessous ; ouvre le Journal.",
     "checkInTime": "Heure du check-in",

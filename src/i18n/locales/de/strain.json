@@ -204,7 +204,8 @@
     "title": "Erkannt",
     "line": "{{label}}, {{hr}} bpm Ø",
     "lineSteps": "{{label}}, {{hr}} bpm Ø, {{steps}} Schritte",
-    "note": "Erkannte Aktivität: 12 Minuten oder mehr erhöhte Herzfrequenz ohne aufgezeichnetes Workout, anhand deiner Schritte benannt. Sie dient nur zur Orientierung und fließt nicht in deine Werte ein."
+    "hint": "Als Aktivität eintragen",
+    "note": "Erkannte Aktivität: 10 Minuten oder mehr erhöhter Puls ohne aufgezeichnetes Training. Pulse nennt die Sportart nur, wenn dein eigener Verlauf sie stützt. Tippe auf einen Eintrag, um ihn als Aktivität zu speichern. Er fließt in keinen deiner Werte ein."
   },
   "menu": {
     "more": "Mehr zu dieser Aktivität",

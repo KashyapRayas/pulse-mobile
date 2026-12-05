@@ -105,7 +105,7 @@ export function StrainScreen() {
           {vm.activities.length ? (
             <View className="gap-1.5">
               {vm.activities.map((a) => (
-                <ActivityCard key={a.id} name={a.name} kind={a.activityKind} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} />
+                <ActivityCard key={a.id} name={a.name} kind={a.activityKind} sport={a.sport} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} />
               ))}
             </View>
           ) : (

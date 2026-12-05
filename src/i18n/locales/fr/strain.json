@@ -212,7 +212,8 @@
     "title": "Détectée",
     "line": "{{label}}, {{hr}} bpm moy.",
     "lineSteps": "{{label}}, {{hr}} bpm moy., {{steps}} pas",
-    "note": "Activité détectée : 12 minutes ou plus de fréquence cardiaque élevée sans séance enregistrée, nommée d’après tes pas. Elle est affichée à titre indicatif et n’ajoute rien à tes scores."
+    "hint": "L’enregistrer comme activité",
+    "note": "Activité détectée : 10 minutes ou plus de fréquence cardiaque élevée sans entraînement enregistré. Pulse ne nomme le sport que si votre propre historique l’appuie. Touchez-en une pour l’enregistrer comme activité. Elle n’ajoute rien à vos scores."
   },
   "menu": {
     "more": "Plus sur cette activité",

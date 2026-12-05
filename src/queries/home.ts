@@ -22,6 +22,7 @@ import {
 import { insightOf as recoveryInsight } from "./recovery";
 import { insightOf as sleepInsight } from "./sleep";
 import { detectedItem } from "./activityCost";
+import { sportHistory } from "./sportHistory";
 import { coach } from "./strain";
 import {
   type DayRow,
@@ -105,6 +106,8 @@ export async function getHome(day: string, ctx: QueryCtx, opts: HomeOptions = {}
   ]);
   const keys = dashboardKeys(opts.dashboardKeys, defaults);
   const row = rows.get(day);
+  // The sport guess for a detected window reads the labelled history; only worth the read when there is one to name.
+  const history = row?.detected?.length ? await sportHistory(ctx.store, today) : [];
 
   const recovery = recoveryMetric(row, isToday);
   const sleep = sleepMetric(row, isToday);
@@ -132,7 +135,7 @@ export async function getHome(day: string, ctx: QueryCtx, opts: HomeOptions = {}
     monitor: monitorSummary(row, isToday),
     stress: stressNow(row, isToday),
     // types.ts still types the title as the two English literals; it is translated text now (types.ts is shared).
-    activities: { title: i18n.t(isToday ? "home:activities.today" : "home:activities.other"), items: timelineOf(row, day, exs), detected: (row?.detected ?? []).map(detectedItem) },
+    activities: { title: i18n.t(isToday ? "home:activities.today" : "home:activities.other"), items: timelineOf(row, day, exs), detected: (row?.detected ?? []).map((d) => detectedItem(d, { history, timeZone: ctx.timeZone })) },
     energyBank: energyBankVM(ctx, row, day, isToday, ebSeries),
     tonight: planVM(ctx, row, isToday),
     keyStats: keyStats(rows, day, isToday, keys),

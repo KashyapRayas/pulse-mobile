@@ -6,7 +6,9 @@ import { useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { ChevronUp, Heart } from "lucide-react-native";
 import { i18n } from "@/i18n/config";
+import { sportOf } from "@/live/workout";
 import { workoutRecorder } from "@/live/workoutRecorder";
+import { sportName } from "@/lib/sportName";
 import { CARD_CLASS, CardFill, useCardStyle } from "../Card";
 import { Icon } from "../Icon";
 import { push } from "../navigate";
@@ -26,7 +28,7 @@ export function LiveWorkoutBar() {
   const active = useSyncExternalStore(workoutRecorder.subscribe, () => workoutRecorder.getSnapshot().active, () => workoutRecorder.getSnapshot().active);
   if (!active) return null;
   const paused = active.status !== "recording";
-  const name = i18n.t(`workouts:recorder.types.${active.type}`);
+  const name = sportName(sportOf(active));
   return (
     <Press
       accessibilityRole="button"

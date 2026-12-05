@@ -1,5 +1,5 @@
 // What the person chose on Settings › Notifications & background, kept in AsyncStorage like the theme (device
-// settings, not rows). Everything is off until they turn it on: nothing runs or notifies unasked.
+// settings, not rows). Everything is off until they turn it on, except "Workout detected": nothing runs or notifies unasked.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const SETTINGS_KEY = "pulse.background.settings";
@@ -24,6 +24,12 @@ export type BackgroundSettings = {
   healthMonitor: boolean;
   /** "Weekly report ready", Monday morning once last week's report is complete. */
   weeklyReport: boolean;
+  /**
+   * "Workout detected", when a stretch of raised heart rate with no workout recorded is over (detected.ts). On from the
+   * start, unlike the rest: it needs the notification permission, and it is the one that helps the owner log a workout the
+   * moment it ends.
+   */
+  workoutDetected: boolean;
 };
 
 /** The wind-down lead times Settings offers, in minutes. */
@@ -40,6 +46,7 @@ export const DEFAULT_SETTINGS: BackgroundSettings = {
   strainTarget: false,
   healthMonitor: false,
   weeklyReport: false,
+  workoutDetected: true,
 };
 
 /** Settings › App's two earlier toggles ("1" on), kept before this module existed; moved into the settings once. */

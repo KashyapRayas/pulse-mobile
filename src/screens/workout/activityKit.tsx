@@ -2,24 +2,19 @@
 // Every colour is a theme token (global.css / src/ui/palette.ts): classes where NativeWind can style, useTheme().c where
 // a component takes a value.
 import { View } from "react-native";
-import { Bike, Dumbbell, Flame, Footprints, PersonStanding, Zap, type LucideIcon } from "lucide-react-native";
 import { DATA_COLORS, ZONE_COLOR } from "@/lib/bands";
 import { cn } from "@/ui/cn";
 import { Text } from "@/ui/Text";
 import { i18n } from "@/i18n/config";
 import { zonePosition } from "@/live/activityView";
-import type { WorkoutType } from "@/live/workout";
+import { sportByKey, type SportKey } from "@/core/algorithms/sports";
+import { sportName } from "@/lib/sportName";
+import { SPORT_ICON } from "@/ui/icons";
+import type { LucideIcon } from "lucide-react-native";
 
-export const ACTIVITY_GLYPH: Record<WorkoutType, LucideIcon> = {
-  walk: Footprints,
-  run: PersonStanding,
-  cycle: Bike,
-  strength: Dumbbell,
-  hiit: Zap,
-  other: Flame,
-};
-
-export const activityName = (type: WorkoutType) => i18n.t(`workouts:recorder.types.${type}`);
+/** A sport's glyph and name (sports.ts, workouts:sports). */
+export const sportGlyph = (sport: SportKey): LucideIcon => SPORT_ICON[sportByKey(sport).glyph];
+export const activityName = (sport: SportKey) => sportName(sport);
 
 /** Zone 0 in the muted grey, then Pulse's zone colours (lib/bands ZONE_COLOR), as the activity detail draws them. */
 const zoneBg = (zone: number) => (zone === 0 ? "bg-muted-foreground" : DATA_COLORS[ZONE_COLOR[zone]].bg);

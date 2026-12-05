@@ -7,7 +7,7 @@ import { i18n } from "@/i18n/config";
 import { BAND_WORD, recoveryBand } from "@/lib/bands";
 import { localDay } from "@/lib/time";
 
-export type AlertKind = "recovery" | "cant_sync" | "strain_target" | "health_monitor" | "weekly_report";
+export type AlertKind = "recovery" | "cant_sync" | "strain_target" | "health_monitor" | "weekly_report" | "workout_detected";
 
 /** What went out when (smart.ts's MonitorLevel, kept here so the markers need no import). */
 export type MarkedMonitorLevel = "flagged" | "illness" | "strong";
@@ -25,6 +25,8 @@ export type Markers = {
   /** The plan day and fire time (unix s) of the bedtime reminder last put on the schedule. */
   bedtimeDay: string | null;
   bedtimeAt: number | null;
+  /** The start (unix s) of each detected workout already announced, newest last (detected.ts). */
+  detectedSeen: number[];
 };
 export const EMPTY_MARKERS: Markers = {
   recoveryDay: null,
@@ -35,6 +37,7 @@ export const EMPTY_MARKERS: Markers = {
   reportPeriod: null,
   bedtimeDay: null,
   bedtimeAt: null,
+  detectedSeen: [],
 };
 
 export type AlertSource = "health_connect" | "demo" | null;

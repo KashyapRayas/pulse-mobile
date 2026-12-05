@@ -12,6 +12,7 @@ import { isWakingHourOfDay, quantile } from "@/core/scoring/stressBase";
 import type { BaselineState, HrSample } from "@/core/scoring/types";
 import { timeInZone, zones as hrZones } from "@/core/scoring/zones";
 import { AUTO_WORKOUT_VERSION, detectWorkouts } from "@/core/algorithms/autoWorkout";
+import { signatureOf } from "@/core/algorithms/sportGuess";
 import { zoneBoutSeconds } from "@/core/algorithms/healthspan";
 import { sleepStress } from "@/core/algorithms/sleepStress";
 import { maxHrSplit, peakEpoc } from "@/core/algorithms/trainingEffect";
@@ -452,6 +453,7 @@ function stage1Day(
       zoneSeconds: actTiz.seconds,
       zoneBelowSeconds: actTiz.belowZone1,
       hrr: hrRecovery(hr, e.startTs, e.endTs, maxHr),
+      sig: signatureOf(xs, stepRows, e.startTs, e.endTs, restingHr, maxHr),
     };
   });
   // Mobile: sustained elevated HR with no workout or sleep recorded (autoWorkout.ts), shown as "Detected activity". Its

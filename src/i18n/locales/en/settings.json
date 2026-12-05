@@ -218,6 +218,8 @@
     "healthMonitorHint": "When last night’s vitals leave your normal range or an illness signal appears; not again while it lasts.",
     "weeklyReport": "Weekly report",
     "weeklyReportHint": "Monday morning, when last week’s report is ready.",
+    "workoutDetected": "Workout detected",
+    "workoutDetectedHint": "When Pulse sees a long stretch of raised heart rate with no workout recorded; opens the log, filled in.",
     "checkIn": "Daily check-in",
     "checkInHint": "Every day at the time below; opens the Journal.",
     "checkInTime": "Check-in time",

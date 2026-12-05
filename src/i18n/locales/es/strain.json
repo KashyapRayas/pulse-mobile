@@ -212,7 +212,8 @@
     "title": "Detectada",
     "line": "{{label}}, {{hr}} bpm prom.",
     "lineSteps": "{{label}}, {{hr}} bpm prom., {{steps}} pasos",
-    "note": "Actividad detectada: 12 minutos o más de frecuencia cardíaca elevada sin un entrenamiento registrado, etiquetada según tus pasos. Se muestra como referencia y no suma nada a tus puntuaciones."
+    "hint": "Registrarla como actividad",
+    "note": "Actividad detectada: 10 minutos o más de frecuencia cardíaca elevada sin un entrenamiento registrado. Pulse nombra el deporte solo cuando tu propio historial lo respalda. Toca una para registrarla como actividad. No añade nada a tus puntuaciones."
   },
   "menu": {
     "more": "Más sobre esta actividad",

@@ -220,6 +220,8 @@
     "healthMonitorHint": "Gdy parametry z ostatniej nocy wyjdą poza Twoją normę lub pojawi się sygnał choroby; nie powtarza się, póki to trwa.",
     "weeklyReport": "Raport tygodniowy",
     "weeklyReportHint": "W poniedziałek rano, gdy raport z zeszłego tygodnia jest gotowy.",
+    "workoutDetected": "Wykryto trening",
+    "workoutDetectedHint": "Gdy Pulse zauważy długi okres podwyższonego tętna bez zapisanego treningu; otwiera dziennik, już wypełniony.",
     "checkIn": "Codzienny check-in",
     "checkInHint": "Codziennie o godzinie poniżej; otwiera Dziennik.",
     "checkInTime": "Godzina check-inu",

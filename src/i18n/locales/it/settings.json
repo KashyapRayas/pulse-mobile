@@ -219,6 +219,8 @@
     "healthMonitorHint": "Quando i parametri vitali di stanotte escono dal tuo intervallo normale o compare un segnale di malattia; non di nuovo finché dura.",
     "weeklyReport": "Rapporto settimanale",
     "weeklyReportHint": "Il lunedì mattina, quando il rapporto della settimana scorsa è pronto.",
+    "workoutDetected": "Allenamento rilevato",
+    "workoutDetectedHint": "Quando Pulse vede un lungo tratto di frequenza cardiaca elevata senza un allenamento registrato; apre il registro, già compilato.",
     "checkIn": "Check-in giornaliero",
     "checkInHint": "Ogni giorno all’ora qui sotto; apre il Diario.",
     "checkInTime": "Ora del check-in",

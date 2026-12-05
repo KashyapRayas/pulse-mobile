@@ -12,7 +12,7 @@ import { getActivity } from "@/queries/activity";
 import { activityHref } from "@/lib/url";
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { activityView } from "@/live/activityView";
-import { summarizeWorkout, type RecordedWorkout, type WorkoutSample } from "@/live/workout";
+import { sportOf, summarizeWorkout, type RecordedWorkout, type WorkoutSample } from "@/live/workout";
 import { clockDuration } from "@/live/sessions";
 import { cn } from "@/ui/cn";
 import { Icon } from "@/ui/Icon";
@@ -23,7 +23,7 @@ import { KeyStatRow } from "@/ui/metrics/KeyStatRow";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { SectionShell } from "@/ui/shells/SectionShell";
-import { ACTIVITY_GLYPH, activityName } from "./activityKit";
+import { activityName, sportGlyph } from "./activityKit";
 import { strainSetupOf, zoneRows } from "./LiveActivityScreen";
 import { ActivitySkeleton } from "../activity/ActivityScreen";
 import { ConfirmDialog } from "@/screens/settings/controls";
@@ -91,10 +91,10 @@ export function RecordedActivityScreen() {
   return (
     <>
     <DetailShell
-      title={activityName(session.type)}
+      title={activityName(sportOf(session))}
       subtitle={t("detail.subtitle", { start: clock(session.startedAt, timeZone), end: clock(end, timeZone) })}
       align="start"
-      titleIcon={<Icon icon={ACTIVITY_GLYPH[session.type]} size={24} tone="foreground" strokeWidth={1.75} />}
+      titleIcon={<Icon icon={sportGlyph(sportOf(session))} size={24} tone="foreground" strokeWidth={1.75} />}
       backHref="/(tabs)"
       action={
         <HeaderButton accessibilityRole="button" accessibilityLabel={t("detail.delete")} onPress={() => setAsking(true)}>

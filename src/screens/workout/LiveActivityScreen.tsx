@@ -36,7 +36,7 @@ import { useApp } from "@/state/app";
 import { i18n } from "@/i18n/config";
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { activityView, strainWord, zonePosition, type ActivityStrainSetup } from "@/live/activityView";
-import type { RecordedWorkout, WorkoutSample } from "@/live/workout";
+import { sportOf, type RecordedWorkout, type WorkoutSample } from "@/live/workout";
 import { MIN_EXERCISE_SEC } from "@/health/exerciseDedup";
 import { activityName, barClock, ZoneBar } from "./activityKit";
 
@@ -120,7 +120,7 @@ export function LiveActivityScreen() {
               center={
                 <View className="items-center">
                   <Text className="text-caption text-muted-foreground" numberOfLines={1}>
-                    {paused ? t("live.pausedName", { name: activityName(session.type) }) : activityName(session.type)}
+                    {paused ? t("live.pausedName", { name: activityName(sportOf(session)) }) : activityName(sportOf(session))}
                   </Text>
                   <Text className={cn(TYPE.navTitle, "font-numeric tabular-nums", paused ? "text-warning-text" : "text-foreground")}>{barClock(session.activeMs)}</Text>
                 </View>

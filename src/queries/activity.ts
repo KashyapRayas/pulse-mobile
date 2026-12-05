@@ -4,8 +4,9 @@ import { inUnits } from "@/lib/units";
 import type { Metric } from "@/lib/reasons";
 import { addDays } from "@/lib/time";
 import {
-  ACTIVITY_NAME,
   activityKind,
+  exerciseName,
+  sportOfExercise,
   distanceOf,
   exercisesBetween,
   type ExerciseRow,
@@ -87,8 +88,9 @@ export async function getActivity(id: string, ctx: QueryCtx): Promise<ActivityVM
   return {
     id,
     day: e.day,
-    name: e.name?.trim() || ACTIVITY_NAME[kind],
+    name: exerciseName(e),
     kind,
+    sport: sportOfExercise(e),
     start: ms(e.startTs),
     end: ms(e.endTs),
     strain: activityStrainOf(a) != null ? ok(activityStrainOf(a)!) : none(reason),

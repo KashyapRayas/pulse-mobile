@@ -218,6 +218,8 @@
     "healthMonitorHint": "Wenn die Vitalwerte der letzten Nacht deinen Normalbereich verlassen oder ein Krankheitssignal auftritt; nicht erneut, solange es anhält.",
     "weeklyReport": "Wochenbericht",
     "weeklyReportHint": "Montagmorgen, wenn der Bericht der letzten Woche fertig ist.",
+    "workoutDetected": "Training erkannt",
+    "workoutDetectedHint": "Wenn Pulse eine lange Phase mit erhöhtem Puls ohne aufgezeichnetes Training sieht; öffnet das Protokoll, schon ausgefüllt.",
     "checkIn": "Täglicher Check-in",
     "checkInHint": "Jeden Tag zur unten gewählten Zeit; öffnet das Journal.",
     "checkInTime": "Check-in-Zeit",

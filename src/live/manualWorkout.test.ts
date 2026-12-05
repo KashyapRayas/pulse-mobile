@@ -65,9 +65,15 @@ describe("the sports", () => {
   it("map the recorder's six to the codes it writes", () => {
     for (const t of ["walk", "run", "cycle", "strength", "hiit", "other"] as const) expect(LOG_HC[t]).toBe(HC_EXERCISE[t]);
   });
-  it("give each sport its own code, and weights count as strength", () => {
-    expect(new Set(LOG_TYPES.map((t) => LOG_HC[t])).size).toBe(LOG_TYPES.length);
+  it("give each sport its own code, except those Health Connect has no code for (they save as the nearest, under their name)", () => {
+    const shared = LOG_TYPES.filter((t) => LOG_TYPES.some((o) => o !== t && LOG_HC[o] === LOG_HC[t]));
+    expect(shared.sort()).toEqual(["kickboxing", "martialArts", "padel", "pickleball", "tennis"]);
+    expect(LOG_HC.badminton).toBe(2);
+    expect(LOG_HC.padel).toBe(LOG_HC.tennis);
+  });
+  it("count weights as strength, and a racket sport as other", () => {
     expect(recorderType("weights")).toBe("strength");
+    expect(recorderType("badminton")).toBe("other");
     expect(recorderType("yoga")).toBe("other");
     expect(recorderType("run")).toBe("run");
   });

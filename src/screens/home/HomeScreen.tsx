@@ -176,7 +176,7 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
             {[
               ...vm.activities.items.map((it) => ({ start: it.start, key: it.id, node:
                 it.kind === "activity" ? (
-                  <ActivityCard key={it.id} name={it.name} kind={it.activityKind} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
+                  <ActivityCard key={it.id} name={it.name} kind={it.activityKind} sport={it.sport} strain={it.strain} start={it.start} end={it.end} distanceKm={it.distanceKm} paceS={it.paceS} href={activityHref(it.id)} timeZone={timeZone} />
                 ) : (
                   <SleepCard key={it.id} kind={it.kind} minutes={it.minutes} start={it.start} end={it.end} href={it.kind === "nap" ? napHref(it.id) : at("/sleep")} timeZone={timeZone} />
                 ) })),
