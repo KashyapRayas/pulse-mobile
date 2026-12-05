@@ -47,7 +47,7 @@ export function RecoveryScreen() {
       title={t("title")}
       bodySkeleton={<WeeklySkeleton />}
       info={RECOVERY_INFO}
-      dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
+      dateSwitcher={{ mode: "day", placement: "header" }}
       notch
       hero={<ScoreDial variant="recovery" size="lg" value={r.value} reason={r.reason} nightsLeft={r.nightsLeft} provisional={r.provisional} tags={r.tags} />}
       summary={

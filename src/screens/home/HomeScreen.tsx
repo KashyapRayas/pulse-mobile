@@ -236,8 +236,8 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
     week: vm.weeklyTeaser && (
       <GradientBanner key="week" from={c["banner-from"]} to={c["banner-to"]} role="link" onPress={() => go(`/reports/${vm.weeklyTeaser!.period}`)}>
         <Icon icon={CalendarRange} size={22} tone="foreground" strokeWidth={1.5} />
-        <Text className="min-w-0 flex-1 text-body font-semibold">{t("section.weekReview")}</Text>
-        <Text className="font-numeric text-caption font-medium tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
+        <Text className="min-w-0 flex-1 text-body font-semibold" numberOfLines={2}>{t("section.weekReview")}</Text>
+        <Text numberOfLines={1} className="shrink-0 font-numeric text-caption font-medium tabular-nums text-foreground-secondary">{rangeLabel(vm.weeklyTeaser.start, vm.weeklyTeaser.end)}</Text>
         <Icon icon={ChevronRight} size={20} tone="foreground-secondary" strokeWidth={1.75} />
       </GradientBanner>
     ),

@@ -75,7 +75,7 @@ export function StrainScreen() {
       title={tr("screen.title")}
       bodySkeleton={<BodySkeleton />}
       info={STRAIN_INFO}
-      dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
+      dateSwitcher={{ mode: "day", placement: "header" }}
       notch
       hero={<ScoreDial variant="strain" size="lg" value={s.value} reason={s.reason} target={t ? [t.low, t.high] : null} extraTags={vm.soFar && s.value !== null ? ["so_far"] : undefined} />}
       summary={

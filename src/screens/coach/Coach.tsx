@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Keyboard, Platform, ScrollView, Share, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, ScrollView, Share, StyleSheet, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import Animated, { FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useDerivedValue, withSpring, withTiming, ZoomIn, ZoomOut } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, ZoomIn, ZoomOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChat } from "@ai-sdk/react";
 import type { CoachActivity } from "@/coach/activity";
@@ -77,8 +77,9 @@ export function CoachMark({ size }: { size: number }) {
 /** Before the first word or lookup: the mark breathes beside a shimmering "Thinking…". */
 function Thinking() {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   return (
-    <Animated.View entering={FadeIn.duration(SNAP)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
+    <Animated.View entering={reduce ? undefined : FadeIn.duration(SNAP)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
       <Breathing>
         <CoachMark size={22} />
       </Breathing>
@@ -100,6 +101,7 @@ function IconAction({ label, icon, onPress, disabled }: { label: string; icon: L
 /** Copy under an answer: its icon turns into a check for a moment, as ChatGPT's does. */
 function CopyAction({ text }: { text: string }) {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -115,7 +117,7 @@ function CopyAction({ text }: { text: string }) {
       activeScale={0.92}
       className="size-11 items-center justify-center rounded-full"
     >
-      <Animated.View key={copied ? "check" : "copy"} entering={ZoomIn.duration(DURATION.fast)}>
+      <Animated.View key={copied ? "check" : "copy"} entering={reduce ? undefined : ZoomIn.duration(DURATION.fast)}>
         <Icon icon={copied ? Check : Copy} size={17} strokeWidth={copied ? 2.25 : 1.75} tone={copied ? "optimal-text" : "muted-foreground"} />
       </Animated.View>
     </Press>
@@ -134,6 +136,7 @@ function Pill({ label, onPress, disabled, primary, icon }: { label: string; onPr
 function UserMessage({ m, busy, fresh, onEdit, onEditing }: { m: UIMessage; busy: boolean; /** Sent in this visit: it rises in. */ fresh: boolean; onEdit: (text: string) => void; /** The edit field opened (its view) or closed (null). */ onEditing: (view: View | null) => void }) {
   const { t } = useTranslation("coach");
   const { c } = useTheme();
+  const reduce = useReducedMotion();
   const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
   const [draft, setDraft] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -141,7 +144,7 @@ function UserMessage({ m, busy, fresh, onEdit, onEditing }: { m: UIMessage; busy
   const editAfter = useRef(false);
   if (draft !== null)
     return (
-      <Animated.View entering={FadeIn.duration(SNAP)} className="ml-8 gap-2" ref={onEditing} collapsable={false}>
+      <Animated.View entering={reduce ? undefined : FadeIn.duration(SNAP)} className="ml-8 gap-2" ref={onEditing} collapsable={false}>
         <TextInput
           autoFocus
           multiline
@@ -171,7 +174,7 @@ function UserMessage({ m, busy, fresh, onEdit, onEditing }: { m: UIMessage; busy
   // Copy and Edit sit behind a long press on the bubble, as in the chat apps people know (ChatGPT, Claude), in a
   // floating sheet with the message on top; a screen reader gets both as actions.
   return (
-    <Animated.View entering={fresh ? FadeInDown.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass) : undefined} className="items-end pl-8">
+    <Animated.View entering={fresh && !reduce ? FadeInDown.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass) : undefined} className="items-end pl-8">
       <Press
         accessibilityHint={t("chat.holdHint")}
         accessibilityActions={[{ name: "copy", label: t("chat.copy") }, ...(busy ? [] : [{ name: "edit", label: t("chat.editMessage") }])]}
@@ -218,6 +221,7 @@ function UserMessage({ m, busy, fresh, onEdit, onEditing }: { m: UIMessage; busy
 
 function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done: boolean; /** Its words are still arriving. */ live: boolean; onRegenerate?: () => void }) {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   const text = plainText(m);
   const blocks = answerBlocks(m.parts);
   // A turn that failed before saying or looking up anything has nothing to show: the error card below says what happened.
@@ -233,7 +237,7 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
         ) : (
           <View key={i} className="gap-3">
             <ToolSteps steps={b.steps} />
-            {b.steps.map((s, k) => (s.state === "done" ? <Animated.View key={k} entering={live ? FadeInDown.duration(SNAP) : undefined}><Evidence name={s.name} output={s.output} /></Animated.View> : null))}
+            {b.steps.map((s, k) => (s.state === "done" ? <Animated.View key={k} entering={live && !reduce ? FadeInDown.duration(SNAP) : undefined}><Evidence name={s.name} output={s.output} /></Animated.View> : null))}
           </View>
         ),
       )}
@@ -242,7 +246,7 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
       {live && endsInText && <TypingDots />}
       {live && !endsInText && !running && <Thinking />}
       {done && (!!text || onRegenerate) && (
-        <Animated.View entering={FadeIn.duration(SNAP)} className="-ml-3 flex-row">
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(120)} className="-ml-3 flex-row">
           {!!text && <CopyAction text={text} />}
           {!!text && <IconAction label={t("chat.shareAnswer")} icon={Share2} onPress={() => void Share.share({ message: text }).catch(() => {})} />}
           {onRegenerate && <IconAction label={t("chat.regenerate")} icon={RotateCcw} onPress={onRegenerate} />}
@@ -255,12 +259,13 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
 /** Follow-up questions under the latest answer, picked from what it looked up (followUps.ts); one tap asks. */
 function FollowUps({ m, onAsk }: { m: UIMessage; onAsk: (text: string) => void }) {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   const keys = followUps(toolsUsed(m.parts));
   if (!keys.length) return null;
   return (
     <View accessibilityLabel={t("chat.followUpsLabel")} className="-mt-2 gap-2">
-      {keys.map((k, i) => (
-        <Animated.View key={k} entering={FadeInDown.delay(40 + i * 40).duration(SNAP)} className="self-start">
+      {keys.map((k) => (
+        <Animated.View key={k} entering={reduce ? undefined : FadeIn.duration(120)} className="self-start">
           <Press accessibilityRole="button" onPress={() => onAsk(t(`followUps.${k}` as "followUps.dayTrain"))} activeBg="bg-fill-hover" activeScale={0.97} className="min-h-10 flex-row items-center gap-2 rounded-full border border-border px-4 py-2">
             <Icon icon={CornerDownRight} size={15} tone="coach-text" />
             <Text className="shrink text-meta text-foreground">{t(`followUps.${k}` as "followUps.dayTrain")}</Text>
@@ -273,26 +278,27 @@ function FollowUps({ m, onAsk }: { m: UIMessage; onAsk: (text: string) => void }
 
 function Empty({ suggestions, onAsk }: { suggestions: CoachSuggestion[]; onAsk: (text: string) => void }) {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   // The mark and question fill the space above; the suggestions sit just over the composer, where the thumb is, as
   // ChatGPT and Claude lay out a new chat. Each rises in a beat after the one before.
   return (
     <View className="flex-1 justify-between gap-8 py-6">
       <View className="flex-1 items-center justify-center">
-        <Animated.View entering={ZoomIn.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass)}>
+        <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass)}>
           <CoachMark size={48} />
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(40).duration(SNAP)}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.delay(40).duration(SNAP)}>
           <Text accessibilityRole="header" className="mt-5 text-center text-title font-bold">
             {t("chat.emptyTitle")}
           </Text>
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(70).duration(SNAP)}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.delay(70).duration(SNAP)}>
           <Text className="mt-2 max-w-[340px] text-center text-body text-foreground-secondary">{t("chat.emptyBody")}</Text>
         </Animated.View>
       </View>
       <View className="w-full gap-2">
         {suggestions.map((s, i) => (
-          <Animated.View key={s.key} entering={FadeInDown.delay(100 + i * 35).duration(SNAP)}>
+          <Animated.View key={s.key} entering={reduce ? undefined : FadeInDown.delay(100 + i * 35).duration(SNAP)}>
             <Press accessibilityRole="button" onPress={() => onAsk(s.text)} activeBg="bg-fill-hover" activeScale={0.98} className="min-h-14 flex-row items-center gap-3 rounded-2xl border border-border px-4 py-3">
               <Icon icon={SUGGESTION_ICONS[s.key]} size={20} tone="coach-text" />
               <Text className="flex-1 text-body text-foreground">{s.text}</Text>
@@ -312,18 +318,31 @@ function Empty({ suggestions, onAsk }: { suggestions: CoachSuggestion[]; onAsk: 
 function Composer({ input, setInput, busy, onSend, onStop, onTools }: { input: string; setInput: (v: string) => void; busy: boolean; onSend: () => void; onStop: () => void; onTools: () => void }) {
   const { t } = useTranslation("coach");
   const { c } = useTheme();
+  const reduce = useReducedMotion();
   const [focused, setFocused] = useState(false);
   const ready = !!input.trim();
-  const focus = useDerivedValue(() => withTiming(focused ? 1 : 0, { duration: DURATION.fast, easing: EASE.standard }));
-  const lift = useDerivedValue(() => withSpring(ready ? 1 : 0, SNAP_SPRING));
+  const focus = useSharedValue(focused ? 1 : 0);
+  useEffect(() => {
+    focus.value = withTiming(focused ? 1 : 0, { duration: reduce ? 0 : DURATION.fast, easing: EASE.standard });
+  }, [focused, reduce, focus]);
+  const lift = useSharedValue(ready ? 1 : 0);
+  useEffect(() => {
+    lift.value = reduce ? withTiming(ready ? 1 : 0, { duration: 0 }) : withSpring(ready ? 1 : 0, SNAP_SPRING);
+  }, [ready, reduce, lift]);
+  const mode = useSharedValue(busy ? 1 : 0);
+  useEffect(() => {
+    mode.value = withTiming(busy ? 1 : 0, { duration: reduce ? 0 : DURATION.fast });
+  }, [busy, reduce, mode]);
   const border = c.border;
   const lit = alpha(c.coach, 0.55);
   const edge = useAnimatedStyle(() => ({ borderColor: interpolateColor(focus.value, [0, 1], [border, lit]) }));
   const send = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * lift.value, transform: [{ scale: 0.86 + 0.14 * lift.value }] }));
+  const sendSwap = useAnimatedStyle(() => ({ opacity: 1 - mode.value, transform: [{ scale: 0.94 + 0.06 * (1 - mode.value) }] }));
+  const stopSwap = useAnimatedStyle(() => ({ opacity: mode.value, transform: [{ scale: 0.94 + 0.06 * mode.value }] }));
   return (
     <View>
       {input.length >= COUNT_FROM && (
-        <Animated.View entering={FadeIn.duration(DURATION.fast)} className="items-end px-3 pb-1">
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} className="items-end px-3 pb-1">
           <Text className={cn("font-numeric text-caption", input.length >= MAX_LENGTH ? "text-recovery-red-text" : "text-muted-foreground")}>{t("chat.counter", { used: input.length, max: MAX_LENGTH })}</Text>
         </Animated.View>
       )}
@@ -348,22 +367,21 @@ function Composer({ input, setInput, busy, onSend, onStop, onTools }: { input: s
           selectionColor={alpha(c.coach, 0.35)}
           className="max-h-40 min-h-11 flex-1 py-3 pl-1 text-body text-foreground"
         />
-        {busy ? (
-          <Animated.View key="stop" entering={ZoomIn.duration(DURATION.fast)} exiting={ZoomOut.duration(DURATION.fast)}>
-            <Press accessibilityRole="button" accessibilityLabel={t("chat.stop")} onPress={() => (haptic.tap(), onStop())} activeScale={0.9} className="size-11 items-center justify-center rounded-full bg-secondary">
-              <Icon icon={Square} size={14} />
-            </Press>
-          </Animated.View>
-        ) : (
-          // The zoom in and out on the outer view, the ready scale on the inner one: one view's transform cannot carry both.
-          <Animated.View key="send" entering={ZoomIn.duration(DURATION.fast)} exiting={ZoomOut.duration(DURATION.fast)}>
+        {/* One 44 px slot: the two states crossfade inside it, so the field never reflows by the outgoing button. */}
+        <View className="size-11 items-center justify-center">
+          <Animated.View pointerEvents={busy ? "none" : "auto"} style={[StyleSheet.absoluteFill, sendSwap]}>
             <Animated.View style={send}>
               <Press accessibilityRole="button" accessibilityLabel={t("chat.send")} accessibilityState={{ disabled: !ready }} disabled={!ready} onPress={onSend} activeScale={0.9} className="size-11 items-center justify-center rounded-full bg-primary">
                 <Icon icon={ArrowUp} size={20} tone="primary-foreground" strokeWidth={2.25} />
               </Press>
             </Animated.View>
           </Animated.View>
-        )}
+          <Animated.View pointerEvents={busy ? "auto" : "none"} style={[StyleSheet.absoluteFill, stopSwap]}>
+            <Press accessibilityRole="button" accessibilityLabel={t("chat.stop")} onPress={() => (haptic.tap(), onStop())} activeScale={0.9} className="size-11 items-center justify-center rounded-full bg-secondary">
+              <Icon icon={Square} size={14} />
+            </Press>
+          </Animated.View>
+        </View>
       </Animated.View>
     </View>
   );
@@ -384,6 +402,7 @@ export type CoachProps = {
 
 export function Coach({ id, initial, prefill, auto, activity, suggestions, onSaved }: CoachProps) {
   const { t } = useTranslation("coach");
+  const reduce = useReducedMotion();
   const bottom = Math.max(useSafeAreaInsets().bottom, COMPOSER_GAP);
   const [tools, setTools] = useState(false);
   // The messages loaded with the chat stand still; the ones sent in this visit rise in.
@@ -523,7 +542,7 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
           </View>
         )}
         {!!error && (
-          <Animated.View entering={FadeInDown.duration(SNAP)} accessibilityRole="alert" className="mt-6 flex-row items-center gap-3 rounded-xl border border-recovery-red/25 bg-recovery-red/12 py-2 pl-4 pr-2">
+          <Animated.View entering={reduce ? undefined : FadeInDown.duration(SNAP)} accessibilityRole="alert" className="mt-6 flex-row items-center gap-3 rounded-xl border border-recovery-red/25 bg-recovery-red/12 py-2 pl-4 pr-2">
             <Text className="flex-1 py-1 text-meta text-foreground">{error}</Text>
             <Pill label={t("chat.retry")} disabled={busy} onPress={() => again()} icon={<Icon icon={RotateCcw} size={16} />} />
           </Animated.View>
@@ -534,7 +553,7 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
       {messages.length > 0 && (
         <View pointerEvents="box-none" className="items-center" style={{ marginTop: -56, height: 56 }}>
           {away && (
-            <Animated.View entering={ZoomIn.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass)} exiting={ZoomOut.duration(DURATION.fast)}>
+            <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(SNAP_SPRING.damping).stiffness(SNAP_SPRING.stiffness).mass(SNAP_SPRING.mass)} exiting={reduce ? undefined : ZoomOut.duration(DURATION.fast)}>
               <Press accessibilityRole="button" accessibilityLabel={t("chat.jumpLatest")} onPress={() => (haptic.select(), toEnd())} activeScale={0.9} className="size-10 items-center justify-center rounded-full border border-border bg-popover">
                 <Icon icon={ArrowDown} size={18} tone="foreground" />
               </Press>

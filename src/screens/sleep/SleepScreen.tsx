@@ -88,7 +88,7 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
         floatingAction={!coach}
         bodySkeleton={SLEEP_BODY_SKELETON}
         info={SLEEP_INFO}
-        dateSwitcher={{ mode: "day", placement: "header", steppers: false }}
+        dateSwitcher={{ mode: "day", placement: "header" }}
         notch
         hero={
           <ScoreDial

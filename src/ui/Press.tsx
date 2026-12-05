@@ -65,9 +65,10 @@ function AnimatedPress({ className, style, activeScale = 1, activeBg, activeOpac
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        // A quick tap gets its press-in at release (after the delay): finish going in, then come back out.
+        // A press that already showed retargets straight out: release is the system responding, so it must not keep
+        // travelling in the direction the finger just left. Only a tap the iOS delay swallowed catches up first.
         const settle = lift ? withSpring(0, SPRING.lift) : withTiming(0, TIMING);
-        p.set(withSequence(withTiming(1, { ...TIMING, duration: TIMING.duration * (1 - p.get()) }), settle));
+        p.set(p.get() > 0.35 ? settle : withSequence(withTiming(1, { ...TIMING, duration: TIMING.duration * (1 - p.get()) }), settle));
         onPressOut?.(e);
       }}
       className={className}

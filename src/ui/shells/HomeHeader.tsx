@@ -1,8 +1,9 @@
 import { i18n } from "@/i18n/config";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { useAnimatedStyle, useDerivedValue, type DerivedValue } from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useReducedMotion, type DerivedValue } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import { BAND_WORD, recoveryBand } from "@/lib/bands";
 import { formatValue } from "@/lib/format";
@@ -68,8 +69,15 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
   const { today } = useShellCalendar();
   const [d] = useSelectedDay();
   const expanded = useDerivedValue(() => RING_ROW * progress.value);
-  // The ring row is invisible until the dials have scrolled away, and takes no taps until then either.
-  const row = useAnimatedStyle(() => ({ opacity: progress.value, transform: [{ translateY: 6 * (1 - progress.value) }], pointerEvents: progress.value > 0.5 ? "auto" : "none" }));
+  const reduce = useReducedMotion();
+  // The ring row is invisible until the dials have scrolled away, and takes no taps until then either. Its hit-testing
+  // is a prop driven across the 0.5 crossing, not an animated `pointerEvents` (a faded absolute row must not eat taps).
+  const [rowActive, setRowActive] = useState(false);
+  useAnimatedReaction(
+    () => progress.value > 0.5,
+    (on) => runOnJS(setRowActive)(on),
+  );
+  const row = useAnimatedStyle(() => ({ opacity: progress.value, transform: reduce ? [] : [{ translateY: 6 * (1 - progress.value) }] }));
   const { c } = useTheme();
   const top = useSafeAreaInsets().top;
   // The web's --u scales the avatar and streak pill as one, stepping down on narrow phones (spec §11 M4, M6).
@@ -115,14 +123,14 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
           <DateSwitcher mode="day" narrow />
           <View className="flex-1 flex-row items-center justify-end">{right ?? <SyncStatus hideText={lt380 && !streakShown} />}</View>
         </View>
-        <Animated.View style={[row, { position: "absolute", left: 0, right: 0, top: HEADER_ROW, height: RING_ROW, flexDirection: "row", paddingHorizontal: 16 }]}>
+        <Animated.View pointerEvents={rowActive ? "auto" : "none"} style={[row, { position: "absolute", left: 0, right: 0, top: HEADER_ROW, height: RING_ROW, flexDirection: "row", paddingHorizontal: 16 }]}>
           {RING_ORDER.map((key) => {
             const label = t(`rings.${key}Label`);
             const ring = rings?.[key];
             const value = ring?.value ?? null;
             return (
               <View key={key} className="flex-1 items-center">
-                <Press activeScale={0.96} accessibilityRole="link" accessibilityLabel={ringLabel(key, label, value)} onPress={() => push(ring?.href ?? `/${key}`)} className={cn("h-10 flex-row items-center justify-center rounded-full px-2", lt380 ? "gap-1.5" : "gap-2")}>
+                <Press activeScale={0.96} hitSlop={{ top: 2, bottom: 2 }} accessibilityRole="link" accessibilityLabel={ringLabel(key, label, value)} onPress={() => push(ring?.href ?? `/${key}`)} className={cn("h-11 flex-row items-center justify-center rounded-full px-2", lt380 ? "gap-1.5" : "gap-2")}>
                   <MiniRing variant={key} value={value} />
                   {/* 11 px, the reference app's ring-row label (spec §11 F5). One word: it never wraps; at 320 px "Recovery"
                       overflows its third by 5 px a side into the neighbours' slack, as the web's column outgrows 1fr. */}

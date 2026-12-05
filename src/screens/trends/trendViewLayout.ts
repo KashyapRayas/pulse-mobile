@@ -161,7 +161,7 @@ export function buildModel(p: TrendViewChartProps, fmt: (v: number) => string): 
     summary,
     margin: { top: labelled || p.chart === "range" ? 22 : 10, right: p.chart === "line" && p.range === "m" ? 24 : 6, bottom: p.chart === "range" || p.chart === "pair" ? 12 : 0, left: 0 },
     xAxisHeight: months ? 24 : 42,
-    yAxisWidth: p.compact ? 0 : p.format === "duration" || p.chart === "range" || p.unit === "%" ? 46 : 38,
+    yAxisWidth: p.compact ? 0 : p.format === "duration" || p.chart === "range" || p.unit === "%" ? 46 : 46,
     height: p.compact ? 150 : 240,
   };
 }

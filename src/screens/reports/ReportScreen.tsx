@@ -87,7 +87,7 @@ function KindToggle({ kind, week, month }: { kind: "week" | "month"; week: strin
       onPress={() => to && kind !== k && (haptic.select(), router.setParams({ period: to }))}
       className={cn(SEGMENT, "min-w-11 px-3", kind === k && SEGMENT_ON, !to && "opacity-40")}
     >
-      <Text className={cn("text-meta font-medium tracking-normal", kind === k ? "text-foreground" : "text-muted-foreground")}>{label}</Text>
+      <Text className={cn("text-meta font-medium tracking-normal", kind === k ? "text-background" : "text-muted-foreground")}>{label}</Text>
     </Pressable>
   );
   return (

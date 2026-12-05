@@ -4,7 +4,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View, type TextInput } from "react-native";
-import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeOut, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { addCustomTag } from "@/actions/journal";
 import { i18n } from "@/i18n/config";
@@ -25,6 +25,7 @@ import { BehaviorPicker, saveSelection, shownOf } from "./BehaviorPicker";
 import { DURATION } from "@/ui/motion";
 
 function Behaviours({ vm }: { vm: BehavioursVM }) {
+  const reduce = useReducedMotion();
   const { t } = useTranslation("more");
   const insets = useSafeAreaInsets();
   const [initial, setInitial] = useState(() => shownOf(vm.tags));
@@ -121,7 +122,7 @@ function Behaviours({ vm }: { vm: BehavioursVM }) {
       />
       {/* Pinned over the list once something changed, clear of the round action at the phone's foot. */}
       {(dirty || saving) && (
-        <Animated.View entering={FadeInDown.duration(DURATION.base)} exiting={FadeOut.duration(DURATION.fast)} className="absolute inset-x-4" style={{ bottom: Math.max(insets.bottom + 84, 96) }}>
+        <Animated.View entering={reduce ? undefined : FadeInDown.duration(DURATION.base)} exiting={reduce ? undefined : FadeOut.duration(DURATION.fast)} className="absolute inset-x-4" style={{ bottom: Math.max(insets.bottom + 84, 96) }}>
           <Button disabled={saving} onPress={save}>
             {saving ? t("behaviours.saving") : t("behaviours.save")}
           </Button>

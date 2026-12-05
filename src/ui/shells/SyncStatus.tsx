@@ -45,10 +45,19 @@ export function SyncStatus({ hideText = false }: { hideText?: boolean }) {
   const { c } = useTheme();
   if (!s) return null;
   const v = syncView(s, now);
+  const failed = s.connection === "auth_revoked" || s.sync.state === "error";
   const short = s.sync.lastSuccessAt ? agoShort(s.sync.lastSuccessAt, now) : "";
   return (
     <Press activeScale={0.96} accessibilityRole="button" accessibilityLabel={v.label} onPress={() => push("/settings?s=source")} className="h-11 min-w-11 flex-row items-center justify-end gap-1.5 rounded-full pl-2 pr-0.5">
-      {!hideText && <Text className="min-w-[3ch] whitespace-nowrap text-right font-numeric text-body font-semibold tabular-nums text-muted-foreground">{short}</Text>}
+      {!hideText &&
+        (failed ? (
+          // A failure is a state, not an age: the slot must say so, or a stale day reads as a fresh one.
+          <Text numberOfLines={1} className="min-w-[3ch] whitespace-nowrap text-right text-body font-semibold text-recovery-red-text">
+            {i18n.t("ui:sync.failed")}
+          </Text>
+        ) : short ? (
+          <Text className="min-w-[3ch] whitespace-nowrap text-right font-numeric text-body font-semibold tabular-nums text-muted-foreground">{short}</Text>
+        ) : null)}
       {/* The band with its dot at the top right, ringed in the header's colour (the web's Band). */}
       <View className="ml-1 size-6 items-center justify-center">
         <BandIcon size={22} color={c.foreground} />

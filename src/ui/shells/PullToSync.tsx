@@ -2,11 +2,13 @@ import { useEffect } from "react";
 import { RefreshCw } from "lucide-react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import { i18n } from "@/i18n/config";
 import { haptic } from "../haptics";
 import { DURATION, EASE } from "../motion";
 import { ring, useShadow } from "../shadow";
 import { useTheme } from "../theme";
+import { toast } from "../Toast";
 
 // The web's pull to sync (pulse src/components/shells/AppLifecycle.tsx): pull distance is half the finger's travel, a
 // pull of TRIGGER starts a sync, and the indicator follows the finger up to MAX.
@@ -28,9 +30,9 @@ export function usePullToSync(offset: SharedValue<number>, onRefresh?: () => voi
   /** 1 for SHOWN_MS after a pull (the chip stays and spins), 0 otherwise. */
   const syncing = useSharedValue(0);
   const run = () => {
-    syncing.value = withTiming(1, ease);
-    void Promise.resolve(onRefresh?.()).catch(() => {});
-    setTimeout(() => (syncing.value = withTiming(0, ease)), SHOWN_MS);
+    // The hold and the retirement are one animation on the value, so a second pull restarts it and nothing outlives the screen.
+    syncing.value = withSequence(withTiming(1, ease), withDelay(SHOWN_MS, withTiming(0, ease)));
+    void Promise.resolve(onRefresh?.()).catch(() => toast.error(i18n.t("ui:sync.failed")));
   };
   const gesture = Gesture.Pan()
     .enabled(!!onRefresh)
@@ -42,15 +44,18 @@ export function usePullToSync(offset: SharedValue<number>, onRefresh?: () => voi
     })
     .onUpdate((e) => {
       if (!armed.value) return;
-      const next = Math.max(0, Math.min(e.translationY / 2, MAX));
-      // Felt as the pull crosses the point where letting go syncs.
-      if (pull.value < TRIGGER && next >= TRIGGER) runOnJS(haptic.success)();
+      // Progressive resistance past MAX instead of a hard stop: the chip keeps giving a little, then slows.
+      const raw = Math.max(0, e.translationY / 2);
+      const next = raw <= MAX ? raw : MAX + (raw - MAX) * 0.2;
+      // Felt as the pull crosses the point where letting go syncs: a detent catching, not a completion.
+      if (pull.value < TRIGGER && next >= TRIGGER) runOnJS(haptic.select)();
       pull.value = next;
     })
-    .onFinalize(() => {
+    .onFinalize((e) => {
       const fire = armed.value && pull.value >= TRIGGER;
       armed.value = false;
-      pull.value = withTiming(0, ease);
+      // Leave the finger at the speed it was moving; a nudge and a yank must not land identically.
+      pull.value = withSpring(0, { duration: 260, dampingRatio: 0.8, velocity: e.velocityY / 2 });
       if (fire) runOnJS(run)();
     });
   return { gesture, indicator: onRefresh ? <PullIndicator pull={pull} syncing={syncing} /> : null };
@@ -65,9 +70,18 @@ function PullIndicator({ pull, syncing }: { pull: SharedValue<number>; syncing: 
   const shadow = useShadow();
   const insets = useSafeAreaInsets();
   const spin = useSharedValue(0);
-  useEffect(() => {
-    spin.value = withRepeat(withTiming(360, { duration: 900, easing: Easing.linear }), -1);
-  }, [spin]);
+  // The arrows turn only while a sync is showing; a hidden chip must not run a permanent loop.
+  useAnimatedReaction(
+    () => syncing.value > 0,
+    (on) => {
+      if (on) spin.value = withRepeat(withTiming(360, { duration: 900, easing: Easing.linear }), -1);
+      else {
+        cancelAnimation(spin);
+        spin.value = 0;
+      }
+    },
+  );
+  useEffect(() => () => cancelAnimation(spin), [spin]);
   const chip = useAnimatedStyle(() => {
     const at = Math.max(pull.value, syncing.value * TRIGGER);
     return { opacity: Math.min(1, at / TRIGGER), transform: [{ translateY: at / 2 }] };
