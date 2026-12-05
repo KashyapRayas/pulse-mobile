@@ -30,7 +30,7 @@ export function UpdateCard() {
           {t("update.downloading", { percent: Math.round(progress * 100) })}
         </Text>
       ) : (
-        <View className="mt-2 min-h-11 flex-row items-center gap-6">
+        <View className="mt-2 min-h-11 flex-row flex-wrap items-center gap-x-6">
           <Press activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t("update.toVersion", { version: u.version })} onPress={update} className="min-h-11 flex-row items-center gap-2">
             <Icon icon={ArrowDownToLine} size={18} tone="foreground" strokeWidth={1.75} />
             <Text className="text-body font-semibold">{t("update.update")}</Text>

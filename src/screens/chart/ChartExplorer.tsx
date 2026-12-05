@@ -116,7 +116,7 @@ function Stat({ label, value, format, unit, text }: { label: string; value: numb
   return (
     <View accessible accessibilityLabel={t("statAria", { label, value: has ? (text ?? valueText(value, format, unit)) : t("noValue") })} className="min-w-0 flex-1">
       <Text className={cn(LABEL, "text-muted-foreground")}>{label}</Text>
-      <Text className="font-numeric text-display font-bold leading-8 tabular-nums" numberOfLines={1}>
+      <Text className="font-numeric text-display font-bold leading-8 tabular-nums" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
         {has ? s : MISSING}
         {has && unit ? <Text className="text-meta font-semibold text-muted-foreground">{unitText(unit)}</Text> : null}
       </Text>

@@ -43,7 +43,7 @@ export function GradientBanner({ from, to, onPress, role, accessibilityLabel, ch
   const shadow = useCardStyle();
   const { scheme } = useTheme();
   return (
-    <Press activeScale={0.96} accessibilityRole={role} accessibilityLabel={accessibilityLabel} onPress={onPress} className="h-14 w-full flex-row items-center gap-3 overflow-hidden rounded-2xl px-4" style={shadow}>
+    <Press activeScale={0.96} accessibilityRole={role} accessibilityLabel={accessibilityLabel} onPress={onPress} className="min-h-14 w-full flex-row items-center gap-3 overflow-hidden rounded-2xl px-4 py-2" style={shadow}>
       <Gradient from={from} to={to} />
       {/* The gradient covers the card's own lit top edge, so it is drawn again over it. */}
       {scheme === "dark" && <CardEdge />}
