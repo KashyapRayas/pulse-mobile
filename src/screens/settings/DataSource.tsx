@@ -142,7 +142,7 @@ function SyncNowButton({ syncing }: { syncing: boolean }) {
     <Button
       variant="secondary"
       className="flex-1"
-      disabled={syncing}
+      busy={syncing}
       onPress={async () => {
         haptic.tap();
         await refresh();

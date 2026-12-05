@@ -1,21 +1,19 @@
 // Onboarding's buttons, stacked as Linear's sign-in choices (LN12): full-width, 48 px, 8 px apart, so the gaps between them
 // are equal. Connect is an outline button with Health Connect's official icon, so the step reads as Health Connect's; a
 // second choice ("Explore with sample data") is a filled secondary button; a way out ("Not now") is a text button
-// under them. Labels are 16 px, the app's row size, so each is the kit's Button in the size its variant names.
+// under them. Labels are 16 px, the app's row size; each is the kit's Button at 48 px (`h-12` over the touch size's 44).
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
 import { HealthConnectMark } from "@/ui/HealthConnectMark";
 
 /** "Connect Health Connect": an outline button with the Google Health mark (Fitbit data reaches Health Connect through the Google Health app), label in the foreground token. */
-export function ConnectButton({ label, pending, onPress }: { label?: string; pending?: boolean; onPress: () => void }) {
-  const { c } = useTheme();
+export function ConnectButton({ label, onPress }: { label?: string; onPress: () => void }) {
   const { t } = useTranslation("onboarding");
   return (
-    <Button variant="outline" haptic busy={pending} className="h-12 w-full" onPress={onPress}>
-      {pending ? <ActivityIndicator size="small" color={c.foreground} /> : <HealthConnectMark size={20} />}
+    <Button variant="outline" haptic className="h-12 w-full" onPress={onPress}>
+      <HealthConnectMark size={20} />
       <Text className="text-body font-semibold text-foreground">{label ?? t("connect.button")}</Text>
     </Button>
   );

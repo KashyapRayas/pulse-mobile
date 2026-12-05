@@ -141,12 +141,13 @@ export default function Kit() {
             </View>
           </Frame>
         </Entry>
-        <Entry name="Button" file="src/ui/Button.tsx" use="The touch sizes: text buttons in content and sheets, the sheet footer pills." props={["variant: default | outline | secondary | ghost | outline-pill", "size: touch | icon-touch | sheet"]}>
+        <Entry name="Button" file="src/ui/Button.tsx" use="The touch size for text buttons and the icon size for icon-only buttons; every action button is one of these." props={["variant: default | outline | secondary | ghost | outline-pill", "size: touch | icon-touch", "busy"]}>
           <Frame name="variants">
             <View className="flex-row flex-wrap gap-2">
               <Button>Default</Button>
               <Button variant="secondary">Secondary</Button>
-              <Button variant="outline-pill" className="px-5">Outline</Button>
+              <Button variant="outline-pill" className="px-5">Outline pill</Button>
+              <Button variant="secondary" busy>Busy</Button>
               <Button variant="secondary" disabled>Disabled</Button>
             </View>
           </Frame>

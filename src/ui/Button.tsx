@@ -35,7 +35,7 @@ export type ButtonProps = {
   size?: Size;
   onPress?: () => void;
   disabled?: boolean;
-  /** A pending action: drawn as disabled, and spoken as busy ("Connecting…"). */
+  /** A pending action: drawn as disabled and announced busy; the caller owns the label ("Saving…"). */
   busy?: boolean;
   /** A string becomes the label in the variant's text style; anything else (an icon) is drawn as is. */
   children: ReactNode;

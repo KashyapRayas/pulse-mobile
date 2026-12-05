@@ -300,7 +300,7 @@ export function ConfirmDialog({
   pending: boolean;
   onCancel: () => void;
   onConfirm: () => void;
-  /** "outline" (red text, the web's Disconnect and Delete) or "primary" (Choose account). */
+  /** "outline" (red text on the secondary fill, with a red border) or "primary" (Choose account). */
   confirmVariant?: "outline" | "primary";
 }) {
   const { t } = useTranslation();

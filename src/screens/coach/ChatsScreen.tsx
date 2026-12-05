@@ -83,8 +83,8 @@ export function ChatsScreen() {
       primary={
         <View className="gap-6">
           <Button variant="secondary" className="h-12 self-start" onPress={() => open(`/coach?n=${generateId()}`)}>
-            <Icon icon={SquarePen} size={18} />
-            <Text className="text-body font-semibold">{t("bar.newChat")}</Text>
+            <Icon icon={SquarePen} size={18} tone="secondary-foreground" />
+            <Text className="text-body font-semibold text-secondary-foreground">{t("bar.newChat")}</Text>
           </Button>
           {failed ? (
             // A failed read is not a dead end: say so and offer the retry.
