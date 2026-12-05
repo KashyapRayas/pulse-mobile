@@ -19,7 +19,8 @@ import { Skeleton, SkeletonText } from "@/ui/Skeleton"
 import { Text } from "@/ui/Text"
 import { IntradayHrChart, IntradayHrChartSkeleton } from "@/ui/charts/IntradayHrChart"
 import { ZoneBars, ZoneBarsSkeleton } from "@/ui/charts/ZoneBars"
-import { ACTIVITY_ICON } from "@/ui/metrics/ActivityCard"
+import { sportByKey } from "@/core/algorithms/sports"
+import { SPORT_ICON } from "@/ui/icons"
 import { InsightCard, InsightCardSkeleton } from "@/ui/metrics/InsightCard"
 import { KeyStatRow, KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow"
 import { CAPTION, LABEL, StatusChip, ValueUnit } from "@/ui/metrics/primitives"
@@ -79,7 +80,7 @@ export function ActivityScreen() {
         bodySkeleton={<BodySkeleton />}
         subtitle={t("activity.subtitle", { day: dayLabel(vm.day, today), start: clock(vm.start, timeZone), end: clock(vm.end, timeZone) })}
         align="start"
-        titleIcon={<Icon icon={ACTIVITY_ICON[vm.kind]} size={24} tone="foreground" strokeWidth={1.75} />}
+        titleIcon={<Icon icon={SPORT_ICON[sportByKey(vm.sport).glyph]} size={24} tone="foreground" strokeWidth={1.75} />}
         backHref={strainHref}
         // The coach pill takes the foot of the screen, full width, in place of the round coach button.
         floatingAction={!coach}

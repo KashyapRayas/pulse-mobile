@@ -1,26 +1,21 @@
 // A workout logged by hand (`/workout/log`): the sports the form offers, the draft it holds and its check. Pure, so it
 // is tested in Node (manualWorkout.test.ts). The recorder (workoutRecorder.ts logManual) saves the result to Health
 // Connect as a finished session with no heart-rate samples; its Strain comes from the band's heart rate in that window.
+import { isSportKey, sportByKey, SPORTS, type SportKey } from "@/core/algorithms/sports";
 import { MIN_EXERCISE_SEC } from "@/health/exerciseDedup";
 import { addDays, fromWall, wall } from "@/lib/time";
 import type { WorkoutType } from "./workout";
 
-/** The sports the form offers, the recorder's six first. */
-export const LOG_TYPES = [
-  "walk", "run", "cycle", "strength", "hiit", "weights", "yoga", "pilates", "swim", "hike",
-  "row", "elliptical", "stairs", "tennis", "soccer", "dance", "climb", "other",
-] as const;
-export type LogType = (typeof LOG_TYPES)[number];
+/** The sports the form offers: every sport (sports.ts). */
+export const LOG_TYPES = SPORTS.map((x) => x.key) as readonly SportKey[];
+export type LogType = SportKey;
+export const isLogType = (v: string | undefined): v is LogType => isSportKey(v);
 
-/** Health Connect's ExerciseSessionRecord types (androidx ExerciseSessionRecord constants), as HC_EXERCISE. */
-export const LOG_HC: Record<LogType, number> = {
-  walk: 79, run: 56, cycle: 8, strength: 70, hiit: 36, weights: 81, yoga: 83, pilates: 48, swim: 74, hike: 37,
-  row: 54, elliptical: 25, stairs: 68, tennis: 76, soccer: 64, dance: 16, climb: 51, other: 0,
-};
+/** Health Connect's ExerciseSessionRecord types (androidx ExerciseSessionRecord constants) a sport saves as. */
+export const LOG_HC = Object.fromEntries(SPORTS.map((x) => [x.key, x.code])) as Record<LogType, number>;
 
 /** The recorder's own type for a logged sport (the workout row needs one); the rest are "other". */
-export const recorderType = (t: LogType): WorkoutType =>
-  t === "weights" ? "strength" : t === "walk" || t === "run" || t === "cycle" || t === "strength" || t === "hiit" ? t : "other";
+export const recorderType = (t: LogType): WorkoutType => sportByKey(t).recorder;
 
 /** The longest workout the form takes. */
 export const MAX_LOG_MIN = 24 * 60;

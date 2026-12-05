@@ -5,39 +5,36 @@
 // to the foot like every task page's. The caret opens the sport picker.
 import { MISSING, valueRange } from "@/lib/format";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, View } from "react-native";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronDown, ChevronUp, Search, X } from "lucide-react-native";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { arcPath } from "@/ui/charts/geometry";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
-import { cn } from "@/ui/cn";
-import { Divided } from "@/ui/Divided";
 import { Icon } from "@/ui/Icon";
 import { BeatingHeart, LivePill, LiveTrace } from "@/ui/metrics/LiveHeartRate";
 import { CAPTION } from "@/ui/metrics/primitives";
-import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
 import { TYPE } from "@/ui/type";
-import { EmptyState } from "@/ui/shells/EmptyState";
 import { HeaderButton } from "@/ui/shells/Header";
-import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
-import { Switch, TextField } from "@/screens/settings/controls";
+import { TaskPage } from "@/ui/shells/TaskPage";
+import { Switch } from "@/screens/settings/controls";
 import { FormAlert } from "@/screens/log/fields";
 import { queryCtx, useApp } from "@/state/app";
 import { useLiveBle } from "@/state/liveBle";
 import { workoutRecorder } from "@/live/workoutRecorder";
-import { WORKOUT_TYPES, type WorkoutType } from "@/live/workout";
+import type { SportKey } from "@/core/algorithms/sports";
+import { sportName } from "@/lib/sportName";
 import { loadWorkoutStart, type WorkoutStart } from "@/live/workoutStart";
 import { exerciseWriteAllowed } from "@/health/connect";
 import { haptic } from "@/ui/haptics";
 import { zonePosition } from "@/live/activityView";
 import { workoutNativeAvailable } from "../../../modules/pulse-workouts";
 import { useTheme } from "@/ui/theme";
-import { ACTIVITY_GLYPH, activityName } from "./activityKit";
-import { matchesQuery, recentTypes, sortedTypes } from "./picker";
+import { recentTypes } from "./picker";
+import { SportPicker } from "./SportPicker";
 
 export function StartActivityScreen() {
   const { t } = useTranslation("workouts");
@@ -46,7 +43,7 @@ export function StartActivityScreen() {
   const profile = useApp((s) => s.profile);
   const recent = useMemo(() => recentTypes(state.history), [state.history]);
   // The last sport by default, as WHOOP opens on the most recent one.
-  const [picked, setPicked] = useState<WorkoutType | null>(null);
+  const [picked, setPicked] = useState<SportKey | null>(null);
   const type = picked ?? recent[0] ?? "walk";
   const [picking, setPicking] = useState(false);
   const [targetOn, setTargetOn] = useState(true);
@@ -84,21 +81,21 @@ export function StartActivityScreen() {
   const target = start?.target ?? null;
   const ready = live && !!start && !state.busy && !starting && workoutNativeAvailable;
   const caret = (
-    <HeaderButton accessibilityRole="button" accessibilityLabel={t("start.choose", { name: activityName(type) })} onPress={() => setPicking((p) => !p)}>
+    <HeaderButton accessibilityRole="button" accessibilityLabel={t("start.choose", { name: sportName(type) })} onPress={() => setPicking((p) => !p)}>
       <Icon icon={picking ? ChevronUp : ChevronDown} size={20} tone="foreground" strokeWidth={2} />
     </HeaderButton>
   );
 
   if (picking)
     return (
-      <TaskPage title={activityName(type)} action={caret}>
-        <Picker type={type} recent={recent} onPick={(k) => { setPicked(k); setPicking(false); }} />
+      <TaskPage title={sportName(type)} action={caret}>
+        <SportPicker value={type} recent={recent} onPick={(k) => { setPicked(k); setPicking(false); }} />
       </TaskPage>
     );
 
   return (
     <TaskPage
-      title={activityName(type)}
+      title={sportName(type)}
       action={caret}
       footer={
         <>
@@ -192,57 +189,5 @@ function TargetRing({ value, on }: { value: number | null; on: boolean }) {
       <Circle cx={14} cy={14} r={r} stroke={c["dial-track"]} strokeWidth={2.5} fill="none" />
       {share > 0 && <Path d={arcPath(14, 14, r, 0, share * 359.9)} stroke={c.strain} strokeWidth={2.5} fill="none" />}
     </Svg>
-  );
-}
-
-/** The sports under a search field: MOST RECENT over ALL A-Z, as the kit's task pages list a group. */
-function Picker({ type, recent, onPick }: { type: WorkoutType; recent: WorkoutType[]; onPick: (t: WorkoutType) => void }) {
-  const { t } = useTranslation("workouts");
-  const [q, setQ] = useState("");
-  const all = useMemo(() => sortedTypes(WORKOUT_TYPES, activityName), []);
-  const shown = all.filter((k) => matchesQuery(activityName(k), q));
-  return (
-    <View className="pt-2">
-      <TextField
-        variant="search"
-        accessibilityLabel={t("start.search")}
-        placeholder={t("start.search")}
-        value={q}
-        onChangeText={setQ}
-        returnKeyType="search"
-        autoCapitalize="none"
-        left={
-          <View className="w-11 justify-center pl-4" pointerEvents="none">
-            <Icon icon={Search} size={20} tone="muted-foreground" />
-          </View>
-        }
-        right={
-          q ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t("start.clearSearch")} hitSlop={8} onPress={() => setQ("")} className="size-11 items-center justify-center">
-              <Icon icon={X} size={18} tone="muted-foreground" />
-            </Pressable>
-          ) : undefined
-        }
-      />
-      {!q && recent.length > 0 && (
-        <>
-          <View className="mt-4"><TaskSection>{t("start.recent")}</TaskSection></View>
-          <Divided>{recent.map((k) => <PickerRow key={`r-${k}`} k={k} on={k === type} onPick={onPick} />)}</Divided>
-        </>
-      )}
-      <View className="mt-4"><TaskSection>{t("start.all")}</TaskSection></View>
-      <Divided>{shown.map((k) => <PickerRow key={k} k={k} on={k === type} onPick={onPick} />)}</Divided>
-      {shown.length === 0 && <EmptyState body={t("start.noMatch", { query: q.trim() })} />}
-    </View>
-  );
-}
-
-function PickerRow({ k, on, onPick }: { k: WorkoutType; on: boolean; onPick: (t: WorkoutType) => void }) {
-  return (
-    <Press accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={() => onPick(k)} className="min-h-12 flex-row items-center gap-3 py-2">
-      <Icon icon={ACTIVITY_GLYPH[k]} size={20} tone={on ? "foreground" : "muted-foreground"} />
-      <Text className={cn(TYPE.rowTitle, "min-w-0 flex-1")} numberOfLines={1}>{activityName(k)}</Text>
-      {on && <Icon icon={Check} size={18} tone="foreground" strokeWidth={2} />}
-    </Press>
   );
 }

@@ -1,4 +1,5 @@
 /** Personal workout records. Epochs split reconnects/pauses so missing HR is never filled across a gap. */
+import { isSportKey, type SportKey } from "@/core/algorithms/sports";
 import { trimp, zoneOf, zonesOf } from "@/core/engine/strain";
 import type { Metric } from "@/lib/reasons";
 import type { ActivityBody, ActivityStrainSetup } from "./activityView";
@@ -44,7 +45,15 @@ export type RecordedWorkout = {
   manual?: true;
   /** The Health Connect exercise type it was saved with (manualWorkout.ts LOG_HC); `type` is the nearest of the six. */
   exerciseType?: number;
+  /**
+   * The sport picked (sports.ts), when it is not one of the six: `type` is only what the native recorder knows. Sessions
+   * recorded before the full list have none and read as their `type`.
+   */
+  sport?: SportKey;
 };
+
+/** The sport a session was for: the one picked, else its recorder type (whose names are sport keys). */
+export const sportOf = (w: Pick<RecordedWorkout, "type" | "sport">): SportKey => w.sport ?? w.type;
 
 /** Health Connect's ExerciseSessionRecord types for Pulse's workouts (androidx ExerciseSessionRecord constants). */
 export const HC_EXERCISE: Record<WorkoutType, number> = { walk: 79, run: 56, cycle: 8, strength: 70, hiit: 36, other: 0 };
@@ -68,6 +77,8 @@ export function parseRecordedWorkout(input: string | unknown): RecordedWorkout {
     !["recording", "paused", "interrupted", "completed"].includes(x.status) ||
     !finite(x.startedAt) || !finite(x.activeMs) || x.activeMs < 0 || !finite(x.revision) ||
     !finite(x.seq) || !finite(x.updatedAt) || (x.endedAt !== null && !finite(x.endedAt))) throw new Error("invalidSession");
+  // A sport this build does not know (a later one's) reads as the recorder type rather than failing the recording.
+  if (x.sport !== undefined && !isSportKey(x.sport)) delete x.sport;
   return x;
 }
 export function parseWorkoutSample(x: WorkoutSample): WorkoutSample {

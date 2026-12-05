@@ -5,6 +5,7 @@
 import type { ChipTone, DashboardKey, FormatKey, GoodDirection, RecoveryBand as Band, StressLevel } from "./_lib";
 import type { Metric, MetricTag, ReasonCode } from "@/lib/reasons";
 import type { EnergyBand } from "@/core/engine/energyBank";
+import type { SportKey } from "@/core/algorithms/sports";
 import type { BloodPressureCategory } from "@/core/scoring/bloodPressure";
 import type { BloodPressureSummary } from "./bloodPressure";
 
@@ -76,6 +77,7 @@ export type TimelineItem =
       day: string;
       name: string;
       activityKind: ActivityKind;
+      sport: SportKey;
       strain: Metric<number>;
       start: number;
       end: number;
@@ -269,6 +271,8 @@ export type ActivityVM = {
   day: string;
   name: string;
   kind: ActivityKind;
+  /** What Health Connect says it was (sports.ts); drives the glyph. */
+  sport: SportKey;
   start: number;
   end: number;
   strain: Metric<number>;

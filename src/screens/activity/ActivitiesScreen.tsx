@@ -154,7 +154,7 @@ function Day({ g, today, timeZone }: { g: Group; today: string; timeZone: string
         <Card className="p-1.5">
           <View className="gap-1.5">
             {[
-              ...g.items.map((a) => ({ start: a.start, row: a.kind === "activity" ? <ActivityCard key={`activity-${a.id}`} name={a.name} kind={a.activityKind} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} /> : <SleepCard key={`${a.kind}-${a.id}`} kind={a.kind} minutes={a.minutes} start={a.start} end={a.end} href={a.kind === "nap" ? napHref(a.id) : dayHref("/sleep", g.day, today)} timeZone={timeZone} /> })),
+              ...g.items.map((a) => ({ start: a.start, row: a.kind === "activity" ? <ActivityCard key={`activity-${a.id}`} name={a.name} kind={a.activityKind} sport={a.sport} strain={a.strain} start={a.start} end={a.end} distanceKm={a.distanceKm} paceS={a.paceS} href={activityHref(a.id)} timeZone={timeZone} /> : <SleepCard key={`${a.kind}-${a.id}`} kind={a.kind} minutes={a.minutes} start={a.start} end={a.end} href={a.kind === "nap" ? napHref(a.id) : dayHref("/sleep", g.day, today)} timeZone={timeZone} /> })),
               ...g.detected.map((d) => ({ start: d.start, row: <DetectedRow key={`detected-${d.start}`} item={d} timeZone={timeZone} /> })),
             ]
               .sort((a, b) => b.start - a.start)

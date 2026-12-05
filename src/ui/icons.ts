@@ -1,4 +1,5 @@
-import { Activity, Bike, Dumbbell, Footprints, HeartPulse, Hourglass, PersonStanding, RefreshCw, Timer, Watch, createLucideIcon, type LucideIcon } from "lucide-react-native";
+import { Accessibility, Activity, Bike, CircleDot, Dumbbell, Flag, Flower2, Footprints, HandFist, HeartPulse, Hourglass, Mountain, MountainSnow, Music, PersonStanding, RefreshCw, RugbyBall, Sailboat, Snowflake, StretchHorizontal, Swords, Timer, Volleyball, Watch, WavesLadder, Zap, createLucideIcon, type LucideIcon } from "lucide-react-native";
+import type { SportGlyph } from "@/core/algorithms/sports";
 import type { ReasonCode } from "@/lib/reasons";
 
 // src/lib/reasons.ts and src/lib/bands.ts are copies of the web files and their icons come from lucide-react (the
@@ -20,6 +21,33 @@ export const ACTIVITY_ICON: Record<ActivityKind, LucideIcon> = {
   walk: Footprints,
   strength: Dumbbell,
   workout: Timer,
+};
+
+/** The glyph of each sport (sports.ts): lucide has no racket, so the racket sports draw a ball. */
+export const SPORT_ICON: Record<SportGlyph, LucideIcon> = {
+  run: PersonStanding,
+  walk: Footprints,
+  mountain: Mountain,
+  bike: Bike,
+  dumbbell: Dumbbell,
+  zap: Zap,
+  stretch: StretchHorizontal,
+  flower: Flower2,
+  heart: HeartPulse,
+  music: Music,
+  racket: CircleDot,
+  ball: Volleyball,
+  rugby: RugbyBall,
+  fist: HandFist,
+  swords: Swords,
+  swim: WavesLadder,
+  sail: Sailboat,
+  snow: Snowflake,
+  ski: MountainSnow,
+  flag: Flag,
+  access: Accessibility,
+  timer: Timer,
+  activity: Activity,
 };
 
 /** The reference app's Home glyph: a house outline framing a rising line chart. Lucide's house, door swapped for a chart. */

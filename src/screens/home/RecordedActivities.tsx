@@ -7,7 +7,7 @@ import { localDay } from "@/lib/time";
 import { appStore } from "@/state/app";
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { activityView } from "@/live/activityView";
-import type { RecordedWorkout, WorkoutType } from "@/live/workout";
+import { sportOf, type RecordedWorkout, type WorkoutType } from "@/live/workout";
 import { ActivityCard, type ActivityKind } from "@/ui/metrics/ActivityCard";
 import { activityName } from "../workout/activityKit";
 import { strainSetupOf } from "../workout/LiveActivityScreen";
@@ -47,8 +47,9 @@ export function RecordedActivityCard({ row, timeZone }: { row: RecordedRow; time
   const { session, strain } = row;
   return (
     <ActivityCard
-      name={activityName(session.type)}
+      name={activityName(sportOf(session))}
       kind={KIND[session.type]}
+      sport={sportOf(session)}
       strain={{ value: strain, reason: null, provisional: false }}
       start={session.startedAt}
       end={session.endedAt ?? session.updatedAt}

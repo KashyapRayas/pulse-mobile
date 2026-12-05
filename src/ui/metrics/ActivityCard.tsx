@@ -6,7 +6,8 @@ import { quantity } from "@/lib/units";
 import type { Metric } from "@/lib/reasons";
 import { cn } from "../cn";
 import { Icon } from "../Icon";
-import { ACTIVITY_ICON, type ActivityKind } from "../icons";
+import { sportByKey, type SportKey } from "@/core/algorithms/sports";
+import { ACTIVITY_ICON, SPORT_ICON, type ActivityKind } from "../icons";
 import { Skeleton, SkeletonText } from "../Skeleton";
 import { Text } from "../Text";
 import { capTrim } from "./primitives";
@@ -25,6 +26,8 @@ export type ActivityCardProps = {
   /** "Running", "Strength training", "Cycling", "Walking", "Workout". */
   name: string;
   kind: ActivityKind;
+  /** The sport, when known: its glyph replaces the kind's (a racket for badminton, not a stopwatch). */
+  sport?: SportKey;
   /** Activity strain; null with `insufficient_hr_data` shows "--". */
   strain: Metric<number>;
   /** Epoch ms. */
@@ -96,8 +99,8 @@ export function TimelineRow({
   );
 }
 
-export function ActivityCard({ name, kind, strain, start, end, href, timeZone, distanceKm, paceS }: ActivityCardProps) {
-  const glyph = ACTIVITY_ICON[kind];
+export function ActivityCard({ name, kind, sport, strain, start, end, href, timeZone, distanceKm, paceS }: ActivityCardProps) {
+  const glyph = sport ? SPORT_ICON[sportByKey(sport).glyph] : ACTIVITY_ICON[kind];
   const s = clock(start, timeZone);
   const e = clock(end, timeZone);
   const value = formatValue("pct", strain.value);

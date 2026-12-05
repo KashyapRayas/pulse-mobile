@@ -2,6 +2,8 @@
 // Ported from Pulse's src/server/queries/common.ts; every Postgres read is a Store read.
 import type { DetectedActivity } from "@/core/algorithms/autoWorkout";
 import { STRENGTH_TYPES } from "@/core/algorithms/healthspan";
+import { sportOfHc, type SportKey } from "@/core/algorithms/sports";
+import { sportName } from "@/lib/sportName";
 import { zonesOf as engineZones } from "@/core/engine/strain";
 import { i18n } from "@/i18n/config";
 import type { Exercise, Metrics } from "@/data/types";
@@ -278,12 +280,22 @@ export async function exercisesBetween(ctx: QueryCtx, from: string, to: string):
   return (await ctx.store.allExercises()).filter((e) => e.day >= from && e.day <= to).sort(byStart);
 }
 
+/** The sport Health Connect typed a workout as (sports.ts); an unlisted or generic type is "other". */
+export const sportOfExercise = (e: Pick<ExerciseRow, "type">): SportKey => sportOfHc(e.type).key;
+
+/** The workout's own title, else its sport's name; "Workout" when Health Connect only said it was a workout. */
+export function exerciseName(e: Pick<ExerciseRow, "type" | "name">): string {
+  const sport = sportOfExercise(e);
+  const kind = activityKind(e.type);
+  return e.name?.trim() || (kind === "workout" && sport !== "other" ? sportName(sport) : ACTIVITY_NAME[kind]);
+}
+
 export function activityItem(e: ExerciseRow, row: DayRow | undefined): Extract<TimelineItem, { kind: "activity" }> {
   const kind = activityKind(e.type);
   const a = row?.activities.find((x) => x.id === e.id);
   const st = activityStrainOf(a);
   const strain = st != null ? ok(st) : none<number>(a && a.hrCount > 0 ? "insufficient_hr_data" : "band_not_worn");
-  return { kind: "activity", id: e.id, day: e.day, name: e.name?.trim() || ACTIVITY_NAME[kind], activityKind: kind, strain, start: ms(e.startTs), end: ms(e.endTs), ...distanceOf(e) };
+  return { kind: "activity", id: e.id, day: e.day, name: exerciseName(e), activityKind: kind, sport: sportOfExercise(e), strain, start: ms(e.startTs), end: ms(e.endTs), ...distanceOf(e) };
 }
 
 /** Distance in km where the workout recorded one, and pace (seconds per km) for runs and walks. */

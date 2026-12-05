@@ -279,11 +279,21 @@ describe("logManual", () => {
   it("saves the workout to Health Connect, then keeps it so Delete can find it", async () => {
     const r = await recorder();
     expect(await r.logManual(logged, "Asia/Kolkata")).toBe("hc-1");
-    expect(fake.saveExercise).toHaveBeenCalledWith(expect.objectContaining({ start: 1_000_000, end: 3_700_000, exerciseType: 83, title: "workouts:log.types.yoga" }));
+    expect(fake.saveExercise).toHaveBeenCalledWith(expect.objectContaining({ start: 1_000_000, end: 3_700_000, exerciseType: 83, title: "workouts:sports.yoga" }));
     const [row] = await store.list();
     expect(row).toMatchObject({ manual: true, hcId: "hc-1", type: "other", exerciseType: 83, status: "completed", startedAt: 1_000_000, endedAt: 3_700_000, timeZone: "Asia/Kolkata" });
     expect(row.id).toMatch(/^manual-[a-zA-Z0-9-]+$/);
     expect(fake.saveExercise.mock.calls[0][0].clientRecordId).toBe(row.id);
+  });
+
+  it("saves a racket sport as its own Health Connect type, and padel as tennis under its name", async () => {
+    const r = await recorder();
+    await r.logManual({ ...logged, type: "badminton" }, "UTC");
+    expect(fake.saveExercise).toHaveBeenLastCalledWith(expect.objectContaining({ exerciseType: 2, title: "workouts:sports.badminton" }));
+    await r.logManual({ ...logged, type: "padel" }, "UTC");
+    expect(fake.saveExercise).toHaveBeenLastCalledWith(expect.objectContaining({ exerciseType: 76, title: "workouts:sports.padel" }));
+    const rows = await store.list();
+    expect(rows.map((x) => x.sport).sort()).toEqual(["badminton", "padel"]);
   });
 
   it("writes the title the person typed", async () => {

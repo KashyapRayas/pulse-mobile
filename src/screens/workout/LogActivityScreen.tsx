@@ -1,16 +1,21 @@
 // Log a past activity `/workout/log?d=2026-10-05&type=strength`: the sport, when it started, how long it took and an
-// optional title, saved to Health Connect (so Google Health shows it too) and imported back like any workout. Its Strain
+// optional title, (Pulse's "workout detected" prompt opens it filled in: `start=2026-10-05T18:30&minutes=54&guess=badminton,tennis`) saved to Health Connect (so Google Health shows it too) and imported back like any workout. Its Strain
 // and zones come from the band's heart rate in that window. The check is manualWorkout.ts; the save is the recorder's.
-import { useState } from "react";
-import { View } from "react-native";
+import { useState, useSyncExternalStore } from "react";
+import { Pressable, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { checkDraft, draftFor, LOG_TYPES, overlapping, type LogDraft, type LogType, type ManualWorkout } from "@/live/manualWorkout";
+import { checkDraft, draftFor, isLogType, overlapping, type LogDraft, type LogType, type ManualWorkout } from "@/live/manualWorkout";
+import { sportByKey } from "@/core/algorithms/sports";
+import { sportName } from "@/lib/sportName";
+import { SPORT_ICON } from "@/ui/icons";
+import { Icon } from "@/ui/Icon";
 import { workoutRecorder } from "@/live/workoutRecorder";
 import { clock } from "@/lib/format";
 import { localDay } from "@/lib/time";
 import { activityHref, parseDay } from "@/lib/url";
-import { activityKind, ACTIVITY_NAME, type ExerciseRow } from "@/queries/common";
+import { exerciseName, type ExerciseRow } from "@/queries/common";
 import { DateTimeField } from "@/screens/log/DateTimeField";
 import { Chips, Field, FormAlert, Input } from "@/screens/log/fields";
 import { wallNow } from "@/screens/log/form";
@@ -18,18 +23,21 @@ import { ConfirmDialog } from "@/screens/settings/controls";
 import { useScreen } from "@/screens/useScreen";
 import { appStore, dataChanged, useApp } from "@/state/app";
 import { Button } from "@/ui/Button";
+import { SportPicker } from "./SportPicker";
+import { recentTypes } from "./picker";
 import { haptic } from "@/ui/haptics";
 import { CAPTION } from "@/ui/metrics/primitives";
 import { goBack } from "@/ui/navigate";
 import { TaskPage, TaskSection } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
+import { cn } from "@/ui/cn";
+import { TYPE } from "@/ui/type";
 import { toast } from "@/ui/Toast";
-
-const isLogType = (v: string | undefined): v is LogType => (LOG_TYPES as readonly string[]).includes(v ?? "");
 
 export function LogActivityScreen() {
   const { t } = useTranslation("workouts");
-  const { d, type } = useLocalSearchParams<{ d?: string; type?: string }>();
+  const { d, type, start, minutes, guess } = useLocalSearchParams<{ d?: string; type?: string; start?: string; minutes?: string; guess?: string }>();
+  const recorder = useSyncExternalStore(workoutRecorder.subscribe, workoutRecorder.getSnapshot, workoutRecorder.getSnapshot);
   const demo = useApp((s) => s.source) === "demo";
   const { data: vm } = useScreen(
     async (ctx) => ({ timeZone: ctx.timeZone, exercises: await ctx.store.allExercises() }),
@@ -37,6 +45,7 @@ export function LogActivityScreen() {
   );
   const [draft, setDraft] = useState<LogDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState<{ workout: ManualWorkout; other: ExerciseRow } | null>(null);
   // The clock when the form opened, not the query's: a cached result shown on a later visit carries the time it was read.
@@ -50,12 +59,15 @@ export function LogActivityScreen() {
     );
 
   const today = localDay(now, vm.timeZone);
-  const form = draft ?? draftFor(parseDay(d, today).d, today, vm.timeZone, now, isLogType(type) ? type : "");
+  const suggested = (guess ?? "").split(",").filter(isLogType).slice(0, 3);
+  const first = draftFor(parseDay(d, today).d, today, vm.timeZone, now, isLogType(type) ? type : (suggested[0] ?? ""));
+  // From the "workout detected" prompt: the start and length it noticed, to check and save.
+  const noticed = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(start ?? "") && /^\d{1,4}$/.test(minutes ?? "");
+  const form = draft ?? (noticed ? { ...first, start: start!, minutes: minutes! } : first);
   const set = <K extends keyof LogDraft>(k: K) => (v: LogDraft[K]) => {
     setDraft({ ...form, [k]: v });
     setError(null);
   };
-  const types = LOG_TYPES.map((v) => [v, t(`log.types.${v}`)] as const);
 
   const save = async (workout: ManualWorkout) => {
     setConfirm(null);
@@ -89,7 +101,18 @@ export function LogActivityScreen() {
     void save(r.workout);
   };
 
-  const otherName = (e: ExerciseRow) => e.name?.trim() || ACTIVITY_NAME[activityKind(e.type)];
+  const choose = (k: LogType) => {
+    set("type")(k);
+    setPicking(false);
+  };
+  const otherName = (e: ExerciseRow) => exerciseName(e);
+
+  if (picking)
+    return (
+      <TaskPage title={t("log.pick")}>
+        <SportPicker value={form.type} recent={recentTypes(recorder.history, 4, true)} suggested={suggested} onPick={choose} />
+      </TaskPage>
+    );
 
   return (
     <TaskPage
@@ -107,7 +130,22 @@ export function LogActivityScreen() {
     >
       <View className="gap-6 pt-2">
         <Section title={t("log.activity")}>
-          <Chips label={t("log.activity")} options={types} value={form.type} onChange={(v) => set("type")(v as LogType | "")} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("log.sportA11y", { name: form.type ? sportName(form.type) : t("log.pick") })}
+            onPress={() => setPicking(true)}
+            className="min-h-12 flex-row items-center gap-3 rounded-lg px-1 py-2 active:bg-accent"
+          >
+            {form.type ? <Icon icon={SPORT_ICON[sportByKey(form.type).glyph]} size={20} tone="foreground" /> : null}
+            <Text className={cn(TYPE.rowTitle, "min-w-0 flex-1", !form.type && "text-muted-foreground")} numberOfLines={1}>{form.type ? sportName(form.type) : t("log.pick")}</Text>
+            <Icon icon={ChevronRight} size={18} tone="muted-foreground" />
+          </Pressable>
+          {noticed && (
+            <View className="gap-2">
+              <Text className={CAPTION}>{t("log.detectedBody", { minutes: form.minutes })}</Text>
+              {suggested.length > 0 && <Chips label={t("log.likely")} options={suggested.map((k) => [k, sportName(k)] as const)} value={form.type} onChange={(v) => set("type")(v as LogType | "")} />}
+            </View>
+          )}
         </Section>
         <Section title={t("log.when")}>
           <Field label={t("log.start")}>
@@ -119,7 +157,7 @@ export function LogActivityScreen() {
         </Section>
         <Section title={t("log.details")}>
           <Field label={t("log.name")} hint={t("log.optional")}>
-            <Input accessibilityLabel={t("log.name")} inputMode="text" maxLength={60} placeholder={form.type ? t(`log.types.${form.type}`) : undefined} value={form.title} onChangeText={set("title")} className="text-body" returnKeyType="done" />
+            <Input accessibilityLabel={t("log.name")} inputMode="text" maxLength={60} placeholder={form.type ? sportName(form.type) : undefined} value={form.title} onChangeText={set("title")} className="text-body" returnKeyType="done" />
           </Field>
           <Text className={CAPTION}>{t("log.strainNote")}</Text>
         </Section>
