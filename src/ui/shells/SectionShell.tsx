@@ -111,7 +111,7 @@ function Shell({ variant, title, info, action, aside, icon, href, fill, classNam
 
   if (href)
     return (
-      <CardLink href={href} className={cn("min-w-0 p-4", fill && "flex-1", className)}>
+      <CardLink href={href} className={cn("min-w-0 px-4 pb-6 pt-4", fill && "flex-1", className)}>
         {header}
         {children}
       </CardLink>
@@ -119,7 +119,7 @@ function Shell({ variant, title, info, action, aside, icon, href, fill, classNam
 
   return (
     <Card accessibilityLabel={title} className={cn("py-0", className)}>
-      <View className={cn("min-w-0 p-4", fill && "flex-1")}>
+      <View className={cn("min-w-0 px-4 pb-6 pt-4", fill && "flex-1")}>
         {header}
         {children}
       </View>

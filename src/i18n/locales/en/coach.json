@@ -203,6 +203,7 @@
   },
   "activity": {
     "ask": "Ask Coach about this activity",
+    "label": "Ask Coach",
     "analyzing": "Analyzing…",
     "spokenText": "Coach: {{text}} Ask about this activity.",
     "spokenAnalyzing": "Coach is analyzing this activity. Tap to open the chat.",

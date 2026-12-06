@@ -1,0 +1,24 @@
+# Pane padding and the coach bar's cue
+
+Skills that shaped it: `ux-design` (affordance and signifier: a bar that asks must look like it asks; breathing room
+inside grouped content), `emil-design-eng` (the send arrow as the chat's own control, no new motion).
+
+## What the owner sees
+- Every card (`SectionShell` card and linked card) and every heart-rate zone row has more room at the foot: 24 px
+  below the content in cards (was 16), 16 px in zone rows (was 12). Top and sides are unchanged.
+- The coach bar at the foot of a workout, sleep or nap screen says what it is. A small "Ask Coach" label sits above
+  the analysis line, and the trailing chevron becomes the chat's send arrow in a circle. Before, it was a statement
+  with an up chevron, though tapping it sends a question.
+
+## Files
+`src/ui/shells/SectionShell.tsx`, `src/ui/charts/ZoneBars.tsx`, `src/screens/coach/ActivityCoach.tsx`, and one new key
+`coach:activity.label` in all eight locales.
+
+## Data effects
+None: no `SCORING_VERSION` or `IMPORT_VERSION` change.
+
+## Stays out
+Page-level spacing, sheets (`AppPane`) and the modal panes' own padding.
+
+## Phone checks
+See the test notes shared with the APK.

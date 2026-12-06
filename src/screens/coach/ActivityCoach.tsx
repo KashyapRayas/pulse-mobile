@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View } from "react-native"
-import { ChevronUp } from "lucide-react-native"
+import { ArrowUp } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Mark } from "@/ui/brand"
 import { cn } from "@/ui/cn"
@@ -56,6 +56,7 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
     );
     return () => { live = false; };
   }, [kind, id, auto]);
+  const hasGlance = !!s.text || (auto && !s.failed)
   const inset = useSafeAreaInsets().bottom
   return (
     <View pointerEvents="box-none" className="absolute left-4 right-4" style={{ bottom: Math.max(inset + 12, 24) }}>
@@ -69,12 +70,19 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
           push(`/coach?${params}`)
         }}
       >
-        <Glass radius={RADIUS["4xl"]} className="min-h-14 flex-row items-center gap-3 py-2 pl-2 pr-3">
+        <Glass radius={RADIUS["4xl"]} className="min-h-14 flex-row items-center gap-3 py-2 pl-2 pr-2">
           <CoachGlyph />
-          <Text accessibilityElementsHidden className={cn("min-w-0 flex-1 text-body font-medium", s.text || !auto || s.failed ? "text-foreground" : "animate-pulse text-foreground-secondary")} numberOfLines={s.text ? 2 : undefined}>
-            {s.text ?? (auto && !s.failed ? t("activity.analyzing") : ask)}
-          </Text>
-          <Icon icon={ChevronUp} size={20} tone="foreground-secondary" strokeWidth={2} />
+          <View accessibilityElementsHidden className="min-w-0 flex-1">
+            {/* The label says it is a question to the coach, whatever the glance below it says (or has not yet). */}
+            {hasGlance && <Text className="text-caption font-medium text-foreground-secondary">{t("activity.label")}</Text>}
+            <Text className={cn("text-body font-medium", s.text || !auto || s.failed ? "text-foreground" : "animate-pulse text-foreground-secondary")} numberOfLines={s.text ? 2 : undefined}>
+              {s.text ?? (auto && !s.failed ? t("activity.analyzing") : ask)}
+            </Text>
+          </View>
+          {/* The chat's own send arrow: tapping asks. */}
+          <View accessibilityElementsHidden className="size-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+            <Icon icon={ArrowUp} size={18} tone="foreground" strokeWidth={2} />
+          </View>
         </Glass>
       </Press>
     </View>

@@ -99,7 +99,7 @@ function Rows({ zones, note, noteLink }: { zones: ZoneRow[]; note?: string; note
               key={z.zone}
               accessible
               accessibilityLabel={i18n.t("ui:zones.zoneAria", { label: z.label, range: spoken, duration: durationWords(minutes), share: sh === "<1%" ? i18n.t("ui:zones.shareUnder1") : i18n.t("ui:zones.sharePct", { value: sh.replace("%", "") }) })}
-              className={cn(SECONDARY_ROW, "gap-2 px-3 py-3", !z.seconds && "opacity-40")}
+              className={cn(SECONDARY_ROW, "gap-2 px-3 pb-4 pt-3", !z.seconds && "opacity-40")}
             >
               <View className="flex-row items-baseline gap-2">
                 <Text className={cn(LABEL)}>{z.label}</Text>
@@ -192,7 +192,7 @@ export function ZoneBarsSkeleton({ variant }: { variant: "rows" | "stacked" }) {
       // Each zone row's own box: the real zone name, bars for range and time, the hatched track.
       <View accessibilityElementsHidden className="gap-2">
         {["Zone 5", "Zone 4", "Zone 3", "Zone 2", "Zone 1", "Zone 0"].map((k) => (
-          <View key={k} className={cn(SECONDARY_ROW, "gap-2 px-3 py-3")}>
+          <View key={k} className={cn(SECONDARY_ROW, "gap-2 px-3 pb-4 pt-3")}>
             <View className="flex-row items-center gap-3">
               <Text className={LABEL}>{k}</Text>
               <SkeletonText className="w-20" />
