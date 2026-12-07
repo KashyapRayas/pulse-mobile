@@ -25,7 +25,8 @@ import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { Evidence } from "./Evidence";
-import { Breathing, Shimmer, SNAP, SNAP_SPRING, TypingDots } from "./Motion";
+import { DotLoader } from "@/ui/DotLoader";
+import { SNAP, SNAP_SPRING } from "./Motion";
 import { Prose } from "./Prose";
 import { Sheet, SheetButton } from "./Sheet";
 import { ToolSteps } from "./ToolSteps";
@@ -74,18 +75,14 @@ export function CoachMark({ size }: { size: number }) {
   );
 }
 
-/** Before the first word or lookup: the mark breathes beside a shimmering "Thinking…". */
+/** Before the first word or lookup: the dot loader's cursor sweeps beside "Thinking…". */
 function Thinking() {
   const { t } = useTranslation("coach");
   const reduce = useReducedMotion();
   return (
     <Animated.View entering={reduce ? undefined : FadeIn.duration(SNAP)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
-      <Breathing>
-        <CoachMark size={22} />
-      </Breathing>
-      <Shimmer>
-        <Text className="text-meta text-foreground">{t("chat.thinking")}</Text>
-      </Shimmer>
+      <DotLoader size="sm" tone="coach" />
+      <Text className="text-meta text-foreground">{t("chat.thinking")}</Text>
     </Animated.View>
   );
 }
@@ -243,7 +240,11 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
       )}
       {/* Still arriving: dots under the words while text streams, "Thinking…" while it works out what to say after its
           lookups (the stream is open but nothing new has come yet). */}
-      {live && endsInText && <TypingDots />}
+      {live && endsInText && (
+        <View className="h-6 justify-center">
+          <DotLoader size="sm" tone="coach" />
+        </View>
+      )}
       {live && !endsInText && !running && <Thinking />}
       {done && (!!text || onRegenerate) && (
         <Animated.View entering={reduce ? undefined : FadeIn.duration(120)} className="-ml-3 flex-row">
