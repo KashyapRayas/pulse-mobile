@@ -35,3 +35,12 @@ See the test notes shared with the APK.
   "…about this sleep" (sleep, nap), with the chevron up. An analysis replaces that line only if one arrives; a slow or
   failed request leaves the ask line standing, so nothing spins or pulses on a screen the owner is reading.
 - The "Ask" pill went: the sentence already names the action, so the end is the bare chevron again.
+
+## Round 4 (from the phone)
+- The bar keeps what it made. A summary, the chat it became, and the chat's answer are stored per activity
+  (`pulse.coach.activityNotes`): reopening a workout, night or nap shows the same words and asks the provider nothing;
+  the summary request runs only when the activity has no note yet.
+- A bar that has a chat opens it (`/coach?c=…`) instead of seeding a second question, so tapping twice never generates
+  a second answer. Each answer in that chat replaces the note's text.
+- Deleting a chat drops the bar's link to it (the note keeps its text); Delete everything clears the notes with the
+  coach's other state, and the key joins the reset list in `src/state/resetKeys.ts`.

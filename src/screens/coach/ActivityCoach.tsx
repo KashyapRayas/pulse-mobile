@@ -16,7 +16,7 @@ import { Press } from "@/ui/Press";
 import { RADIUS } from "@/ui/radius";
 
 import type { CoachActivity } from "@/coach/activity";
-import type { CoachSetup } from "@/coach/storage";
+import { activityNote, saveActivityNote, type ActivityNote, type CoachSetup } from "@/coach/storage";
 import { coachReady } from "@/coach/providers";
 import { useDataVersion } from "../useScreen";
 
@@ -43,16 +43,26 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
   const { t } = useTranslation("coach");
   const ask = t(activity.kind === "workout" ? "activity.ask" : "activity.askSleep");
   const { kind, id } = activity;
-  // The bar always says what it asks. An analysis, when the setting is on and one arrives, takes the text over;
-  // nothing ever waits on it, so a slow or failed request leaves the ask line standing.
-  const [text, setText] = useState<string | null>(null);
+  // The bar always says what it asks. A summary, once made, stays: it is kept with the activity and its chat, so coming
+  // back shows the same words and nothing is asked of the provider twice. A slow or failed request leaves the ask line.
+  const [note, setNote] = useState<ActivityNote | null>(null);
   useEffect(() => {
-    if (!auto) return;
     let live = true;
-    deviceActivityGlance({ kind, id }).then(
-      (r) => live && setText(r?.trim() ? r : null),
-      () => {},
-    );
+    const a = { kind, id };
+    activityNote(a).then((saved) => {
+      if (!live) return;
+      setNote(saved);
+      if (saved?.text || saved?.chatId || !auto) return;
+      deviceActivityGlance(a).then(
+        (r) => {
+          const text = r?.trim();
+          if (!text) return;
+          if (live) setNote((cur) => ({ ...cur, text }));
+          void saveActivityNote(a, { text });
+        },
+        () => {},
+      );
+    });
     return () => { live = false; };
   }, [kind, id, auto]);
   const inset = useSafeAreaInsets().bottom
@@ -61,17 +71,19 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
       <Press
         activeScale={0.98}
         accessibilityRole="link"
-        accessibilityLabel={text ? t("activity.spokenText", { text }) : ask}
+        accessibilityLabel={note?.text ? t("activity.spokenText", { text: note.text }) : ask}
         onPress={() => {
+          // Once asked, the bar opens that chat: no second question, no second answer.
+          if (note?.chatId) return push(`/coach?c=${note.chatId}&${activity.kind}=${encodeURIComponent(activity.id)}`);
           const params = new URLSearchParams({ q: question, send: "1", [activity.kind]: activity.id, n: generateId() })
-          if (text) params.set("preview", text)
+          if (note?.text) params.set("preview", note.text)
           push(`/coach?${params}`)
         }}
       >
         <Glass radius={RADIUS["4xl"]} className="min-h-14 flex-row items-center gap-3 py-2 pl-2 pr-3">
           <CoachGlyph />
           <Text accessibilityElementsHidden className="min-w-0 flex-1 text-body font-medium text-foreground" numberOfLines={2}>
-            {text ?? ask}
+            {note?.text ?? ask}
           </Text>
           <Icon icon={ChevronUp} size={20} tone="foreground-secondary" strokeWidth={2} />
         </Glass>

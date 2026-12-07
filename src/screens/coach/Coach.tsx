@@ -396,8 +396,8 @@ export type CoachProps = {
   auto: boolean;
   activity?: CoachActivity;
   suggestions: CoachSuggestion[];
-  /** After the first answer of a new chat: the screen records the chat's id (`/coach?c=`). */
-  onSaved: (id: string) => void;
+  /** After the first answer of a new chat: the screen records the chat's id (`/coach?c=`), and its answer with it. */
+  onSaved: (id: string, answer?: string) => void;
 };
 
 export function Coach({ id, initial, prefill, auto, activity, suggestions, onSaved }: CoachProps) {
@@ -424,7 +424,7 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
     onFinish: ({ message }) => {
       const words = plainText(message);
       if (words) AccessibilityInfo.announceForAccessibility(words);
-      if (initial.length === 0 || activity) onSaved(id);
+      if (initial.length === 0 || activity) onSaved(id, words || undefined);
     },
   });
   const busy = status === "submitted" || status === "streaming";

@@ -8,6 +8,7 @@ import * as SecureStore from "expo-secure-store";
 import type { Store } from "@/data/store";
 import { appStore } from "@/state/app";
 import { CHAT_PAGE, titleOf, type ChatCursor, type ChatRow } from "./chats";
+import type { CoachActivity } from "./activity";
 
 /** What the screens may know about the setup: never the key itself. */
 export type CoachSetup = {
@@ -105,11 +106,13 @@ export async function saveChat(id: string, messages: UIMessage[]): Promise<void>
 
 export async function deleteChat(id: string): Promise<void> {
   await appStore().deleteCoachChats(id);
+  await dropNoteChats(new Set([id]));
   emit();
 }
 
 export async function deleteAllChats(): Promise<void> {
   await appStore().deleteCoachChats();
+  await AsyncStorage.removeItem(NOTES_KEY).catch(() => {});
   emit();
 }
 
@@ -120,6 +123,55 @@ export async function deleteAllChats(): Promise<void> {
 export async function eraseCoach(store: Pick<Store, "deleteCoachChats"> | null): Promise<void> {
   await SecureStore.deleteItemAsync(API_KEY);
   await AsyncStorage.removeItem(SETUP_KEY);
+  await AsyncStorage.removeItem(NOTES_KEY);
   if (store) await store.deleteCoachChats();
   emit();
+}
+
+// ── The activity bar's note ──────────────────────────────────────────────────
+// What the bar at the foot of a workout, night or nap says, kept per activity: the summary once one is made, and the
+// chat it became. Reopening an activity shows the same words and never asks the provider again; a tap reopens that chat
+// rather than starting another.
+
+const NOTES_KEY = "pulse.coach.activityNotes";
+
+export type ActivityNote = { text?: string; chatId?: string };
+
+const noteKey = (a: CoachActivity) => `${a.kind}:${a.id}`;
+
+async function readNotes(): Promise<Record<string, ActivityNote>> {
+  const raw = await AsyncStorage.getItem(NOTES_KEY).catch(() => null);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, ActivityNote>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function activityNote(a: CoachActivity): Promise<ActivityNote | null> {
+  return (await readNotes())[noteKey(a)] ?? null;
+}
+
+/** Merges `patch` into the activity's note (its text, the chat it became, or both). */
+export async function saveActivityNote(a: CoachActivity, patch: ActivityNote): Promise<void> {
+  const notes = await readNotes();
+  const key = noteKey(a);
+  notes[key] = { ...notes[key], ...patch };
+  await AsyncStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  emit();
+}
+
+/** Drops the link to chats that no longer exist (their notes keep their text). */
+async function dropNoteChats(gone: Set<string>): Promise<void> {
+  const notes = await readNotes();
+  let changed = false;
+  for (const note of Object.values(notes)) {
+    if (note.chatId && gone.has(note.chatId)) {
+      delete note.chatId;
+      changed = true;
+    }
+  }
+  if (changed) await AsyncStorage.setItem(NOTES_KEY, JSON.stringify(notes)).catch(() => {});
 }

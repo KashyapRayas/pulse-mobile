@@ -23,6 +23,7 @@ export const RESET_KEYS = [
   "pulse.breathe.haptics",
   "pulse.theme",
   "pulse.language",
+  "pulse.coach.activityNotes",
 ] as const;
 
 /** Persisted keys a reset leaves, and why. */

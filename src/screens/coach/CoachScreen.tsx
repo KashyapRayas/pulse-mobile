@@ -9,7 +9,7 @@ import { generateId, type UIMessage } from "ai";
 import { History, Settings2, SquarePen } from "lucide-react-native";
 import { CHAT_ID } from "@/coach/chats";
 import { useChatCount, useCoachSetup } from "@/coach/session";
-import { loadChat } from "@/coach/storage";
+import { loadChat, saveActivityNote } from "@/coach/storage";
 import { coachSuggestions } from "@/coach/suggestions";
 import { activityChatSeed } from "@/coach/activityChat";
 import type { CoachActivity } from "@/coach/activity";
@@ -118,7 +118,11 @@ export function CoachScreen() {
             auto={(brief || sendNow) && !c}
             activity={activity}
             suggestions={data.suggestions}
-            onSaved={(id) => router.setParams({ c: id, q: undefined, brief: undefined, send: undefined, workout: undefined, sleep: undefined, nap: undefined, preview: undefined })}
+            onSaved={(id, answer) => {
+              // Keep the activity's bar on this answer: reopening the activity shows it and reopens this chat.
+              if (activity) void saveActivityNote(activity, { chatId: id, ...(answer ? { text: answer } : {}) });
+              router.setParams({ c: id, q: undefined, brief: undefined, send: undefined, workout: undefined, sleep: undefined, nap: undefined, preview: undefined });
+            }}
           />
         ) : (
           <ChatSkeleton />

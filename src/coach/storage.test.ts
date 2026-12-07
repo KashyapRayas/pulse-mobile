@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { apiKey, coachSetup, eraseCoach, saveProvider, setConsent, setInstructions, subscribe } from "./storage";
+import { activityNote, apiKey, coachSetup, eraseCoach, saveActivityNote, saveProvider, setConsent, setInstructions, subscribe } from "./storage";
 
 const mocks = vi.hoisted(() => ({
   secure: new Map<string, string>(),
@@ -63,5 +63,36 @@ describe("eraseCoach", () => {
       throw new Error("keystore_locked");
     });
     await expect(eraseCoach(null)).rejects.toThrow("keystore_locked");
+  });
+});
+
+describe("the activity bar's note", () => {
+  const workout = { kind: "workout", id: "session-1" } as const;
+  const sleep = { kind: "sleep", id: "2026-10-01" } as const;
+
+  it("keeps the summary and the chat per activity, and merges later writes", async () => {
+    expect(await activityNote(workout)).toBeNull();
+    await saveActivityNote(workout, { text: "An easy hour." });
+    await saveActivityNote(workout, { chatId: "chat-1" });
+    expect(await activityNote(workout)).toEqual({ text: "An easy hour.", chatId: "chat-1" });
+  });
+
+  it("does not mix one activity's note into another", async () => {
+    await saveActivityNote(workout, { text: "An easy hour." });
+    await saveActivityNote(sleep, { text: "A short night." });
+    expect((await activityNote(workout))?.text).toBe("An easy hour.");
+    expect((await activityNote(sleep))?.text).toBe("A short night.");
+    expect(await activityNote({ kind: "workout", id: "session-2" })).toBeNull();
+  });
+
+  it("goes with Delete everything", async () => {
+    await saveActivityNote(workout, { text: "An easy hour.", chatId: "chat-1" });
+    await eraseCoach(null);
+    expect(await activityNote(workout)).toBeNull();
+  });
+
+  it("survives storage that holds junk", async () => {
+    mocks.local.set("pulse.coach.activityNotes", "not json");
+    expect(await activityNote(workout)).toBeNull();
   });
 });
