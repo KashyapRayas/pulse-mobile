@@ -4,6 +4,7 @@ import { BookOpen, CalendarRange, ChevronRight, Code, HeartPulse, Maximize2, Tim
 import { REASON_CODES, type Metric } from "@/lib/reasons";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
+import { DotLoader } from "@/ui/DotLoader";
 import { Icon } from "@/ui/Icon";
 import { Mark, Wordmark } from "@/ui/brand";
 import * as fx from "@/ui/fixtures/kit";
@@ -178,6 +179,20 @@ export default function Kit() {
               <ValueUnit value="97" unit="%" className="font-numeric text-value font-bold" />
               <ValueUnit value="--" unit="bpm" className="font-numeric text-value font-bold text-muted-foreground" />
             </View>
+          </Frame>
+        </Entry>
+        <Entry name="DotLoader" file="src/ui/DotLoader.tsx" use="The linear dot-matrix loader: a shaded block cursor sweeps across a row of cells. The header of a tab root while its page loads, and the coach chat while it thinks, works or streams." props={["size: sm | md", "tone: coach | muted | foreground", "count", "className"]}>
+          <Frame name="sm, coach (chat)">
+            <View className="gap-4">
+              <View className="flex-row items-center gap-2">
+                <DotLoader size="sm" tone="coach" />
+                <Text className="text-meta text-foreground">Thinking…</Text>
+              </View>
+              <DotLoader size="sm" tone="coach" count={12} />
+            </View>
+          </Frame>
+          <Frame name="md, muted (page header)">
+            <DotLoader size="md" tone="muted" />
           </Frame>
         </Entry>
         <Entry name="Skeleton, SkeletonText" file="src/ui/Skeleton.tsx" use="The bars inside a component's own box while it loads (spec §5.19)." props={["SkeletonText lh, fs, className (width)"]}>
