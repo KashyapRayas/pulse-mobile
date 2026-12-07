@@ -123,16 +123,6 @@
     "body": "Questi numeri sono generati per esplorare l’app. Non sono i tuoi dati di salute.",
     "connect": "Collega i tuoi dati"
   },
-  "update": {
-    "failed": "Impossibile scaricare l’aggiornamento. Riprova, oppure scaricalo da GitHub.",
-    "available": "Aggiornamento disponibile",
-    "body": "È uscito Pulse {{version}}. Aggiornando mantieni i tuoi dati.",
-    "downloading": "Download in corso… {{percent}}%",
-    "toVersion": "Aggiorna a Pulse {{version}}",
-    "update": "Aggiorna",
-    "whatsNew": "Novità",
-    "later": "Più tardi"
-  },
   "sync": {
     "failed": "Sincronizzazione non riuscita",
     "syncing": "Sincronizzazione…",

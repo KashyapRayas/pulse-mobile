@@ -48,7 +48,6 @@
         "android.permission.health.READ_OVULATION_TEST",
         "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
         "android.permission.POST_NOTIFICATIONS",
-        "android.permission.REQUEST_INSTALL_PACKAGES",
         "android.permission.HIGH_SAMPLING_RATE_SENSORS"
       ],
       "blockedPermissions": [
@@ -106,8 +105,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#00b377"
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#ffffff"
         }
       ],
       [

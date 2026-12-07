@@ -44,3 +44,15 @@ See the test notes shared with the APK.
   a second answer. Each answer in that chat replaces the note's text.
 - Deleting a chat drops the bar's link to it (the note keeps its text); Delete everything clears the notes with the
   coach's other state, and the key joins the reset list in `src/state/resetKeys.ts`.
+
+## Round 5 (from the phone)
+- **The update notice is gone.** It read GitHub's latest release for the upstream repository (`adityaongit/pulse-mobile`)
+  and offered that APK, so a build of someone else's repo could be installed over this one. Removed with it:
+  `src/state/update.ts`, `src/ui/shells/UpdateCard.tsx`, `src/lib/release.ts` and its test, Settings › App's update
+  switch and Check now, the `ui:update` and `settings:app.*` copy, the `update.check_failed` telemetry code, and the
+  `REQUEST_INSTALL_PACKAGES` permission (nothing else installed APKs). The cached `pulse.update` keys join Delete
+  everything's reset list. Docs: `docs/releases.md`, `docs/learning.md`.
+- **The notification icon was a third of its canvas and green.** `android-icon-monochrome.png` is the adaptive icon's
+  layer, whose glyph sits in the safe zone of a 1024 px canvas, so Android drew it tiny; the plugin's `color: #00b377`
+  tinted it green. New `assets/images/notification-icon.png`: 96×96, all white, transparent, glyph 88 px across, and
+  `color: #ffffff`. Build-time, so it needs this new APK.

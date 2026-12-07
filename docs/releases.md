@@ -54,26 +54,18 @@ scripts/github-release.sh "$v" ~/personal/pulse-mobile-builds/pulse-mobile-$v-*.
 The release is `v<version>`, titled "Pulse Mobile <version>", with assets `pulse-mobile-<version>-arm64.apk`, `-armv7` and
 `-x86_64`. The script refuses a version that is not `app.json`'s, creates the release on `HEAD` with GitHub's generated notes, or adds to it when the tag already has one, and prints each APK's download link. It reads the token from `$GH_TOKEN`, which `~/.zshrc` sets to the adityaongit account's under `~/personal/` (its `$GITHUB_TOKEN` is the work account's and is ignored), else from git's credential helper. Any single APK can be added later the same way.
 
-## How installed phones hear of a release
+## This fork does not check for updates
 
-Once a day, as the app opens or comes back to the front, Pulse asks GitHub's latest-release endpoint
-(`src/state/update.ts`). Besides error reports (`docs/telemetry.md`, off in Settings), it is the one request Pulse makes on its own, and it carries nothing about the person;
-Settings › App › Updates turns it off and has Check now. When the release is newer than the installed version and has
-an APK for the phone's CPU (`src/lib/release.ts` reads the assets this page's script uploads), every tab root shows an
-Update available card. Update downloads that APK into the app's cache and opens Android's installer on it; the person
-confirms there, and the first time Android asks them to let Pulse install apps (`REQUEST_INSTALL_PACKAGES`). Later
-hides the card until the app is next started; there is no skipping a version.
+The in-app update notice is not in this fork. It asked GitHub for the upstream repository's latest release and offered
+that APK, which is someone else's build, so it is gone: `src/state/update.ts`, the notice card, Settings' update
+switches and `src/lib/release.ts` with it. Installs here come from the test APKs (`scripts/test-apk.sh`, an Android
+install over the old app keeps the data) or a build made from this repository.
 
-So a release needs nothing more than the steps above: the tag `v<version>` and the assets `pulse-mobile-<version>-<abi>.apk`.
-An update installs over the old app only when it is signed with the same key, so every release is built with the same
-EAS credentials.
+A build installs over the old app only when it is signed with the same key, so releases are built with the same EAS
+credentials.
 
 ```mermaid
 flowchart LR
-  Open[App opens, at most daily] --> API[GitHub latest release]
-  API --> Newer{newer than installed, APK for this CPU?}
-  Newer -->|yes| Card[Update available card]
-  Card --> Download[Download APK to cache]
-  Download --> Installer[Android installer: Update]
-  Installer --> New[New version, same data]
+  APK[Test APK or a build from this repository] --> Installer[Android installer]
+  Installer --> New[Installed over the old app, same data]
 ```

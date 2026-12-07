@@ -24,6 +24,8 @@ export const RESET_KEYS = [
   "pulse.theme",
   "pulse.language",
   "pulse.coach.activityNotes",
+  "pulse.update",
+  "pulse.update.check",
 ] as const;
 
 /** Persisted keys a reset leaves, and why. */
@@ -31,8 +33,6 @@ export const KEPT = {
   "pulse.telemetry": "the person's error-report choice: forgetting it would turn reports back on",
   "pulse.telemetry.sent": "a per-day send counter, not personal data (the id itself is reset)",
   "pulse.shake": "part of the error-report setup",
-  "pulse.update": "the cached update check, not personal data",
-  "pulse.update.check": "the cached update check, not personal data",
   "pulse.background.settings": "notification and background choices: the OS keeps the scheduled notifications they drive",
   "pulse.background.log": "background run outcomes, no health values",
   "pulse.background.lock": "operational: a run in flight holds it",
