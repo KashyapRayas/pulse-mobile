@@ -980,12 +980,17 @@ rises in on a spring, new paragraphs of a streaming answer fade in, Send and Sto
 animation plays only when its view mounts, so a paragraph that keeps growing stays put and only new ones fade in, and
 messages loaded with a chat skip it on purpose. An `exiting` animation needs its own view to be the one removed: the
 jump-to-latest button keeps its slot mounted so its zoom-out can play. Layout animations follow the system's Remove
-animations setting by default; the hand-built loops (`src/screens/coach/Motion.tsx`) read `useReducedMotion` and stand
-still.
+animations setting by default; the hand-built loop in the shared `DotLoader` (`src/ui/DotLoader.tsx`) reads
+`useReducedMotion` and stands still.
 
-The shimmer on a working line is a veil, not a mask: a horizontal `LinearGradient` in the chat's own ground colour, three
-times the text's width with a clear band in the middle, slides across the text on the UI thread. It needs no masked view
-(not installed) and works on any text that sits on the plain ground.
+The loader is a row of 3 or 4 px cells with a shaded block cursor sweeping across it (`src/ui/DotLoader.tsx`), the same
+one in the coach and in a tab root's header. One `withRepeat(withTiming(...))` drives a shared value on the UI thread;
+`useAnimatedStyle` turns it into a `translateX` for the cursor track (the head at full strength, three trail blocks
+behind it), and the animated style only touches `transform` and `opacity`. The cursor starts two cells before the row
+and ends two cells past it, so the loop's restart happens off-screen and never pops; its `overflow-hidden` row clips the
+entry and exit. Under reduced motion the loop is not started and the row stays as a faint static dotted rule. The tone
+is a class (`bg-coach` in the chat, `bg-muted-foreground` in a header), so it follows the theme without reading colours
+in JS.
 
 The floating sheet (`src/screens/coach/Sheet.tsx`) is a transparent `Modal` with its own `GestureHandlerRootView`
 (Android modals are a separate window, so gestures need a root inside them). A `Gesture.Pan` with an

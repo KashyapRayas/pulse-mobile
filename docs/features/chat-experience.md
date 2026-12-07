@@ -16,8 +16,10 @@ tools, popups that feel like the Family wallet app, references from Mobbin, all 
   ([tools](https://mobbin.com/screens/4572a437-d48c-422c-adcc-c6d03d1c02ba)).
 
 What Pulse borrows: the floating sheet (Family), the tools sheet behind "+" (Claude, ChatGPT), the grouped tool steps,
-the shimmering "thinking" line, copy that turns into a check, and follow-up questions under the last answer. What it
-keeps: the Linear tokens, type scale, popover material, hairlines and the coach blue. No screen copies another app.
+a "thinking" line, copy that turns into a check, and follow-up questions under the last answer. Its loaders are their
+own: a linear dot-matrix row with a shaded block cursor, drawn as opencode's terminal draws it, in Linear's restrained
+monochrome. What it keeps: the Linear tokens, type scale, popover material, hairlines and the coach blue. No screen
+copies another app.
 
 ## What the owner sees
 
@@ -38,16 +40,16 @@ keeps: the Linear tokens, type scale, popover material, hairlines and the coach 
    - Health Monitor
 
    A drag down, a tap on the dim or Back closes it.
-3. **Thinking.** The coach mark breathes beside "Thinking…", and a soft light sweeps across the words, as in Claude and
-   ChatGPT.
+3. **Thinking.** A linear dot-matrix loader (a shaded block cursor sweeping across a row of cells, as opencode's
+   terminal draws it) sits beside "Thinking…".
 4. **Tool steps.** The lookups in one answer group into one line:
-   - While it works, a spinner and the current step ("Reading your sleep…") shimmer.
+   - While it works, the dot-matrix loader and the current step ("Reading your sleep…").
    - When it is done, the line reads "Looked at 3 things" with a chevron. Tapping it opens the list of steps, each with
      a check, or a cross if it failed.
    - The evidence cards (rings, sleep, trends) still follow, as before.
 5. **Streaming.**
    - Each new paragraph of an answer fades in.
-   - Three coach-blue dots wave under the words while the answer is still coming.
+   - The dot-matrix loader runs under the words while the answer is still coming.
    - After its lookups, while the coach works out what to say, "Thinking…" shows again under the steps.
    - Arrivals take 180 ms and springs settle in about a quarter second (owner's feedback on the first APK: snappier).
 6. **Messages.**
@@ -60,14 +62,14 @@ keeps: the Linear tokens, type scale, popover material, hairlines and the coach 
 9. **Empty chat.** The mark and the starter questions rise in one after another.
 10. **Errors.** The error card fades in, with the error haptic.
 
-Reduced motion: springs, sweeps and the breathing all fall back to no animation. The shimmer and the typing dots become
-static.
+Reduced motion: every spring and entrance falls back to no animation, and the dot loader becomes a static faint dotted
+rule.
 
 ```mermaid
 flowchart LR
-  S[Send] --> T[Thinking: breathing mark + shimmer]
+  S[Send] --> T[Thinking: dot-matrix loader]
   T --> G{Tool calls?}
-  G -- yes --> R[Tool steps: spinner + shimmering step]
+  G -- yes --> R[Tool steps: dot-matrix loader + step]
   R --> D[Steps done: 'Looked at N things' + evidence cards]
   D --> A
   G -- no --> A[Answer streams: paragraphs fade in, typing dots]
@@ -81,7 +83,8 @@ flowchart LR
 |---|---|
 | `src/screens/coach/Coach.tsx` | Composer, messages, thinking, steps, follow-ups, jump button, empty state, the user message sheet |
 | `src/screens/coach/Sheet.tsx` (new) | The floating sheet: Modal, dim fade, card on a spring, pan to dismiss, header with icon, title and close |
-| `src/screens/coach/Motion.tsx` (new) | `Shimmer` (a light band over text), `Spinner`, `Breathing`, `TypingDots`, the coach's quick timings (`SNAP`, `SNAP_SPRING`) |
+| `src/screens/coach/Motion.tsx` (new) | The coach's quick timings (`SNAP`, `SNAP_SPRING`). Its original `Shimmer`, `Spinner`, `Breathing` and `TypingDots` were replaced by the shared `DotLoader` (2026-12-07) |
+| `src/ui/DotLoader.tsx` (new) | The linear dot-matrix loader: a shaded block cursor sweeps across a row of cells; uses the coach tone in the chat and the quiet grey in a tab root's header |
 | `src/screens/coach/ToolSteps.tsx` (new) | The grouped tool steps row |
 | `src/screens/coach/ToolsSheet.tsx` (new) | The "+" tools sheet: one group of Linear inset rows |
 | `src/screens/coach/Prose.tsx` | New blocks fade in while an answer streams |
@@ -113,9 +116,9 @@ floating sheet elsewhere later, it moves into the kit as its own change.
 2. Type in the composer. The border turns blue, and Send springs in. Clear the text, and Send fades back.
 3. Tap **+**. The tools sheet floats up with six rows in one group. Drag it down, and it closes. Open it again and tap **Last night**. The question
    sends.
-4. While it answers: the breathing mark and the shimmering "Thinking…", then a spinner with the shimmering step, then
+4. While it answers: the dot-matrix loader beside "Thinking…", then the loader with the current step, then
    "Looked at N things". Tap it, and the steps open with checks.
-5. The answer's paragraphs fade in, with three waving dots under them until it finishes. Tap **Stop** mid-answer, and Send returns.
+5. The answer's paragraphs fade in, with the dot-matrix loader under them until it finishes. Tap **Stop** mid-answer, and Send returns.
 6. When it finishes, follow-up questions appear. Tap one, and it sends.
 7. Tap Copy under an answer. The icon turns into a check.
 8. Hold your own message. The floating sheet opens with Copy and Edit. Edit still works.
