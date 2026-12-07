@@ -29,3 +29,9 @@ See the test notes shared with the APK.
 - The bar floats over the page, so Activity, Sleep and Nap now keep its height clear at the foot (`useCoachBarPad` →
   `DetailShell.bottomPad`). Before, the last zone rows ran under it.
 - Panes (`AppPane`) keep 24 px below their last line instead of 16.
+
+## Round 3 (from the phone)
+- The bar no longer says "Analyzing…". It always says what it asks: "Ask Coach about this activity" (workout) or
+  "…about this sleep" (sleep, nap), with the chevron up. An analysis replaces that line only if one arrives; a slow or
+  failed request leaves the ask line standing, so nothing spins or pulses on a screen the owner is reading.
+- The "Ask" pill went: the sentence already names the action, so the end is the bare chevron again.

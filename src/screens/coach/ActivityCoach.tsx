@@ -4,7 +4,6 @@ import { View } from "react-native"
 import { ChevronUp } from "lucide-react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Mark } from "@/ui/brand"
-import { cn } from "@/ui/cn"
 import { Glass } from "@/ui/Glass"
 import { Gradient } from "@/ui/Gradient"
 import { Icon } from "@/ui/Icon"
@@ -33,8 +32,6 @@ function CoachGlyph() {
   )
 }
 
-type State = { text: string | null; failed: boolean }
-
 export function ActivityCoach({ activity, question, setup }: { activity: CoachActivity; question: string; setup: CoachSetup | undefined }) {
   const version = useDataVersion();
   const { i18n } = useTranslation("coach");
@@ -44,15 +41,17 @@ export function ActivityCoach({ activity, question, setup }: { activity: CoachAc
 
 function Glance({ activity, question, auto }: { activity: CoachActivity; question: string; auto: boolean }) {
   const { t } = useTranslation("coach");
-  const ask = t("activity.ask");
+  const ask = t(activity.kind === "workout" ? "activity.ask" : "activity.askSleep");
   const { kind, id } = activity;
-  const [s, setS] = useState<State>({ text: null, failed: false });
+  // The bar always says what it asks. An analysis, when the setting is on and one arrives, takes the text over;
+  // nothing ever waits on it, so a slow or failed request leaves the ask line standing.
+  const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     if (!auto) return;
     let live = true;
     deviceActivityGlance({ kind, id }).then(
-      (text) => live && setS({ text: text?.trim() ? text : null, failed: false }),
-      () => live && setS({ text: null, failed: true }),
+      (r) => live && setText(r?.trim() ? r : null),
+      () => {},
     );
     return () => { live = false; };
   }, [kind, id, auto]);
@@ -62,23 +61,19 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
       <Press
         activeScale={0.98}
         accessibilityRole="link"
-        accessibilityLabel={s.text ? t("activity.spokenText", { text: s.text }) : auto && !s.failed ? t("activity.spokenAnalyzing") : ask}
+        accessibilityLabel={text ? t("activity.spokenText", { text }) : ask}
         onPress={() => {
           const params = new URLSearchParams({ q: question, send: "1", [activity.kind]: activity.id, n: generateId() })
-          if (s.text) params.set("preview", s.text)
+          if (text) params.set("preview", text)
           push(`/coach?${params}`)
         }}
       >
-        <Glass radius={RADIUS["4xl"]} className="min-h-14 flex-row items-center gap-3 py-2 pl-2 pr-2">
+        <Glass radius={RADIUS["4xl"]} className="min-h-14 flex-row items-center gap-3 py-2 pl-2 pr-3">
           <CoachGlyph />
-          <Text accessibilityElementsHidden className={cn("min-w-0 flex-1 text-body font-medium", s.text || !auto || s.failed ? "text-foreground" : "animate-pulse text-foreground-secondary")} numberOfLines={2}>
-            {s.text ?? (auto && !s.failed ? t("activity.analyzing") : ask)}
+          <Text accessibilityElementsHidden className="min-w-0 flex-1 text-body font-medium text-foreground" numberOfLines={2}>
+            {text ?? ask}
           </Text>
-          {/* The action at the end says what a tap does: ask. */}
-          <View accessibilityElementsHidden className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-secondary px-3 py-2">
-            <Text className="text-caption font-semibold text-foreground">{t("activity.cta")}</Text>
-            <Icon icon={ChevronUp} size={14} tone="foreground" strokeWidth={2.5} />
-          </View>
+          <Icon icon={ChevronUp} size={20} tone="foreground-secondary" strokeWidth={2} />
         </Glass>
       </Press>
     </View>

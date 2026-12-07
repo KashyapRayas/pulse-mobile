@@ -203,8 +203,7 @@
   },
   "activity": {
     "ask": "Preguntar a Coach sobre esta actividad",
-    "label": "Preguntar a Coach",
-    "cta": "Preguntar",
+    "askSleep": "Preguntar a Coach sobre este sueño",
     "analyzing": "Analizando…",
     "spokenText": "Coach: {{text}} Preguntar sobre esta actividad.",
     "spokenAnalyzing": "Coach está analizando esta actividad. Toca para abrir el chat.",
