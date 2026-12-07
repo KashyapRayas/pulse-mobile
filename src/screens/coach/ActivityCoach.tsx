@@ -92,7 +92,7 @@ function Glance({ activity, question, auto }: { activity: CoachActivity; questio
   )
 }
 
-/** The bar's own height (glyph, two lines) with its 12 pt of air: the room a page keeps clear at its foot. */
+/** The bar at its tallest (glyph and two lines of text); the pad below adds its air and the safe-area inset. */
 const BAR = 68
 
 /** The bottom padding a page needs when the coach bar takes the foot of the screen (it floats there, not in the flow). */
