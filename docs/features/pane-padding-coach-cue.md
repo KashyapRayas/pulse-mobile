@@ -22,3 +22,10 @@ Page-level spacing, sheets (`AppPane`) and the modal panes' own padding.
 
 ## Phone checks
 See the test notes shared with the APK.
+
+## Round 2 (from the phone)
+- The coach bar is one row again: glyph, the analysis (two lines), and an "Ask" pill with the chevron it asks
+  with. The caption line went; an empty glance count as none, so the bar never shows a label over a blank line.
+- The bar floats over the page, so Activity, Sleep and Nap now keep its height clear at the foot (`useCoachBarPad` →
+  `DetailShell.bottomPad`). Before, the last zone rows ran under it.
+- Panes (`AppPane`) keep 24 px below their last line instead of 16.

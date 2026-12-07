@@ -2,7 +2,7 @@
 // (`FEATURES.sleepStress`, off).
 import { useCoachSetup } from "@/coach/session";
 import { coachReady } from "@/coach/providers";
-import { ActivityCoach } from "../coach/ActivityCoach";
+import { ActivityCoach, useCoachBarPad } from "../coach/ActivityCoach";
 import { Fragment } from "react";
 import { View } from "react-native";
 import { Trans, useTranslation } from "react-i18next";
@@ -78,6 +78,7 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
   const { t: coachT } = useTranslation("coach");
   const setup = useCoachSetup();
   const coach = coachReady(setup) && vm.hours.value !== null;
+  const coachPad = useCoachBarPad();
   const { today } = useShellCalendar();
   const d = vm.day;
   const p = vm.performance;
@@ -86,6 +87,7 @@ function Sleep({ vm, weekly, timeZone }: { vm: SleepPageVM; weekly: TrendViewVM[
       <DetailShell
         title={t("title")}
         floatingAction={!coach}
+        bottomPad={coach ? coachPad : undefined}
         bodySkeleton={SLEEP_BODY_SKELETON}
         info={SLEEP_INFO}
         dateSwitcher={{ mode: "day", placement: "header" }}

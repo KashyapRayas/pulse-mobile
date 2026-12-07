@@ -3,7 +3,7 @@
 import { View } from "react-native";
 import { useCoachSetup } from "@/coach/session";
 import { coachReady } from "@/coach/providers";
-import { ActivityCoach } from "../coach/ActivityCoach";
+import { ActivityCoach, useCoachBarPad } from "../coach/ActivityCoach";
 import { useTranslation } from "react-i18next";
 import { clock, dayLabel } from "@/lib/format";
 import { dayHref } from "@/lib/url";
@@ -21,6 +21,7 @@ export function NapScreen({ id }: { id: string }) {
   const { t: coachT } = useTranslation("coach");
   const setup = useCoachSetup();
   const coach = coachReady(setup);
+  const coachPad = useCoachBarPad();
   const { data } = useScreen(async (ctx) => ({ vm: await getNap(id, ctx), today: todayOf(ctx), timeZone: ctx.timeZone }), ["nap", id]);
   if (!data) return <NapSkeleton />;
   const { vm, today, timeZone } = data;
@@ -30,6 +31,7 @@ export function NapScreen({ id }: { id: string }) {
     <View className="flex-1">
       <DetailShell
         floatingAction={!coach}
+        bottomPad={coach ? coachPad : undefined}
         title={t("nap.title")}
         bodySkeleton={NAP_BODY_SKELETON}
         subtitle={t("nap.when", { day: dayLabel(vm.day, today), start: clock(vm.start, timeZone), end: clock(vm.end, timeZone) })}

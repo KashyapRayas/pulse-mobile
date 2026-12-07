@@ -204,6 +204,7 @@
   "activity": {
     "ask": "Interroger Coach sur cette activité",
     "label": "Interroger Coach",
+    "cta": "Demander",
     "analyzing": "Analyse en cours…",
     "spokenText": "Coach : {{text}} Interroger sur cette activité.",
     "spokenAnalyzing": "Coach analyse cette activité. Touchez pour ouvrir la discussion.",

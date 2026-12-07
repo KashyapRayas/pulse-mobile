@@ -204,6 +204,7 @@
   "activity": {
     "ask": "Zapytaj Coach o tę aktywność",
     "label": "Zapytaj Coach",
+    "cta": "Zapytaj",
     "analyzing": "Analizowanie…",
     "spokenText": "Coach: {{text}} Zapytaj o tę aktywność.",
     "spokenAnalyzing": "Coach analizuje tę aktywność. Dotknij, aby otworzyć czat.",

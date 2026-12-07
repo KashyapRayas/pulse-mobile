@@ -45,6 +45,8 @@ export type DetailShellProps = {
   footer?: ReactNode;
   /** Pull to refresh (see ScreenScroll): wire it to "sync now". */
   onRefresh?: ScreenScrollProps["onRefresh"];
+  /** Room to keep clear at the foot, over the tab bar's (a screen's own floating bar: see useCoachBarPad). */
+  bottomPad?: number;
   /** See ScreenScroll: false when the screen floats its own action at the foot. */
   floatingAction?: boolean;
   /** What shows below the fold while a cold push slides in: the screen's own skeleton of its first sections (the same
@@ -56,7 +58,7 @@ export type DetailShellProps = {
   instant?: boolean;
 };
 
-export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction }: DetailShellProps) {
+export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dismiss, align, titleIcon, action, ground, hero, stats, collapse, summary, notch, insight, primary, secondary, footer, bodySkeleton, loading, instant, onRefresh, floatingAction, bottomPad }: DetailShellProps) {
   const reduce = useReducedMotion();
   const insets = useSafeAreaInsets();
   const side = summary ?? (hero ? insight : null);
@@ -80,7 +82,7 @@ export function DetailShell({ title, subtitle, info, backHref, dateSwitcher, dis
   const header = compact ? <CollapsingHeader {...headerProps} compact={compact} stats={stats} progress={progress} onHeight={setHeaderHeight} /> : <DetailHeader {...headerProps} onHeight={setHeaderHeight} />;
 
   return (
-    <ScreenScroll header={header} top={headerHeight} onScroll={onScroll} healthspan={ground === "healthspan"} floatingAction={floatingAction} onRefresh={onRefresh ?? shellSync?.syncNow}>
+    <ScreenScroll header={header} top={headerHeight} onScroll={onScroll} healthspan={ground === "healthspan"} floatingAction={floatingAction} bottomPad={bottomPad} onRefresh={onRefresh ?? shellSync?.syncNow}>
       {body && <View removeClippedSubviews className="w-full px-4 pt-2" accessibilityState={{ busy: !!loading }}>
         {loading && <Text accessibilityLiveRegion="polite" className="absolute h-px w-px opacity-0">{title.trim() ? i18n.t("ui:loadingTitle", { title }) : i18n.t("common:loading")}</Text>}
         {dateSwitcher && !inHeader && (

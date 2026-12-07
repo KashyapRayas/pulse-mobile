@@ -206,7 +206,7 @@ function Pane({
   const body = (
     <>
       {scroll ? (
-        <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingTop: hasHeader ? 16 : 0, paddingBottom: footer ? 0 : 16 }} showsVerticalScrollIndicator={false} bounces={false}>
+        <ScrollView style={styles.shrink} contentContainerClassName={bodyClassName} contentContainerStyle={{ paddingTop: hasHeader ? 16 : 0, paddingBottom: footer ? 0 : 24 }} showsVerticalScrollIndicator={false} bounces={false}>
           {children}
         </ScrollView>
       ) : (
