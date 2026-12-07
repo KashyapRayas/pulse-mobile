@@ -1021,3 +1021,11 @@ finger.
 Illness insights adds no notification package or permission. After a foreground or background sync, the existing pure decision layer compares the newly stored Health Monitor level with the previous stored night's level. Raised and strong illness alerts use `expo-notifications`' immediate local send with `data.url = pulse://health/illness?d=YYYY-MM-DD`; the existing `useLastNotificationResponse` hook opens that URL after the root navigator exists, including a cold start. A strong level (score ≥ 75 and three contributing vitals) can follow a raised alert once, but cannot repeat while it holds. This remains an on-device body-strain heads-up, not remote or emergency monitoring.
 
 Reference: [Expo SDK 57 Notifications](https://docs.expo.dev/versions/v57.0.0/sdk/notifications/), especially immediate local notifications and `useLastNotificationResponse`.
+
+## Notification icons on Android
+
+`expo-notifications` takes an `icon` that Android draws as a monochrome silhouette: 96×96, all white on transparent, the
+glyph filling the canvas (4 px of margin). The adaptive icon's monochrome layer is the wrong file for it: its glyph sits
+in the adaptive safe zone, about a third of a 1024 px canvas, so as a status-bar icon it came out tiny. The plugin's
+`color` tints that silhouette in the tray; `#ffffff` keeps it white, where `#00b377` made it green. Both are build-time
+settings, so a change needs a new build. Source: <https://docs.expo.dev/versions/v57.0.0/sdk/notifications/#configurable-properties>.

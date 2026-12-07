@@ -34,7 +34,7 @@ import { useScreen } from "@/screens/useScreen"
 import { TrainingEffectCard } from "@/screens/strain/TrainingCards"
 import { ActivityCostCard } from "./ActivityCost"
 import { ActivityMenu } from "./ActivityMenu"
-import { ActivityCoach } from "../coach/ActivityCoach"
+import { ActivityCoach, useCoachBarPad } from "../coach/ActivityCoach"
 import { coachReady } from "@/coach/providers"
 import { useCoachSetup } from "@/coach/session"
 
@@ -62,6 +62,7 @@ export function ActivityScreen() {
   // The coach is set up: a provider key saved (pulse's coachReady).
   const setup = useCoachSetup()
   const coach = coachReady(setup)
+  const coachPad = useCoachBarPad()
 
   if (!data) return error ? <ScreenError retry={reload} /> : <ActivitySkeleton />
   const { vm, today, timeZone } = data
@@ -84,6 +85,7 @@ export function ActivityScreen() {
         backHref={strainHref}
         // The coach pill takes the foot of the screen, full width, in place of the round coach button.
         floatingAction={!coach}
+        bottomPad={coach ? coachPad : undefined}
         action={<ActivityMenu strainHref={strainHref} settingsHref={HR_SETTINGS} activityId={vm.id} />}
         hero={<Hero vm={vm} />}
         // the reference app draws the heart rate and the zone rows on the ground, not in cards [latest-activity-1].

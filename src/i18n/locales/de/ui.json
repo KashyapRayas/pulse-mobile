@@ -121,16 +121,6 @@
     "body": "Diese Zahlen wurden zum Ausprobieren der App erzeugt. Es sind nicht deine Gesundheitsdaten.",
     "connect": "Daten verbinden"
   },
-  "update": {
-    "failed": "Das Update konnte nicht heruntergeladen werden. Versuche es erneut oder hole es dir von GitHub.",
-    "available": "Update verfügbar",
-    "body": "Pulse {{version}} ist da. Beim Aktualisieren bleiben deine Daten erhalten.",
-    "downloading": "Lädt herunter… {{percent}}%",
-    "toVersion": "Auf Pulse {{version}} aktualisieren",
-    "update": "Aktualisieren",
-    "whatsNew": "Was ist neu",
-    "later": "Später"
-  },
   "sync": {
     "failed": "Synchronisierung fehlgeschlagen",
     "syncing": "Synchronisiere…",

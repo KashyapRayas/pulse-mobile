@@ -14,14 +14,9 @@ import { readChoice } from "@/i18n/language";
 import { rememberTheme, setDisplay, setLanguage, useApp } from "@/state/app";
 import { LinkList } from "@/ui/shells/LinkList";
 import { SectionShell } from "@/ui/shells/SectionShell";
-import { APP_VERSION } from "@/queries/settings";
-import { checkForUpdate, getUpdate, setUpdateCheck, useUpdate } from "@/state/update";
 import { setShakeEnabled, setTelemetryEnabled, shakeSetting, telemetryEnabled } from "@/lib/telemetry";
-import { cn } from "@/ui/cn";
-import { Text } from "@/ui/Text";
-import { toast } from "@/ui/Toast";
 import { WidgetSettings } from "./WidgetSettings";
-import { ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SelectRow, SmallButton, SwitchRow, type SelectOption } from "./controls";
+import { SelectRow, SwitchRow, type SelectOption } from "./controls";
 
 // The labels resolve when a row draws (never at import), so a language switch reaches them.
 const themes = (): SelectOption<Theme>[] => [
@@ -95,31 +90,6 @@ function DisplayRows({ initialTheme }: { initialTheme: Theme }) {
 }
 
 /**
- * Updates: the daily check for a newer Pulse on GitHub (src/state/update.ts), and Check now. The check carries nothing
- * about the person.
- */
-function Updates() {
-  const { t } = useTranslation("settings");
-  const { enabled, available } = useUpdate();
-  const [checking, setChecking] = useState(false);
-  const checkNow = async () => {
-    setChecking(true);
-    await checkForUpdate(true);
-    setChecking(false);
-    if (!getUpdate().available) toast.success(t("app.latest", { version: APP_VERSION }));
-  };
-  return (
-    <SectionShell variant="card" title={t("app.updates")}>
-      <SwitchRow rule={false} label={t("app.checkForUpdates")} hint={t("app.checkForUpdatesHint")} value={enabled} onChange={(on) => void setUpdateCheck(on)} />
-      <View className={cn(ROW, ROW_RULE)}>
-        <Text className={ROW_LABEL}>{t("app.version", { version: APP_VERSION })}</Text>
-        {available ? <Text className={ROW_VALUE}>{t("app.isOut", { version: available.version })}</Text> : <SmallButton label={checking ? t("app.checking") : t("app.checkNow")} onPress={() => void checkNow()} />}
-      </View>
-    </SectionShell>
-  );
-}
-
-/**
  * Privacy: error reports (src/lib/telemetry.ts, docs/telemetry.md), on by default; off stops them at once. Under them,
  * the shake to report switch, shown only while reports are on (feedback goes the same way).
  */
@@ -165,7 +135,6 @@ export function AppSettings() {
         <DisplayRows initialTheme={theme} />
       </SectionShell>
       <WidgetSettings />
-      <Updates />
       <Privacy />
       <LinkList title={t("app.group")} rows={[{ icon: Bell, label: t("app.notificationsLink"), href: "/settings?s=notifications" }]} />
     </>
