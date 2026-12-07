@@ -71,7 +71,7 @@ export function HomeSkeleton({ stats = DASHBOARD_DEFAULT }: { stats?: DashboardK
       loading
       title={t("title")}
       layout="home"
-      headerRight={<HomeHeaderActions d={day} />}
+      headerRight={<HomeHeaderActions d={day} loading />}
       slots={{
         top: (
           <View accessibilityState={{ busy: true }} className="-mt-2">
