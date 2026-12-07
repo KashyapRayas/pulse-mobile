@@ -17,7 +17,7 @@ tools, popups that feel like the Family wallet app, references from Mobbin, all 
 
 What Pulse borrows: the floating sheet (Family), the tools sheet behind "+" (Claude, ChatGPT), the grouped tool steps,
 a "thinking" line, copy that turns into a check, and follow-up questions under the last answer. Its loaders are their
-own: a linear dot-matrix row with a shaded block cursor, drawn as opencode's terminal draws it, in Linear's restrained
+own: a small dot-matrix tile with a white comet running around it, the terminal-cursor idea in Linear's restrained
 monochrome. What it keeps: the Linear tokens, type scale, popover material, hairlines and the coach blue. No screen
 copies another app.
 
@@ -40,8 +40,8 @@ copies another app.
    - Health Monitor
 
    A drag down, a tap on the dim or Back closes it.
-3. **Thinking.** A linear dot-matrix loader (a shaded block cursor sweeping across a row of cells, as opencode's
-   terminal draws it) sits beside "Thinking…".
+3. **Thinking.** A small square tile holding a 3×3 matrix of white dots, with a three-dot comet running clockwise
+   around the perimeter, sits beside "Thinking…".
 4. **Tool steps.** The lookups in one answer group into one line:
    - While it works, the dot-matrix loader and the current step ("Reading your sleep…").
    - When it is done, the line reads "Looked at 3 things" with a chevron. Tapping it opens the list of steps, each with
@@ -62,8 +62,8 @@ copies another app.
 9. **Empty chat.** The mark and the starter questions rise in one after another.
 10. **Errors.** The error card fades in, with the error haptic.
 
-Reduced motion: every spring and entrance falls back to no animation, and the dot loader becomes a static faint dotted
-rule.
+Reduced motion: every spring and entrance falls back to no animation, and the dot tile freezes with its head and tail
+in place.
 
 ```mermaid
 flowchart LR
@@ -84,7 +84,7 @@ flowchart LR
 | `src/screens/coach/Coach.tsx` | Composer, messages, thinking, steps, follow-ups, jump button, empty state, the user message sheet |
 | `src/screens/coach/Sheet.tsx` (new) | The floating sheet: Modal, dim fade, card on a spring, pan to dismiss, header with icon, title and close |
 | `src/screens/coach/Motion.tsx` (new) | The coach's quick timings (`SNAP`, `SNAP_SPRING`). Its original `Shimmer`, `Spinner`, `Breathing` and `TypingDots` were replaced by the shared `DotLoader` (2026-12-07) |
-| `src/ui/DotLoader.tsx` (new) | The linear dot-matrix loader: a shaded block cursor sweeps across a row of cells; uses the coach tone in the chat and the quiet grey in a tab root's header |
+| `src/ui/DotLoader.tsx` (new) | The dot-matrix tile: a 3×3 square of white dots with a three-dot comet running clockwise around the perimeter; a header slot on a tab root, the working line in the chat |
 | `src/screens/coach/ToolSteps.tsx` (new) | The grouped tool steps row |
 | `src/screens/coach/ToolsSheet.tsx` (new) | The "+" tools sheet: one group of Linear inset rows |
 | `src/screens/coach/Prose.tsx` | New blocks fade in while an answer streams |

@@ -131,7 +131,7 @@ export function TitleHeader({ title, dateSwitcher, right, loading }: { title: st
     <HeaderFrame rows={HEADER_ROW + (dateSwitcher ? 40 : 0)}>
       <View className="h-11 flex-row items-center gap-2 pl-4 pr-3">
         <Text accessibilityRole="header" className={cn(ROOT_TITLE, "min-w-0 flex-1")} numberOfLines={1}>{title}</Text>
-        <View className="shrink-0 flex-row items-center justify-end">{loading ? <DotLoader size="sm" tone="muted" /> : right}</View>
+        <View className="shrink-0 flex-row items-center justify-end">{loading ? <DotLoader size="sm" /> : right}</View>
       </View>
       {dateSwitcher && (
         <View className="items-center pt-1">

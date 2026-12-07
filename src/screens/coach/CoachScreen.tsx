@@ -32,7 +32,7 @@ function ChatSkeleton() {
   return (
     <View className="gap-3 px-4 pt-4">
       <View className="h-6 justify-center">
-        <DotLoader size="sm" tone="coach" />
+        <DotLoader size="sm" />
       </View>
       <Skeleton className="h-16 w-4/5 rounded-[20px]" />
       <Skeleton className="h-11 w-3/5 self-end rounded-[20px]" />

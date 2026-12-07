@@ -37,7 +37,7 @@ export function ToolSteps({ steps }: { steps: Step[] }) {
   if (running)
     return (
       <Animated.View key="running" entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
-        <DotLoader size="sm" tone="coach" />
+        <DotLoader size="sm" />
         <Text className="text-meta text-foreground">{runningLabel(running.name)}</Text>
       </Animated.View>
     );

@@ -81,7 +81,7 @@ function Thinking() {
   const reduce = useReducedMotion();
   return (
     <Animated.View entering={reduce ? undefined : FadeIn.duration(SNAP)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
-      <DotLoader size="sm" tone="coach" />
+      <DotLoader size="sm" />
       <Text className="text-meta text-foreground">{t("chat.thinking")}</Text>
     </Animated.View>
   );
@@ -242,7 +242,7 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
           lookups (the stream is open but nothing new has come yet). */}
       {live && endsInText && (
         <View className="h-6 justify-center">
-          <DotLoader size="sm" tone="coach" />
+          <DotLoader size="sm" />
         </View>
       )}
       {live && !endsInText && !running && <Thinking />}

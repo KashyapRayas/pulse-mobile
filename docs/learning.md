@@ -983,14 +983,13 @@ jump-to-latest button keeps its slot mounted so its zoom-out can play. Layout an
 animations setting by default; the hand-built loop in the shared `DotLoader` (`src/ui/DotLoader.tsx`) reads
 `useReducedMotion` and stands still.
 
-The loader is a row of 3 or 4 px cells with a shaded block cursor sweeping across it (`src/ui/DotLoader.tsx`), the same
-one in the coach and in a tab root's header. One `withRepeat(withTiming(...))` drives a shared value on the UI thread;
-`useAnimatedStyle` turns it into a `translateX` for the cursor track (the head at full strength, three trail blocks
-behind it), and the animated style only touches `transform` and `opacity`. The cursor starts two cells before the row
-and ends two cells past it, so the loop's restart happens off-screen and never pops; its `overflow-hidden` row clips the
-entry and exit. Under reduced motion the loop is not started and the row stays as a faint static dotted rule. The tone
-is a class (`bg-coach` in the chat, `bg-muted-foreground` in a header), so it follows the theme without reading colours
-in JS.
+The loader is a small rounded tile holding a 3×3 matrix of dots (`src/ui/DotLoader.tsx`), the same one in the coach and
+in a tab root's header. Its eight perimeter cells map to eight steps of one shared value: `withRepeat(withTiming(...))`
+runs it on the UI thread, and each dot's `useAnimatedStyle` compares its index with the stepped head and returns an
+opacity — full at the head, 55 % and 30 % on the two cells it just left, 14 % on the rest. Only `opacity` changes, so
+nothing re-lays-out, and the stepped (not eased) head is what makes it read as a matrix rather than a spinner. The dot
+and tile sizes are plain numbers; the colour is a class (`bg-foreground`), so a light theme gets near-black dots where
+a hard-coded white would disappear. Under reduced motion the loop is not started and the head and tail stay frozen.
 
 The floating sheet (`src/screens/coach/Sheet.tsx`) is a transparent `Modal` with its own `GestureHandlerRootView`
 (Android modals are a separate window, so gestures need a root inside them). A `Gesture.Pan` with an

@@ -181,18 +181,15 @@ export default function Kit() {
             </View>
           </Frame>
         </Entry>
-        <Entry name="DotLoader" file="src/ui/DotLoader.tsx" use="The linear dot-matrix loader: a shaded block cursor sweeps across a row of cells. The header of a tab root while its page loads, and the coach chat while it thinks, works or streams." props={["size: sm | md", "tone: coach | muted | foreground", "count", "className"]}>
-          <Frame name="sm, coach (chat)">
-            <View className="gap-4">
-              <View className="flex-row items-center gap-2">
-                <DotLoader size="sm" tone="coach" />
-                <Text className="text-meta text-foreground">Thinking…</Text>
-              </View>
-              <DotLoader size="sm" tone="coach" count={12} />
+        <Entry name="DotLoader" file="src/ui/DotLoader.tsx" use="A small rounded tile holding a 3×3 matrix of white dots, with a three-dot comet running clockwise around the perimeter: the header of a tab root while its page loads, and the coach chat while it thinks, works or streams." props={["size: sm | md", "className"]}>
+          <Frame name="sm (chat line)">
+            <View className="flex-row items-center gap-2">
+              <DotLoader size="sm" />
+              <Text className="text-meta text-foreground">Thinking…</Text>
             </View>
           </Frame>
-          <Frame name="md, muted (page header)">
-            <DotLoader size="md" tone="muted" />
+          <Frame name="md">
+            <DotLoader size="md" />
           </Frame>
         </Entry>
         <Entry name="Skeleton, SkeletonText" file="src/ui/Skeleton.tsx" use="The bars inside a component's own box while it loads (spec §5.19)." props={["SkeletonText lh, fs, className (width)"]}>
