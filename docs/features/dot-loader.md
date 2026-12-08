@@ -61,6 +61,7 @@ stand in for its review.
 | File | Change |
 |---|---|
 | `src/ui/DotLoader.tsx` (new) | The tile, the 3×3 matrix, the comet and its shade |
+| `src/ui/dotShade.ts` (new) + test | The ring order and the head/tail shade, called from the tile's worklet; covered in Node |
 | `src/dev/kit.tsx` | A kit entry for `DotLoader`, beside `Skeleton` |
 | `src/ui/shells/Header.tsx` | `TitleHeader` takes `loading` and shows the tile in its right slot |
 | `src/ui/shells/PageShell.tsx` | Passes `loading` to `TitleHeader` |
