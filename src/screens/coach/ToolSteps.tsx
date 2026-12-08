@@ -1,6 +1,6 @@
-// A run of the coach's lookups as one line, as Claude folds its tool use: while it works, a spinner and the current step
-// under a shimmer ("Reading your sleep…"); once done, "Looked at 3 things", which opens to the steps, each with a check
-// (or a cross when it failed).
+// A run of the coach's lookups as one line, as Claude folds its tool use: while it works, the dot tile and the current
+// step ("Reading your sleep"); once done, "Looked at 3 things", which opens to the steps, each with a check (or a cross
+// when it failed).
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
