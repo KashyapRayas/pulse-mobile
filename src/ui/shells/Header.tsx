@@ -11,6 +11,7 @@ import { Ground, groundColorAt, HealthspanGround } from "../Ground";
 import { Text } from "../Text";
 import { useTheme } from "../theme";
 import { DateSwitcher, type DateSwitcherProps } from "./DateSwitcher";
+import { DotLoader } from "../DotLoader";
 import { TYPE } from "../type";
 
 // The pieces every header shares (spec §4.3, §4.4): the ground fill, the 24 px fade, the three-slot row.
@@ -125,12 +126,12 @@ export function HeaderRow({ left, center, right, className, tall }: { left?: Rea
  * Health, Journal and More (spec §4.3 "Other tab roots", LN9): the title left-aligned and bold, as Linear's Inbox and My
  * issues, an optional right slot (sync status), an optional date pill under it.
  */
-export function TitleHeader({ title, dateSwitcher, right }: { title: string; dateSwitcher?: DateSwitcherProps; right?: ReactNode }) {
+export function TitleHeader({ title, dateSwitcher, right, loading }: { title: string; dateSwitcher?: DateSwitcherProps; right?: ReactNode; /** While the page loads, the right slot carries the dot loader in place of the sync status. */ loading?: boolean }) {
   return (
     <HeaderFrame rows={HEADER_ROW + (dateSwitcher ? 40 : 0)}>
       <View className="h-11 flex-row items-center gap-2 pl-4 pr-3">
         <Text accessibilityRole="header" className={cn(ROOT_TITLE, "min-w-0 flex-1")} numberOfLines={1}>{title}</Text>
-        {!!right && <View className="shrink-0 flex-row items-center justify-end">{right}</View>}
+        <View className="shrink-0 flex-row items-center justify-end">{loading ? <DotLoader size="md" /> : right}</View>
       </View>
       {dateSwitcher && (
         <View className="items-center pt-1">

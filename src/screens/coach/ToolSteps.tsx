@@ -1,6 +1,6 @@
-// A run of the coach's lookups as one line, as Claude folds its tool use: while it works, a spinner and the current step
-// under a shimmer ("Reading your sleep…"); once done, "Looked at 3 things", which opens to the steps, each with a check
-// (or a cross when it failed).
+// A run of the coach's lookups as one line, as Claude folds its tool use: while it works, the dot tile and the current
+// step ("Reading your sleep"); once done, "Looked at 3 things", which opens to the steps, each with a check (or a cross
+// when it failed).
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -14,7 +14,7 @@ import { Icon } from "@/ui/Icon";
 import { DURATION, EASE } from "@/ui/motion";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
-import { Shimmer, Spinner } from "./Motion";
+import { DotLoader } from "@/ui/DotLoader";
 
 /** The tools with their own lines (`coach:running.<tool>`, `coach:steps.<tool>`); any other reads the default. */
 const KNOWN = ["get_day", "get_sleep", "get_activity", "get_trend", "get_activities", "get_journal_impacts", "get_health", "get_report", "get_profile"];
@@ -37,10 +37,8 @@ export function ToolSteps({ steps }: { steps: Step[] }) {
   if (running)
     return (
       <Animated.View key="running" entering={reduce ? undefined : FadeIn.duration(DURATION.fast)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
-        <Spinner />
-        <Shimmer>
-          <Text className="text-meta text-foreground">{runningLabel(running.name)}</Text>
-        </Shimmer>
+        <DotLoader size="sm" />
+        <Text className="text-meta text-foreground">{runningLabel(running.name)}</Text>
       </Animated.View>
     );
 

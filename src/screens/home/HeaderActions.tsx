@@ -10,18 +10,25 @@ import { Press } from "@/ui/Press";
 import { useNarrow } from "@/ui/shells/layout";
 import { useShellCalendar } from "@/ui/shells/ShellStatus";
 import { SyncStatus } from "@/ui/shells/SyncStatus";
+import { DotLoader } from "@/ui/DotLoader";
 
 /** Home's header actions: metric search (the web's ⌘K, Linear mobile's magnifier) beside the sync status. */
-export function HomeHeaderActions({ d }: { d: string }) {
+export function HomeHeaderActions({ d, loading }: { d: string; /** While Home loads, the dot loader takes the magnifier's 40 px slot. */ loading?: boolean }) {
   const { t } = useTranslation("home");
   const { today } = useShellCalendar();
   // The magnifier takes the room the "12m" had: the sync text shows only where the header has space for both.
   const { width } = useNarrow();
   return (
     <View className="flex-row items-center justify-end gap-0.5">
-      <Press activeBg="bg-fill-faint" accessibilityRole="button" accessibilityLabel={t("search.open")} onPress={() => push(dayHref("/search", d, today))} hitSlop={4} className="size-10 items-center justify-center rounded-full">
-        <Icon icon={Search} size={20} tone="foreground" strokeWidth={1.75} />
-      </Press>
+      <View className="size-10 items-center justify-center">
+        {loading ? (
+          <DotLoader size="md" />
+        ) : (
+          <Press activeBg="bg-fill-faint" accessibilityRole="button" accessibilityLabel={t("search.open")} onPress={() => push(dayHref("/search", d, today))} hitSlop={4} className="size-10 items-center justify-center rounded-full">
+            <Icon icon={Search} size={20} tone="foreground" strokeWidth={1.75} />
+          </Press>
+        )}
+      </View>
       <SyncStatus hideText={width < 430} />
     </View>
   );

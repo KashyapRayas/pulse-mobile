@@ -4,6 +4,7 @@ import { BookOpen, CalendarRange, ChevronRight, Code, HeartPulse, Maximize2, Tim
 import { REASON_CODES, type Metric } from "@/lib/reasons";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
+import { DotLoader } from "@/ui/DotLoader";
 import { Icon } from "@/ui/Icon";
 import { Mark, Wordmark } from "@/ui/brand";
 import * as fx from "@/ui/fixtures/kit";
@@ -178,6 +179,17 @@ export default function Kit() {
               <ValueUnit value="97" unit="%" className="font-numeric text-value font-bold" />
               <ValueUnit value="--" unit="bpm" className="font-numeric text-value font-bold text-muted-foreground" />
             </View>
+          </Frame>
+        </Entry>
+        <Entry name="DotLoader" file="src/ui/DotLoader.tsx" use="A small rounded tile holding a 3×3 matrix of white dots, with a three-dot comet running clockwise around the perimeter: the header of a tab root while its page loads, and the coach chat while it thinks, works or streams." props={["size: sm | md", "className"]}>
+          <Frame name="sm (chat line)">
+            <View className="flex-row items-center gap-2">
+              <DotLoader size="sm" />
+              <Text className="text-meta text-foreground">Sizing it up</Text>
+            </View>
+          </Frame>
+          <Frame name="md">
+            <DotLoader size="md" />
           </Frame>
         </Entry>
         <Entry name="Skeleton, SkeletonText" file="src/ui/Skeleton.tsx" use="The bars inside a component's own box while it loads (spec §5.19)." props={["SkeletonText lh, fs, className (width)"]}>
