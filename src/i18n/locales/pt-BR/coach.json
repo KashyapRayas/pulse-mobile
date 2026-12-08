@@ -31,12 +31,12 @@
     "default": "Olhando seus dados"
   },
   "thinking": {
-    "readingQuestion": "Lê a pergunta",
-    "checkingContext": "Revisa o contexto",
+    "readingQuestion": "Lendo a pergunta",
+    "checkingContext": "Revisando o contexto",
     "sizingItUp": "Medindo a questão",
     "workingItOut": "Trabalhando nisso",
     "thinkingItThrough": "Pensando a fundo",
-    "takingItIn": "Assimilando",
+    "takingItIn": "Assimilando a pergunta",
     "betweenTheLines": "Lendo nas entrelinhas",
     "followingTheThread": "Seguindo o fio",
     "connectingDots": "Conectando os pontos",
@@ -45,7 +45,7 @@
     "makingSense": "Dando sentido",
     "findingTheSignal": "Encontrando o sinal",
     "tracingThePattern": "Seguindo o padrão",
-    "narrowingItDown": "Afinando",
+    "narrowingItDown": "Afinando a questão",
     "gatheringPieces": "Reunindo as peças",
     "doingTheMath": "Fazendo as contas",
     "writingTheAnswer": "Escrevendo a resposta"
