@@ -1,6 +1,20 @@
-// The dot tile's pure part: which shade one cell takes when the comet's head is on another. It lives here, outside the
-// component, so the ring order (clockwise) and the wrap can be tested in Node; the component calls it from its worklet.
+// The dot tile's pure parts: the ring order and the shade one cell takes when the comet's head is on another. They live
+// here, outside the component, so the clockwise order, the wrap and the centre can be tested in Node; the component
+// calls the shade from its worklet.
 export const DOT_REST = 0.14;
+
+/** The nine cells in matrix coordinates: the perimeter clockwise from the top left, then the centre. */
+export const DOT_CELLS = [
+  [0, 0],
+  [1, 0],
+  [2, 0],
+  [2, 1],
+  [2, 2],
+  [1, 2],
+  [0, 2],
+  [0, 1],
+  [1, 1],
+] as const;
 
 /**
  * The opacity of perimeter cell `i` when the head is on `head` (both 0–7, clockwise from the top left). The head is

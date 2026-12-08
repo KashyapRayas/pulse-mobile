@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import { cn } from "./cn";
-import { dotShade } from "./dotShade";
+import { DOT_CELLS, dotShade } from "./dotShade";
 
 /** One full lap of the comet. Eight steps of 150 ms: quick enough to read as working, slow enough to follow. */
 const LAP_MS = 1200;
@@ -17,18 +17,6 @@ const SIZES = {
   sm: { dot: 3, gap: 3, tile: 21 },
   md: { dot: 4, gap: 4, tile: 28 },
 } as const;
-/** Where the dots sit, in matrix cells: the perimeter clockwise from the top left, then the centre. */
-const CELLS = [
-  [0, 0],
-  [1, 0],
-  [2, 0],
-  [2, 1],
-  [2, 2],
-  [1, 2],
-  [0, 2],
-  [0, 1],
-  [1, 1],
-] as const;
 
 export type DotLoaderProps = {
   size?: keyof typeof SIZES;
@@ -40,7 +28,7 @@ function Dot({ v, i, reduced, dot, step }: { v: SharedValue<number>; i: number; 
     // Reduced motion: the head sits at the top left with its tail; otherwise it steps around the eight cells.
     opacity: reduced ? dotShade(0, i) : dotShade(Math.floor(v.get() * 8) % 8, i),
   }));
-  const [col, row] = CELLS[i];
+  const [col, row] = DOT_CELLS[i];
   return <Animated.View className="absolute rounded-full bg-foreground" style={[{ left: col * step, top: row * step, width: dot, height: dot }, opacity]} />;
 }
 
@@ -63,7 +51,7 @@ export function DotLoader({ size = "sm", className }: DotLoaderProps) {
       style={{ width: tile, height: tile }}
     >
       <View style={{ width: grid, height: grid }}>
-        {CELLS.map((_, i) => (
+        {DOT_CELLS.map((_, i) => (
           <Dot key={i} v={v} i={i} reduced={reduced} dot={dot} step={step} />
         ))}
       </View>
