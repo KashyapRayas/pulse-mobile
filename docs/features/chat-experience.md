@@ -44,7 +44,7 @@ copies another app.
    around the perimeter, sits beside a short working line. The line changes each time — "Reading the question",
    "Sizing it up", "Connecting the dots" — and carries no trailing dots of its own: the tile is the moving dots.
 4. **Tool steps.** The lookups in one answer group into one line:
-   - While it works, the dot-matrix loader and the current step ("Reading your sleep…").
+   - While it works, the dot-matrix loader and the current step ("Reading your sleep").
    - When it is done, the line reads "Looked at 3 things" with a chevron. Tapping it opens the list of steps, each with
      a check, or a cross if it failed.
    - The evidence cards (rings, sleep, trends) still follow, as before.
@@ -125,5 +125,6 @@ floating sheet elsewhere later, it moves into the kit as its own change.
 7. Tap Copy under an answer. The icon turns into a check.
 8. Hold your own message. The floating sheet opens with Copy and Edit. Edit still works.
 9. Scroll up during a long answer. The jump button zooms in. Tap it, and it zooms out.
-10. With Remove animations on (Android accessibility), nothing sweeps or springs, and everything still works.
+10. With Remove animations on (Android accessibility; restart Pulse after turning it on), nothing sweeps or springs, and
+    everything still works.
 11. Turn airplane mode on and send. The error card fades in with a buzz, and Retry works.

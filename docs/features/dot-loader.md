@@ -27,7 +27,7 @@ It reads as a tiny terminal cursor walking a matrix, not a spinner.
    same footprint.
 
 Everything else is unchanged: the skeletons keep their own boxes and their 2 s pulse (spec §5.19), so the page does
-not move when data arrives, and no copy changed.
+not move when data arrives, and only the working and step lines changed.
 
 ```mermaid
 flowchart LR
@@ -48,7 +48,7 @@ flowchart LR
   and the centre rests at 14 %. Under reduced motion the head and its tail are drawn statically.
 - **Placement:** the header slot for a page, the working line for the chat. The tile is decorative
   (`accessibilityElementsHidden`); the page's live-region "Loading…" text and the chat's live regions carry the state.
-- **Size:** 21 px fits the 40 px header slot and the chat's 24 px line; the title header keeps its 44 px row.
+- **Size:** 21 px fits the chat's 24 px line; 28 px fits the 40 px header slot and the 44 px title row.
 
 Design skills applied: `ux-design` (loading matches the shape of the result, no layout shift, reduced motion, the state
 is announced, the indicator is not colour-only), `emil-design-eng` (constant motion uses a linear curve; the step is
@@ -96,5 +96,5 @@ stand in for its review.
    things up, the step line has the tile too, and a "Putting it together" line follows the lookups.
 4. While an answer streams, the tile runs under the words until it finishes.
 5. Open a saved chat from Chats. The tile shows above the message placeholders while it loads.
-6. Turn on Remove animations in Android's accessibility settings (or Developer options) and open a page: the tile is
-   still, with its head and tail frozen.
+6. Turn on Remove animations in Android's accessibility settings (or Developer options), restart Pulse, and open a page:
+   the tile is still, with its head and tail frozen. Reanimated reads this setting at launch.
