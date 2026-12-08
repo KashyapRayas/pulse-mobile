@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import { cn } from "./cn";
+import { dotShade } from "./dotShade";
 
 /** One full lap of the comet. Eight steps of 150 ms: quick enough to read as working, slow enough to follow. */
 const LAP_MS = 1200;
@@ -28,11 +29,6 @@ const CELLS = [
   [0, 1],
   [1, 1],
 ] as const;
-/** The centre is the ninth cell and never runs; its index is outside the eight perimeter steps. */
-const CENTRE = 8;
-/** A lit head, one dimmer step behind it, one more, and the resting dots. */
-const SHADE = [1, 0.55, 0.3] as const;
-const REST = 0.14;
 
 export type DotLoaderProps = {
   size?: keyof typeof SIZES;
@@ -40,15 +36,10 @@ export type DotLoaderProps = {
 };
 
 function Dot({ v, i, reduced, dot, step }: { v: SharedValue<number>; i: number; reduced: boolean; dot: number; step: number }) {
-  const opacity = useAnimatedStyle(() => {
-    if (i === CENTRE) return { opacity: REST };
-    // The static reduced-motion state: the head at the top left and the two cells behind it clockwise.
-    if (reduced) return { opacity: i === 0 ? SHADE[0] : i === 7 ? SHADE[1] : i === 6 ? SHADE[2] : REST };
-    // Step the head around the eight perimeter cells, then shade the two cells it has just left.
-    const head = Math.floor(v.get() * 8) % 8;
-    const behind = (head - i + 8) % 8;
-    return { opacity: SHADE[behind] ?? REST };
-  });
+  const opacity = useAnimatedStyle(() => ({
+    // Reduced motion: the head sits at the top left with its tail; otherwise it steps around the eight cells.
+    opacity: reduced ? dotShade(0, i) : dotShade(Math.floor(v.get() * 8) % 8, i),
+  }));
   const [col, row] = CELLS[i];
   return <Animated.View className="absolute rounded-full bg-foreground" style={[{ left: col * step, top: row * step, width: dot, height: dot }, opacity]} />;
 }

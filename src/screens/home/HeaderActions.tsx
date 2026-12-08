@@ -22,7 +22,7 @@ export function HomeHeaderActions({ d, loading }: { d: string; /** While Home lo
     <View className="flex-row items-center justify-end gap-0.5">
       <View className="size-10 items-center justify-center">
         {loading ? (
-          <DotLoader size="sm" />
+          <DotLoader size="md" />
         ) : (
           <Press activeBg="bg-fill-faint" accessibilityRole="button" accessibilityLabel={t("search.open")} onPress={() => push(dayHref("/search", d, today))} hitSlop={4} className="size-10 items-center justify-center rounded-full">
             <Icon icon={Search} size={20} tone="foreground" strokeWidth={1.75} />
