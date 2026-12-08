@@ -75,14 +75,47 @@ export function CoachMark({ size }: { size: number }) {
   );
 }
 
-/** Before the first word or lookup: the dot loader's cursor sweeps beside "Thinking…". */
-function Thinking() {
+/**
+ * The line beside the tile: one pool while it reads the question, one while it writes the answer after its lookups.
+ * The tile already shows the motion, so the words say what kind of work it is instead of repeating "Thinking" and a
+ * second set of dots; a fresh line is picked each time the line mounts.
+ */
+const THINKING = {
+  reading: [
+    "thinking.readingQuestion",
+    "thinking.checkingContext",
+    "thinking.sizingItUp",
+    "thinking.workingItOut",
+    "thinking.thinkingItThrough",
+    "thinking.takingItIn",
+    "thinking.betweenTheLines",
+    "thinking.followingTheThread",
+    "thinking.connectingDots",
+  ],
+  writing: [
+    "thinking.puttingItTogether",
+    "thinking.weighingOptions",
+    "thinking.makingSense",
+    "thinking.findingTheSignal",
+    "thinking.tracingThePattern",
+    "thinking.narrowingItDown",
+    "thinking.gatheringPieces",
+    "thinking.doingTheMath",
+    "thinking.writingTheAnswer",
+  ],
+} as const;
+
+function Thinking({ phase }: { phase: keyof typeof THINKING }) {
   const { t } = useTranslation("coach");
   const reduce = useReducedMotion();
+  const [line] = useState(() => {
+    const pool = THINKING[phase];
+    return pool[Math.floor(Math.random() * pool.length)];
+  });
   return (
     <Animated.View entering={reduce ? undefined : FadeIn.duration(SNAP)} accessibilityLiveRegion="polite" className="min-h-6 flex-row items-center gap-2">
       <DotLoader size="sm" />
-      <Text className="text-meta text-foreground">{t("chat.thinking")}</Text>
+      <Text className="text-meta text-foreground">{t(line)}</Text>
     </Animated.View>
   );
 }
@@ -238,14 +271,14 @@ function AssistantMessage({ m, done, live, onRegenerate }: { m: UIMessage; done:
           </View>
         ),
       )}
-      {/* Still arriving: dots under the words while text streams, "Thinking…" while it works out what to say after its
-          lookups (the stream is open but nothing new has come yet). */}
+      {/* Still arriving: the tile under the words while text streams, and beside a short working line while it works
+          out what to say after its lookups (the stream is open but nothing new has come yet). */}
       {live && endsInText && (
         <View className="h-6 justify-center">
           <DotLoader size="sm" />
         </View>
       )}
-      {live && !endsInText && !running && <Thinking />}
+      {live && !endsInText && !running && <Thinking phase="writing" />}
       {done && (!!text || onRegenerate) && (
         <Animated.View entering={reduce ? undefined : FadeIn.duration(120)} className="-ml-3 flex-row">
           {!!text && <CopyAction text={text} />}
@@ -537,8 +570,8 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
                 <AssistantMessage key={m.id} m={m} done={!busy || i < messages.length - 1} live={status === "streaming" && i === messages.length - 1} onRegenerate={!busy && m.id === lastAnswer ? () => again(m.id) : undefined} />
               ),
             )}
-            {/* Thinking until the first word or lookup arrives. */}
-            {busy && (status === "submitted" || (last?.role === "assistant" && !answerBlocks(last.parts).length)) && <Thinking />}
+            {/* A working line until the first word or lookup arrives. */}
+            {busy && (status === "submitted" || (last?.role === "assistant" && !answerBlocks(last.parts).length)) && <Thinking phase="reading" />}
             {!busy && !error && last?.role === "assistant" && <FollowUps m={last} onAsk={send} />}
           </View>
         )}

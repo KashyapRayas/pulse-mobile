@@ -185,7 +185,7 @@ export default function Kit() {
           <Frame name="sm (chat line)">
             <View className="flex-row items-center gap-2">
               <DotLoader size="sm" />
-              <Text className="text-meta text-foreground">Thinking…</Text>
+              <Text className="text-meta text-foreground">Sizing it up</Text>
             </View>
           </Frame>
           <Frame name="md">

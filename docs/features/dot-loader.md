@@ -18,9 +18,11 @@ It reads as a tiny terminal cursor walking a matrix, not a spinner.
    magnifier takes the slot, in place, with no shift.
 2. **Health, Journal, More.** While the page loads, the header's right slot carries the tile in place of the sync
    status. When the page arrives the sync status returns, in place.
-3. **Coach.** The tile replaces the breathing mark and the shimmer in "Thinking…", the spinner and shimmer on a running
-   tool call, and the three waving dots under a streaming answer; it also sits above the chat skeleton while a saved
-   chat opens.
+3. **Coach.** The tile replaces the breathing mark and the shimmer in the working line, the spinner and shimmer on a
+   running tool call, and the three waving dots under a streaming answer; it also sits above the chat skeleton while a
+   saved chat opens. The working line is picked from two pools: "Reading the question", "Sizing it up", "Connecting the
+   dots" before the first lookup, and "Putting it together", "Weighing the options" after them. No line ends in dots:
+   the tile is the moving dots.
 4. **Reduced motion.** The loop does not start: the head rests at the top left with two steps of its tail. No movement,
    same footprint.
 
@@ -89,8 +91,9 @@ stand in for its review.
    clockwise; when the page loads, the magnifier replaces it in the same spot. Nothing below moves.
 2. Open Health, Journal and More cold. The tile sits where the sync time sits, then swaps back without the title or the
    page moving.
-3. Open Coach on an empty chat and ask something. "Thinking…" has the tile beside it (no breathing mark, no shimmer).
-   If it looks things up, the step line has the tile too.
+3. Open Coach on an empty chat and ask something. The tile sits beside a short working line ("Reading the question",
+   "Sizing it up", "Connecting the dots"; a different one on another question), with no trailing dots. If it looks
+   things up, the step line has the tile too, and a "Putting it together" line follows the lookups.
 4. While an answer streams, the tile runs under the words until it finishes.
 5. Open a saved chat from Chats. The tile shows above the message placeholders while it loads.
 6. Turn on Remove animations in Android's accessibility settings (or Developer options) and open a page: the tile is

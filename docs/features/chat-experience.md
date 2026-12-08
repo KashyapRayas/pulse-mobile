@@ -41,7 +41,8 @@ copies another app.
 
    A drag down, a tap on the dim or Back closes it.
 3. **Thinking.** A small square tile holding a 3×3 matrix of white dots, with a three-dot comet running clockwise
-   around the perimeter, sits beside "Thinking…".
+   around the perimeter, sits beside a short working line. The line changes each time — "Reading the question",
+   "Sizing it up", "Connecting the dots" — and carries no trailing dots of its own: the tile is the moving dots.
 4. **Tool steps.** The lookups in one answer group into one line:
    - While it works, the dot-matrix loader and the current step ("Reading your sleep…").
    - When it is done, the line reads "Looked at 3 things" with a chevron. Tapping it opens the list of steps, each with
@@ -50,7 +51,8 @@ copies another app.
 5. **Streaming.**
    - Each new paragraph of an answer fades in.
    - The dot-matrix loader runs under the words while the answer is still coming.
-   - After its lookups, while the coach works out what to say, "Thinking…" shows again under the steps.
+   - After its lookups, while the coach works out what to say, another working line ("Putting it together", "Weighing
+     the options") shows under the steps.
    - Arrivals take 180 ms and springs settle in about a quarter second (owner's feedback on the first APK: snappier).
 6. **Messages.**
    - A message you send rises in on a spring. Messages loaded from history do not animate.
@@ -116,8 +118,8 @@ floating sheet elsewhere later, it moves into the kit as its own change.
 2. Type in the composer. The border turns blue, and Send springs in. Clear the text, and Send fades back.
 3. Tap **+**. The tools sheet floats up with six rows in one group. Drag it down, and it closes. Open it again and tap **Last night**. The question
    sends.
-4. While it answers: the dot-matrix loader beside "Thinking…", then the loader with the current step, then
-   "Looked at N things". Tap it, and the steps open with checks.
+4. While it answers: the tile beside a working line ("Reading the question", "Connecting the dots"), then the tile with
+   the current step, then "Looked at N things". Tap it, and the steps open with checks.
 5. The answer's paragraphs fade in, with the dot-matrix loader under them until it finishes. Tap **Stop** mid-answer, and Send returns.
 6. When it finishes, follow-up questions appear. Tap one, and it sends.
 7. Tap Copy under an answer. The icon turns into a check.
