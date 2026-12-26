@@ -38,7 +38,10 @@
     "shakeToReport": "Agitar para informar de un problema",
     "shakeToReportHint": "Agita el teléfono para contarnos qué ha fallado. Pulse solo envía lo que escribes, la pantalla en la que estabas, el modelo del teléfono y la versión de Pulse.",
     "group": "App",
-    "notificationsLink": "Notificaciones y segundo plano"
+    "notificationsLink": "Notificaciones y segundo plano",
+    "journal": "Diario",
+    "journalShow": "Mostrar el Diario",
+    "journalHint": "Desactivado, desaparecen la pestaña Diario, la tarjeta de Inicio, el recordatorio diario y los botones Registrar el día. Tus entradas se quedan en este teléfono. Registrar agua, peso, ánimo y lo demás pasa a Registrar, en el menú +."
   },
   "form": {
     "optional": "Opcional"

@@ -38,7 +38,10 @@
     "shakeToReport": "Secouer pour signaler un problème",
     "shakeToReportHint": "Secouez le téléphone pour nous dire ce qui n’a pas marché. Pulse n’envoie que ce que vous écrivez, l’écran où vous étiez, le modèle du téléphone et la version de Pulse.",
     "group": "App",
-    "notificationsLink": "Notifications et arrière-plan"
+    "notificationsLink": "Notifications et arrière-plan",
+    "journal": "Journal",
+    "journalShow": "Afficher le Journal",
+    "journalHint": "Désactivé, il retire l’onglet Journal, la carte de l’accueil, le rappel quotidien et les boutons Check-in. Tes entrées restent sur ce téléphone. Noter l’eau, le poids, l’humeur et le reste passe par Noter, dans le menu +."
   },
   "form": {
     "optional": "Facultatif"

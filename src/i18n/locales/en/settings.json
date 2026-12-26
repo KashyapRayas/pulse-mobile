@@ -38,7 +38,10 @@
     "shakeToReport": "Shake to report a problem",
     "shakeToReportHint": "Shake the phone to tell us what went wrong. Pulse sends only what you write, the screen you were on, the phone model and Pulse’s version.",
     "group": "App",
-    "notificationsLink": "Notifications & background"
+    "notificationsLink": "Notifications & background",
+    "journal": "Journal",
+    "journalShow": "Show Journal",
+    "journalHint": "Off removes the Journal tab, Home’s card, the daily reminder and the Check in buttons. Your entries stay on this phone. Logging water, weight, mood and the rest moves to Log in the + menu."
   },
   "form": {
     "optional": "Optional"

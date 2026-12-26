@@ -11,7 +11,7 @@ import { saveTheme, type Theme } from "@/actions/preferences";
 import { displayPrefs, type UnitSystem } from "@/lib/units";
 import { i18n, LANGUAGES, PSEUDO, REVIEWED, showPseudo, type LanguageChoice } from "@/i18n/config";
 import { readChoice } from "@/i18n/language";
-import { rememberTheme, setDisplay, setLanguage, useApp } from "@/state/app";
+import { rememberTheme, setDisplay, setJournal, setLanguage, useApp, useJournalOn } from "@/state/app";
 import { LinkList } from "@/ui/shells/LinkList";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { setShakeEnabled, setTelemetryEnabled, shakeSetting, telemetryEnabled } from "@/lib/telemetry";
@@ -126,6 +126,20 @@ function Privacy() {
   );
 }
 
+/**
+ * The journal's workflow, shown or hidden (docs/features/journal-switch.md). Nothing is deleted and it flips back, so it
+ * asks for no confirmation; the hint says what goes and that the entries stay.
+ */
+function Journal() {
+  const { t } = useTranslation("settings");
+  const shown = useJournalOn();
+  return (
+    <SectionShell variant="card" title={t("app.journal")}>
+      <SwitchRow rule={false} label={t("app.journalShow")} hint={t("app.journalHint")} value={shown} onChange={(on) => void setJournal(on)} />
+    </SectionShell>
+  );
+}
+
 export function AppSettings() {
   const { t } = useTranslation("settings");
   const theme = useApp((a) => a.theme);
@@ -134,6 +148,7 @@ export function AppSettings() {
       <SectionShell variant="card" title={t("app.display")}>
         <DisplayRows initialTheme={theme} />
       </SectionShell>
+      <Journal />
       <WidgetSettings />
       <Privacy />
       <LinkList title={t("app.group")} rows={[{ icon: Bell, label: t("app.notificationsLink"), href: "/settings?s=notifications" }]} />

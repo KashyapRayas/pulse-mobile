@@ -38,7 +38,10 @@
     "shakeToReport": "Agitar para relatar um problema",
     "shakeToReportHint": "Agite o celular para nos contar o que deu errado. O Pulse envia só o que você escreve, a tela em que você estava, o modelo do celular e a versão do Pulse.",
     "group": "Aplicativo",
-    "notificationsLink": "Notificações e segundo plano"
+    "notificationsLink": "Notificações e segundo plano",
+    "journal": "Journal",
+    "journalShow": "Mostrar o Journal",
+    "journalHint": "Desativado, remove a aba Journal, o cartão do Início, o lembrete diário e os botões Check-in. Suas entradas ficam neste telefone. Registrar água, peso, humor e o resto passa para Registrar, no menu +."
   },
   "form": {
     "optional": "Opcional"

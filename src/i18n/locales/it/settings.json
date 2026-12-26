@@ -38,7 +38,10 @@
     "shakeToReport": "Scuoti per segnalare un problema",
     "shakeToReportHint": "Scuoti il telefono per dirci cosa non ha funzionato. Pulse invia solo ciò che scrivi, la schermata in cui eri, il modello del telefono e la versione di Pulse.",
     "group": "App",
-    "notificationsLink": "Notifiche e background"
+    "notificationsLink": "Notifiche e background",
+    "journal": "Diario",
+    "journalShow": "Mostra il Diario",
+    "journalHint": "Disattivato, toglie la scheda Diario, la scheda in Home, il promemoria quotidiano e i pulsanti Check-in. Le tue voci restano su questo telefono. Per registrare acqua, peso, umore e il resto c’è Registra, nel menu +."
   },
   "form": {
     "optional": "Facoltativo"
