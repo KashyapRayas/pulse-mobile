@@ -477,6 +477,8 @@ Server component wrapper rendered by `app/(app)/layout.tsx`, with client islands
 | More | More | `/more` | `/more`, `/settings` | same |
 | round coach button | round **Check in** button | opens the Journal check-in sheet for the current `?d=` | n/a | The one daily action Pulse asks of the user; the reference app's button opens its assistant (**inferred** mapping, §11 V6) |
 
+**Journal switch (phone).** Settings › App › Journal can hide the Journal destination for someone who does not use it. The bar then has three tabs (Home, Health, More): the bar lists its own tabs, so the item is removed rather than greyed, and the lens sizes to the three that remain. The log tiles that lived on that tab move to a Log page, opened from the + menu's Log row, which takes the place of Complete journal. Nothing is deleted. `docs/features/journal-switch.md`.
+
 **Tab bar (< 768 px)** [latest-tabbar-1], [latest-home-top-1].
 
 ```
