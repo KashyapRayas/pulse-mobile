@@ -9,6 +9,9 @@ import { ShellCalendarProvider, ShellSyncProvider, useShellCalendar, type ShellC
 
 const loadMonth = (month: string) => loadCalendarMonth(queryCtx(), month);
 
+/** `queryCtx` throws this before there is a profile (src/state/app.ts). */
+const isProfileMissing = (e: unknown) => e instanceof Error && e.message === "profile_missing";
+
 /** A sync older than this shows as behind (the web's STALE_MS). */
 const STALE_MS = 2 * 3600_000;
 
@@ -33,7 +36,9 @@ export function ShellData({ children }: { children: ReactNode }) {
       return { today: ctx.today, firstDay: await firstDay(ctx), timeZone: ctx.timeZone, streak: await getWearStreak(ctx), now: ctx.now * 1000 };
     })().then(
       (d) => live && setData((previous) => (JSON.stringify(previous) === JSON.stringify(d) ? previous : d)),
-      () => live && setData(undefined),
+      // No profile (before onboarding, or after a reset) clears the shell's data. Any other failed read keeps the last good
+      // one: clearing it turned the sync pill, the streak and the calendar's time zone off until the next write.
+      (e: unknown) => live && (isProfileMissing(e) ? setData(undefined) : void 0),
     );
     return () => {
       live = false;
