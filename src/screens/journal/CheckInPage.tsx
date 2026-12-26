@@ -14,6 +14,8 @@ import { actionCtx, dataChanged, queryCtx, refresh } from "@/state/app";
 import { behavior, followUpText, JOURNAL_SECTIONS, questionOf, type JournalSection } from "@/lib/behaviors";
 import { DAY, dayLabel, formatDay, MISSING } from "@/lib/format";
 import { addDays, parseDay } from "@/lib/url";
+import { i18n } from "@/i18n/config";
+import { tagKey } from "@/queries/journal";
 import type { JournalTag, JournalVM } from "@/queries/types";
 import { FormAlert, Input } from "@/screens/log/fields";
 import { alpha } from "@/ui/color";
@@ -211,12 +213,12 @@ export function CheckInPage() {
     const name = label.trim();
     if (!name) return;
     if (name.length > 32) return invalid(tr("checkIn.errLength"));
-    const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    const key = tagKey(name);
     if (tags.some((t) => t.tag === key || t.label.toLowerCase() === name.toLowerCase())) return invalid(tr("checkIn.errExists"));
     setAdding(true);
     const r = await addCustomTag(actionCtx(), { label: name }).catch(() => ({ ok: false as const, error: "network" }));
     setAdding(false);
-    if (!r.ok) return invalid(r.error.startsWith("Tag already exists") ? tr("checkIn.errExists") : r.error.startsWith("Too many") ? tr("checkIn.errLimit") : tr("checkIn.errAdd"));
+    if (!r.ok) return invalid(r.error.startsWith("Tag already exists") ? tr("checkIn.errExists") : r.error.startsWith("Too many") ? tr("checkIn.errLimit") : r.error === i18n.t("errors:journal.labelNeedsChar") ? r.error : tr("checkIn.errAdd"));
     setAddError(null);
     setLabel("");
     // A new behaviour starts as "Yes": you add one because you just did it. It joins the list until the next load.

@@ -127,6 +127,29 @@ describe("addCustomTag", () => {
     expect(await saveJournalEntry(c(), { day: "2026-10-02", tag: "late_workout", value: true })).toMatchObject({ ok: true });
   });
 
+  it("accepts a name with no ASCII letter, which used to fail with a retry that could never succeed", async () => {
+    const coffee = await addCustomTag(c(), { label: "Кофе" });
+    const tea = await addCustomTag(c(), { label: "Чай" });
+    expect(coffee.ok && tea.ok).toBe(true);
+    if (!coffee.ok || !tea.ok) return;
+    expect(coffee.data.tag).not.toBe(tea.data.tag);
+    expect(coffee.data.tag.length).toBeLessThanOrEqual(64); // saveBehaviors' key limit
+    // The same name again, in another case, is the same behaviour.
+    expect(await addCustomTag(c(), { label: " кофе " })).toMatchObject({ ok: false, error: `Tag already exists: ${coffee.data.tag}` });
+    // It can be answered in a check-in and kept by Select Behaviours.
+    expect(await saveJournalEntry(c(), { day: "2026-10-02", tag: coffee.data.tag, value: true })).toMatchObject({ ok: true });
+    expect(await saveBehaviors(c(), { tags: [coffee.data.tag] })).toMatchObject({ ok: true });
+  });
+
+  it("keeps names that differ only in an accent apart, and says punctuation alone is no name", async () => {
+    const plain = await addCustomTag(c(), { label: "Caf" });
+    const accented = await addCustomTag(c(), { label: "Café" });
+    expect(plain).toEqual({ ok: true, data: { tag: "caf" } });
+    expect(accented.ok).toBe(true);
+    expect(accented.ok && accented.data.tag).not.toBe("caf");
+    expect(await addCustomTag(c(), { label: "?!" })).toEqual({ ok: false, error: "Label needs a letter or digit" });
+  });
+
   it("puts a new behaviour after every existing one", async () => {
     await addCustomTag(c(), { label: "Cold plunge" });
     await addCustomTag(c(), { label: "Late workout" });
