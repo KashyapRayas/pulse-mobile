@@ -57,18 +57,27 @@ export const logHref = (kind: LogKind, vm: Pick<LogVM, "day" | "today">) => {
   return kind === "food" ? `/food${d && `?${d}`}` : `/log?kind=${kind}${d && `&${d}`}`;
 };
 
-function Tile({ k, vm }: { k: LogKind; vm: LogVM }) {
-  const { t: tr } = useTranslation("journal");
-  const shadow = useCardStyle();
-  const t = tileValue(k, vm);
-  // Short names fit the 112 px tile on one line.
-  const label = k === "ovulation" || k === "spo2" ? tr(`kindShort.${k}`) : KIND_LABEL[k];
+/**
+ * A kind's words for the day shown: its label, the day's figure (null when nothing is logged), and what a screen reader
+ * says. `short`: the names that fit the 112 px tile on one line; the Log page's rows have room for the full ones.
+ */
+export function tileText(k: LogKind, vm: LogVM, short: boolean) {
+  const tr = (key: string, o?: Record<string, unknown>) => i18n.t(`journal:${key}` as never, o as never) as unknown as string;
+  const figure = tileValue(k, vm);
+  const label = short && (k === "ovulation" || k === "spo2") ? tr(`kindShort.${k}`) : KIND_LABEL[k];
   const name = label.toLocaleLowerCase(i18n.language);
+  const aria = figure ? (figure.sub ? tr("tiles.ariaDated", { label, value: figure.value, date: figure.sub, name }) : tr("tiles.aria", { label, value: figure.value, name })) : tr("tiles.log", { name });
+  return { label, figure, aria };
+}
+
+function Tile({ k, vm }: { k: LogKind; vm: LogVM }) {
+  const shadow = useCardStyle();
+  const { label, figure: t, aria } = tileText(k, vm, true);
   return (
     <Press
       activeScale={0.96}
       accessibilityRole="button"
-      accessibilityLabel={t ? (t.sub ? tr("tiles.ariaDated", { label, value: t.value, date: t.sub, name }) : tr("tiles.aria", { label, value: t.value, name })) : tr("tiles.log", { name })}
+      accessibilityLabel={aria}
       onPress={() => push(logHref(k, vm))}
       className={`${CARD_CLASS} h-24 w-28 justify-between p-3`}
       style={shadow}

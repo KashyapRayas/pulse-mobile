@@ -186,6 +186,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
           <Stack.Screen name="report" />
           <Stack.Screen name="checkin" />
           <Stack.Screen name="log" />
+          <Stack.Screen name="log-menu" />
           <Stack.Screen name="food" />
           <Stack.Screen name="goals" />
           <Stack.Screen name="weekly-plan" />
