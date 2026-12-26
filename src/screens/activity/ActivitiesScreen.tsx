@@ -20,6 +20,7 @@ import { ScreenError } from "@/screens/recovery/shared"
 import { useScreen } from "@/screens/useScreen"
 import { Press } from "@/ui/Press";
 import { ActivityCostList, DetectedNote, DetectedRow } from "./ActivityCost"
+import { activitySummary, type Workout, workoutsOf } from "./summary"
 
 type Kind = ActivityKind | "sleep" | "nap"
 const itemKind = (a: Group["items"][number]): Kind => a.kind === "activity" ? a.activityKind : a.kind
@@ -58,6 +59,7 @@ export function ActivitiesScreen() {
     .map((g) => (kind ? { ...g, items: g.items.filter((a) => itemKind(a) === kind), detected: [] } : g))
     .filter((g) => g.items.length || (!kind && (g.detected.length || g.day === vm.today)))
   const items = groups.flatMap((g) => g.items)
+  const workouts = workoutsOf(items)
   const costs = vm.cost?.items.filter((x) => !kind || x.kind === kind) ?? []
 
   return (
@@ -67,7 +69,7 @@ export function ActivitiesScreen() {
       backHref="/"
       primary={
         <View className={MORE_COLUMN}>
-          {items.length > 0 && <Summary items={items} days={days} />}
+          {workouts.length > 0 && <Summary items={workouts} days={days} />}
           {kinds.length > 1 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={t("activities.sport")} style={{ marginHorizontal: -16, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 6 }}>
               {[null, ...kinds].map((k) => (
@@ -108,12 +110,10 @@ export function ActivitiesScreen() {
   )
 }
 
-/** Count, total time and average activity Strain over what the list shows. */
-function Summary({ items, days }: { items: Group["items"]; days: number }) {
+/** Count, total time and average Strain of the workouts the list shows (sleep and naps are listed, not counted). */
+function Summary({ items, days }: { items: Workout[]; days: number }) {
   const { t } = useTranslation("strain")
-  const minutes = items.reduce((m, a) => m + (a.end - a.start) / 60_000, 0)
-  const strains = items.flatMap((a) => (a.kind !== "activity" || a.strain.value === null ? [] : [a.strain.value]))
-  const avg = strains.length ? strains.reduce((a, b) => a + b, 0) / strains.length : null
+  const { count, minutes, avgStrain: avg } = activitySummary(items)
   const stat = (value: ReactNode, label: string) => (
     <View className="min-w-0 flex-1 gap-1">
       <Text className="font-numeric text-title font-bold leading-7 tabular-nums">{value}</Text>
@@ -126,7 +126,7 @@ function Summary({ items, days }: { items: Group["items"]; days: number }) {
         {t("activities.lastDays", { count: days })}
       </Text>
       <Card className="flex-row gap-3 px-4">
-        {stat(items.length, t("activities.statActivity", { count: items.length }))}
+        {stat(count, t("activities.statActivity", { count }))}
         {stat(hmm(minutes), t("activities.statTime"))}
         {stat(<Text className={avg === null ? "text-muted-foreground" : "text-strain-text"}>{formatValue("pct", avg)}</Text>, t("activities.statAvgStrain"))}
       </Card>
