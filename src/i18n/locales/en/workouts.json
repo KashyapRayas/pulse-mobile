@@ -88,6 +88,7 @@
     "tooShortTitle": "Too short to save",
     "tooShortBody": "An activity needs at least 2 minutes to be saved. Keep recording, or discard this one.",
     "open": "{{name}} recording. Open the live screen",
+    "openPaused": "{{name}} paused. Open the live screen",
     "pausedBar": "{{name}} paused",
     "pausedName": "{{name}}, paused",
     "pausedDial": "Paused",

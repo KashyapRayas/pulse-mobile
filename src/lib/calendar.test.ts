@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { addMonths, arrowTarget, calendarContext, dayDisabled, dayTone, monthGrid, monthLabel, monthNav, NO_SCORE, weekdayLabels } from "./calendar"
+import { addMonths, arrowTarget, calendarContext, dayDisabled, dayTone, monthGrid, monthLabel, monthNav, NO_SCORE, NO_SCORE_OPEN, weekdayLabels } from "./calendar"
 
 describe("calendarContext", () => {
   it("maps routes to the calendar's colouring", () => {
@@ -27,7 +27,9 @@ describe("dayTone", () => {
     expect(dayTone("sleep", 85)).toEqual({ text: "text-sleep-text", dot: "bg-sleep" })
   })
   it("greys days without a score", () => {
-    for (const c of ["recovery", "strain", "sleep"] as const) expect(dayTone(c, null)).toEqual({ text: NO_SCORE, dot: null })
+    // A day you can open but that has no score is readable, and not the same grey as one you cannot open.
+    for (const c of ["recovery", "strain", "sleep"] as const) expect(dayTone(c, null)).toEqual({ text: NO_SCORE_OPEN, dot: null })
+    expect(NO_SCORE_OPEN).not.toBe(NO_SCORE)
   })
 })
 

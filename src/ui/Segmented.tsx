@@ -40,6 +40,8 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityLabel={o.accessibilityLabel ?? o.label}
             accessibilityState={{ selected: on }}
+            // 40 dp segments in a 2 dp-padded track: the padding is the rest of the 44 dp target.
+            hitSlop={{ top: 2, bottom: 2 }}
             onPress={() => {
               if (on) return;
               haptic.select();
