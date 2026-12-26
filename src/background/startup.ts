@@ -1,6 +1,7 @@
 // At app start (src/state/app.tsx's boot) and after a settings change: the task registration and the check-in
 // schedule made to match the settings. Idempotent, never throws.
 import { parseTime } from "./decide";
+import { readJournal } from "@/lib/journalSwitch";
 import { cancelCheckIn, installNotificationHandler, notificationPermission, scheduleCheckIn } from "./notify";
 import { readSettings, type BackgroundSettings } from "./settings";
 import { syncRegistration } from "./task";
@@ -16,11 +17,14 @@ export async function startBackground(): Promise<void> {
   }
 }
 
-/** The daily reminder on the system's schedule, or off, as the settings say. */
+/**
+ * The daily reminder on the system's schedule, or off, as the settings say. With the journal hidden (Settings › App ›
+ * Journal) it is off whatever the setting is: the setting is kept, and the reminder returns with the journal.
+ */
 export async function applyCheckIn(s: Pick<BackgroundSettings, "checkIn" | "checkInTime">): Promise<void> {
   try {
     const t = parseTime(s.checkInTime);
-    if (s.checkIn && t && (await notificationPermission()) === "granted") await scheduleCheckIn(t.hour, t.minute);
+    if (s.checkIn && t && (await readJournal()) && (await notificationPermission()) === "granted") await scheduleCheckIn(t.hour, t.minute);
     else await cancelCheckIn();
   } catch (e) {
     console.warn("[background] check-in", e instanceof Error ? e.message : String(e));
