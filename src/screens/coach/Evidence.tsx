@@ -77,7 +77,7 @@ export function DayCard({ d }: { d: DayDigest }) {
           {moved.map((c, i) => (
             <View key={c.label} className={cn("flex-row items-center justify-between gap-3 py-1.5", i > 0 && "border-t border-border")}>
               <Text className="text-meta text-foreground-secondary">{c.label}</Text>
-              <Text className={cn("font-numeric text-meta font-semibold", c.points! > 0 ? "text-recovery-green" : "text-recovery-red-text")}>
+              <Text className={cn("font-numeric text-meta font-semibold", c.points! > 0 ? "text-optimal-text" : "text-recovery-red-text")}>
                 {t("evidence.points", { value: `${c.points! > 0 ? "+" : "−"}${Math.abs(c.points!)}` })}
               </Text>
             </View>

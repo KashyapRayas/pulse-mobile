@@ -46,11 +46,13 @@
   --recovery-yellow: 217 169 21;
   --recovery-red: 229 72 77;
   --recovery-red-text: 205 43 49;
+  --recovery-yellow-text: 133 100 0;
   --strain: 59 142 240;
   --strain-text: 36 104 201;
   --strain-deep: 47 95 181;
   --sleep: 115 128 163;
   --sleep-deep: 75 86 117;
+  --sleep-text: 94 105 140;
   --optimal: 47 158 100;
   --warning: 224 123 42;
   --recovery-blue: 74 143 214;
@@ -218,11 +220,13 @@
   --recovery-yellow: 242 201 76;
   --recovery-red: 235 87 87;
   --recovery-red-text: 242 116 116;
+  --recovery-yellow-text: 242 201 76;
   --strain: 78 167 252;
   --strain-text: 108 182 253;
   --strain-deep: 47 111 201;
   --sleep: 143 154 184;
   --sleep-deep: 75 86 117;
+  --sleep-text: 143 154 184;
   --optimal: 76 183 130;
   --warning: 242 153 74;
   --recovery-blue: 104 168 242;

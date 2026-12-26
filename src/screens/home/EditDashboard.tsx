@@ -113,7 +113,7 @@ export function EditDashboardPage({ keys: rawKeys, empty: rawEmpty }: { keys?: s
       footer={
         <>
           {/* The web shows a toast; a phone sheet shows the line above its button. */}
-          {failed && <Text accessibilityRole="alert" className="text-center text-body text-destructive">{t("edit.saveFailed")}</Text>}
+          {failed && <Text accessibilityRole="alert" className="text-center text-body text-recovery-red-text">{t("edit.saveFailed")}</Text>}
           <Button onPress={save} disabled={saving || shown.length === 0}>
             {saving ? t("edit.saving") : t("actions.save", { ns: "common" })}
           </Button>

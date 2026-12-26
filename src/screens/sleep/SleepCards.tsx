@@ -227,10 +227,10 @@ export function SleepConsistency({ vm }: { vm: Pick<SleepVM, "consistency" | "su
             {last && (
               <View pointerEvents="none" className="absolute inset-y-0 right-0" style={{ width: "20%" }}>
                 <View className="absolute inset-x-0 items-center" style={{ top: yOf(Math.min(last.bed, last.typicalBed ?? last.bed)) - 20 }}>
-                  <Text className="font-numeric text-meta font-bold tabular-nums text-sleep">{at(last.bed)}</Text>
+                  <Text className="font-numeric text-meta font-bold tabular-nums text-sleep-text">{at(last.bed)}</Text>
                 </View>
                 <View className="absolute inset-x-0 items-center" style={{ top: yOf(Math.max(last.wake, last.typicalWake ?? last.wake)) + 4 }}>
-                  <Text className="font-numeric text-meta font-bold tabular-nums text-sleep">{at(last.wake)}</Text>
+                  <Text className="font-numeric text-meta font-bold tabular-nums text-sleep-text">{at(last.wake)}</Text>
                 </View>
               </View>
             )}

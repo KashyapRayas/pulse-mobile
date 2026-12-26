@@ -79,7 +79,7 @@ function RootLayout() {
     <>
       {bootError && !opened ? (
         <View className="flex-1 items-center justify-center bg-background p-6">
-          <Text className="text-destructive">{i18n.t("ui:app.bootDatabase", { error: bootError })}</Text>
+          <Text className="text-recovery-red-text">{i18n.t("ui:app.bootDatabase", { error: bootError })}</Text>
         </View>
       ) : (
         ready && (

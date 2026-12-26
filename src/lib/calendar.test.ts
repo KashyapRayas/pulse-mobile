@@ -15,16 +15,16 @@ describe("calendarContext", () => {
 describe("dayTone", () => {
   it("bands Recovery at 34 and 67", () => {
     expect(dayTone("recovery", 33.9).text).toBe("text-recovery-red-text")
-    expect(dayTone("recovery", 34).text).toBe("text-recovery-yellow")
-    expect(dayTone("recovery", 66.9).text).toBe("text-recovery-yellow")
-    expect(dayTone("recovery", 67).text).toBe("text-recovery-green")
+    expect(dayTone("recovery", 34).text).toBe("text-recovery-yellow-text")
+    expect(dayTone("recovery", 66.9).text).toBe("text-recovery-yellow-text")
+    expect(dayTone("recovery", 67).text).toBe("text-optimal-text")
     expect(dayTone("recovery", 80).dot).toBeNull()
   })
   it("dots Strain from 41% and Sleep from 85", () => {
     expect(dayTone("strain", 40.9)).toEqual({ text: "text-strain-text", dot: null })
     expect(dayTone("strain", 41)).toEqual({ text: "text-strain-text", dot: "bg-strain" })
-    expect(dayTone("sleep", 84.9)).toEqual({ text: "text-sleep", dot: null })
-    expect(dayTone("sleep", 85)).toEqual({ text: "text-sleep", dot: "bg-sleep" })
+    expect(dayTone("sleep", 84.9)).toEqual({ text: "text-sleep-text", dot: null })
+    expect(dayTone("sleep", 85)).toEqual({ text: "text-sleep-text", dot: "bg-sleep" })
   })
   it("greys days without a score", () => {
     for (const c of ["recovery", "strain", "sleep"] as const) expect(dayTone(c, null)).toEqual({ text: NO_SCORE, dot: null })

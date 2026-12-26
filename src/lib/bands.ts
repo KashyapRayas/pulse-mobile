@@ -5,12 +5,15 @@ import { acwrBand, type AcwrBand } from "@/core/scoring/readiness";
 
 /** Data tokens. `bg`/`text` are literal class names so Tailwind sees them; `css` is for Recharts props. */
 export const DATA_COLORS = {
-  "recovery-green": { bg: "bg-recovery-green", text: "text-recovery-green", css: "var(--recovery-green)" },
-  "recovery-yellow": { bg: "bg-recovery-yellow", text: "text-recovery-yellow", css: "var(--recovery-yellow)" },
+  // Text on the light theme's white card needs 4.5:1, which the raw band fills miss (green 3.39, yellow 2.18, sleep 3.93).
+  // So each band's text is its own token: green reads as --optimal-text (same hue family), yellow and sleep as their own
+  // -text tokens (dark amber and slate in light; the fill itself in dark, where it already passes).
+  "recovery-green": { bg: "bg-recovery-green", text: "text-optimal-text", css: "var(--recovery-green)" },
+  "recovery-yellow": { bg: "bg-recovery-yellow", text: "text-recovery-yellow-text", css: "var(--recovery-yellow)" },
   // Red fills use --recovery-red; red text uses the lifted --recovery-red-text (contrast, spec §2.3 ◆).
   "recovery-red": { bg: "bg-recovery-red", text: "text-recovery-red-text", css: "var(--recovery-red)" },
   strain: { bg: "bg-strain", text: "text-strain-text", css: "var(--strain)" },
-  sleep: { bg: "bg-sleep", text: "text-sleep", css: "var(--sleep)" },
+  sleep: { bg: "bg-sleep", text: "text-sleep-text", css: "var(--sleep)" },
   optimal: { bg: "bg-optimal", text: "text-optimal-text", css: "var(--optimal)" },
   warning: { bg: "bg-warning", text: "text-warning-text", css: "var(--warning)" },
   "stress-low": { bg: "bg-stress-low", text: "text-stress-low-text", css: "var(--stress-low)" },
