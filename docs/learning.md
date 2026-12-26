@@ -1033,3 +1033,17 @@ glyph filling the canvas (4 px of margin). The adaptive icon's monochrome layer 
 in the adaptive safe zone, about a third of a 1024 px canvas, so as a status-bar icon it came out tiny. The plugin's
 `color` tints that silhouette in the tray; `#ffffff` keeps it white, where `#00b377` made it green. Both are build-time
 settings, so a change needs a new build. Source: <https://docs.expo.dev/versions/v57.0.0/sdk/notifications/#configurable-properties>.
+
+## Android speaks only what it is told to (React Native `accessibilityRole`, `AccessibilityInfo`, `hitSlop`)
+
+Three details from the UX audit (`docs/audits/2026-12-26-ux-skill-audit.md`) that a screenshot never shows:
+
+- `accessibilityRole="alert"` is only a role description on Android: it does not read the view aloud when it appears. A
+  message that must be heard (the "Saved" page that closes itself) is spoken with
+  `AccessibilityInfo.announceForAccessibility`, and the page stays up longer while a screen reader is on
+  (`AccessibilityInfo.isScreenReaderEnabled`). Source: <https://reactnative.dev/docs/accessibilityinfo>.
+- `accessibilityRole="adjustable"` makes TalkBack offer swipe-up and swipe-down to change a value. A read-only gauge
+  (`TickScale`) uses `progressbar`, which reads its `accessibilityValue` and offers no change.
+- `hitSlop` grows the touch target without growing the drawn control, so a 35 dp avatar or a 40 dp segment reaches the 44 dp
+  the spec promises while the layout stays as designed. Slop does not stack across neighbours: two segments side by side
+  keep their own slop to the top and bottom only.
