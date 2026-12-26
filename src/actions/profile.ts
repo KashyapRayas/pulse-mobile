@@ -13,6 +13,8 @@ const HEIGHT_CM = { min: 100, max: 250 };
 /** The height limits in the person's units: "Between 100 cm and 250 cm", or "Between 3′ 3″ and 8′ 2″". */
 const heightRange = () => i18n.t("errors:profile.heightRange", { low: heightText(HEIGHT_CM.min), high: heightText(HEIGHT_CM.max) });
 
+const maxHrRange = () => i18n.t("errors:profile.maxHrRange");
+
 /** What onboarding and Settings submit. Ages 13 to 100. */
 export const ProfileInput = z.object({
   birthDate: z.iso.date().refine((d) => {
@@ -20,8 +22,10 @@ export const ProfileInput = z.object({
     return age >= 13 && age <= 100;
   }, { error: () => i18n.t("errors:profile.birthDateRange") }),
   sex: z.enum(["male", "female"], { error: () => i18n.t("errors:profile.chooseOne") }),
-  maxHr: z.coerce.number().int().min(100, { error: () => i18n.t("errors:profile.maxHrRange") }).max(240, { error: () => i18n.t("errors:profile.maxHrRange") }).nullable(),
-  heightCm: z.coerce.number().min(HEIGHT_CM.min, { error: heightRange }).max(HEIGHT_CM.max, { error: heightRange }).nullable(),
+  // Every check carries the app's message, the number type's and the whole-number check's too: without them text that
+  // is not a number ("abc", "172 cm") surfaced zod's own English "Invalid input: expected number, received NaN".
+  maxHr: z.coerce.number({ error: maxHrRange }).int({ error: maxHrRange }).min(100, { error: maxHrRange }).max(240, { error: maxHrRange }).nullable(),
+  heightCm: z.coerce.number({ error: heightRange }).min(HEIGHT_CM.min, { error: heightRange }).max(HEIGHT_CM.max, { error: heightRange }).nullable(),
   timeZone: z.string().refine(isTimeZone, { error: () => i18n.t("errors:profile.chooseTimeZone") }),
   name: z.string().max(60, { error: () => i18n.t("errors:profile.nameLength") }).nullable(),
 });
@@ -36,6 +40,8 @@ export type ProfileFormState =
 export type ProfileFields = { birthDate: string; sex: string | null; maxHr: string; heightCm: string; timeZone: string | null; name: string };
 
 const optional = (v: string) => (v.trim() !== "" ? v.trim() : null);
+/** An optional number as typed: the decimal pad of a comma locale (de, es, fr, it, pl, pt-BR, ru) types "172,5". */
+const optionalNumber = (v: string) => optional(v)?.replace(",", ".") ?? null;
 
 /** The avatar's letters: the first and last words' initials ("Asha Rao" → "AR", "Asha" → "A"), or null without a name. */
 export function initials(name: string | null | undefined): string | null {
@@ -53,8 +59,8 @@ export async function saveProfileAction(form: ProfileFields, previous: Profile |
   const r = ProfileInput.safeParse({
     birthDate: form.birthDate,
     sex: form.sex ?? undefined,
-    maxHr: optional(form.maxHr),
-    heightCm: optional(form.heightCm),
+    maxHr: optionalNumber(form.maxHr),
+    heightCm: optionalNumber(form.heightCm),
     timeZone: form.timeZone ?? undefined,
     name: optional(form.name),
   });
