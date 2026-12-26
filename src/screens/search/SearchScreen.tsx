@@ -13,6 +13,8 @@ import { deltaTone } from "@/lib/bands";
 import { DASHBOARD_GROUPS, type DashboardGroup } from "@/lib/dashboard";
 import { formatValue } from "@/lib/format";
 import { groupLabel } from "@/lib/metricLabels";
+import { hideJournal } from "@/lib/journalSwitch";
+import { useJournalOn } from "@/state/app";
 import { matchesAll, offUsual, rankMetrics, SEARCH_ACTIONS, SEARCH_PAGES, type SearchCommand } from "@/lib/search";
 import { dayHref, trendHref } from "@/lib/url";
 import { getSearchIndex, SEARCHABLE, type SearchMetric } from "@/queries/search";
@@ -100,6 +102,7 @@ export function SearchPage() {
     void recentMetrics().then(setRecent);
   }, []);
 
+  const journal = useJournalOn();
   const groups: Group[] = useMemo(() => {
     const metricEntry = (key: string, section: string): Entry | null => {
       const c = SEARCHABLE.find((m) => m.key === key);
@@ -149,11 +152,12 @@ export function SearchPage() {
     }
     if (tab === "all" || tab === "commands") {
       const hit = (cmd: SearchCommand) => !q || matchesAll(`${t(`search.page.${cmd.id}`)} ${cmd.words}`, q);
-      add(t("search.pages"), SEARCH_PAGES.filter(hit).map(commandEntry));
-      add(t("search.actions"), SEARCH_ACTIONS.filter(hit).map(commandEntry));
+      // With the journal off the Journal page and the Check in action are not offered (Settings › App › Journal).
+      add(t("search.pages"), hideJournal(SEARCH_PAGES.filter(hit), (c) => c.id, journal).map(commandEntry));
+      add(t("search.actions"), hideJournal(SEARCH_ACTIONS.filter(hit), (c) => c.id, journal).map(commandEntry));
     }
     return out;
-  }, [query, tab, recent, byKey, shown, d, today, t]);
+  }, [query, tab, recent, byKey, shown, d, today, t, journal]);
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "all", label: t("search.tabs.all") },

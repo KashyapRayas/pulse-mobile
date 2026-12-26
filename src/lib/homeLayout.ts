@@ -60,9 +60,13 @@ export const isDefaultLayout = (l: HomeLayout) => sameLayout(l, HOME_DEFAULT);
 /** The visible keys of one area, in order. */
 export const visibleIn = (layout: HomeLayout, area: HomeArea) => layout.order.filter((k) => AREA[k] === area && !layout.hidden.includes(k));
 
-/** `k` moved one place up (-1) or down (1) within its area; the same layout at the area's end. */
-export function moveSection(layout: HomeLayout, k: HomeSectionKey, by: -1 | 1): HomeLayout {
-  const area = layout.order.filter((o) => AREA[o] === AREA[k]);
+/**
+ * `k` moved one place up (-1) or down (1) within its area; the same layout at the area's end. `skip`: sections the page
+ * does not list (the journal's card while the journal is off), which a move steps over, so a tap never swaps with a row
+ * the person cannot see.
+ */
+export function moveSection(layout: HomeLayout, k: HomeSectionKey, by: -1 | 1, skip: readonly HomeSectionKey[] = []): HomeLayout {
+  const area = layout.order.filter((o) => AREA[o] === AREA[k] && !skip.includes(o));
   const j = area.indexOf(k) + by;
   if (j < 0 || j >= area.length) return layout;
   const swap = area[j];

@@ -11,6 +11,7 @@ import { parseRange, RANGES, type TrendRange } from "@/lib/url";
 import { getMetricDetail, isDetailKey, isLevelMetric, type DetailKey, type MetricDetailVM } from "@/queries/metric";
 import { cardOf, Divided, HistoryChart, HistoryChartSkeleton, LoadError, period } from "@/screens/trends/parts";
 import { useScreen } from "@/screens/useScreen";
+import { useJournalOn } from "@/state/app";
 import { CAPTION, LABEL, mapMetric } from "@/screens/_lib/view";
 import { cn } from "@/ui/cn";
 import { KeyStatRowSkeleton } from "@/ui/metrics/KeyStatRow";
@@ -50,6 +51,7 @@ export default function MetricScreen() {
   const { key, r } = useLocalSearchParams<{ key: string; r?: string }>();
   const [d] = useSelectedDay();
   const range = parseRange(r);
+  const journal = useJournalOn();
   const timeZone = useOptionalShellCalendar()?.timeZone;
   const valid = isDetailKey(key);
   const { data, error, reload } = useScreen((ctx) => getMetricDetail(key as DetailKey, d, ctx), ["metric", key, d]);
@@ -84,7 +86,7 @@ export default function MetricScreen() {
                   ? t("metricScreen.noneLogged", { label: vm.label.toLowerCase() })
                   : t("metricScreen.noneHealthConnect", { label: vm.label.toLowerCase() })
               }
-              action={vm.group === "nutrition" ? { label: t("metricScreen.openJournal"), href: "/journal" } : undefined}
+              action={vm.group === "nutrition" ? (journal ? { label: t("metricScreen.openJournal"), href: "/journal" } : { label: i18n.t("journal:page.log"), href: "/log-menu" }) : undefined}
             />
           </SectionShell>
         ) : (

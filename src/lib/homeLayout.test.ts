@@ -44,6 +44,19 @@ describe("moveSection and showSection", () => {
     expect(visibleIn(moveSection(HOME_DEFAULT, "week", -1), "side")).toEqual(["dashboard", "week", "strainRecovery"]);
   });
 
+  it("steps over sections the page does not list, so a move never swaps with an invisible row", () => {
+    const day = ["day", "activities", "tonight", "journal", "energy"];
+    const inDay = (l: typeof HOME_DEFAULT) => l.order.filter((k) => day.includes(k));
+    // Energy up with the journal's card unlisted swaps with Tonight, the row above it that the person can see. Without
+    // the skip it would swap with the journal's card, and the tap would look like it did nothing.
+    expect(inDay(moveSection(HOME_DEFAULT, "energy", -1, ["journal"]))).toEqual(["day", "activities", "energy", "journal", "tonight"]);
+    expect(inDay(moveSection(HOME_DEFAULT, "energy", -1))).toEqual(["day", "activities", "tonight", "energy", "journal"]);
+    // Tonight down steps over it the same way.
+    expect(inDay(moveSection(HOME_DEFAULT, "tonight", 1, ["journal"]))).toEqual(["day", "activities", "energy", "journal", "tonight"]);
+    // At the end of what is listed it stays put, though a skipped section lies beyond.
+    expect(moveSection(HOME_DEFAULT, "energy", 1, ["journal"])).toBe(HOME_DEFAULT);
+  });
+
   it("hides and shows a section once", () => {
     const hidden = showSection(showSection(HOME_DEFAULT, "energy", false), "energy", false);
     expect(hidden.hidden).toEqual(["energy"]);

@@ -10,6 +10,8 @@ import { isDashboardKey } from "@/lib/dashboard";
 import { dashboardChoice } from "@/actions/dashboard";
 import { homeLayout } from "@/actions/homeLayout";
 import { visibleIn, type HomeArea, type HomeLayout } from "@/lib/homeLayout";
+import { hideJournal } from "@/lib/journalSwitch";
+import { useJournalOn } from "@/state/app";
 import { getDayReview, type DayReviewVM } from "@/queries/dayReview";
 import type { QueryCtx } from "@/queries/ctx";
 import { addDays } from "@/lib/time";
@@ -111,6 +113,7 @@ export function HomeScreen() {
   const [d] = useSelectedDay();
   const { timeZone } = useShellCalendar();
   const { data, error, reload } = useScreen(homeQuery(d), homeKey(d));
+  const journal = useJournalOn();
   const keys = useScreen(async (ctx) => dashboardKeys(ctx, await dashboardChoice()), ["home-keys"]).data;
   // The web shows its skeleton on every navigation: another day's data is not this day's.
   const vm = data?.day === d && timeZone ? data : undefined;
@@ -132,11 +135,12 @@ export function HomeScreen() {
         { query: recoveryQuery(), key: recoveryKey() },
         { query: strainQuery(), key: strainKey() },
         { query: healthQuery, key: HEALTH_KEY },
-        { query: journalQuery(), key: journalKey() },
+        // The journal's page is one tap away only while the journal is on.
+        ...(journal ? [{ query: journalQuery(), key: journalKey() }] : []),
         { query: getMore, key: MORE_KEY },
         ...steps,
       ]);
-    }, [day, today, ready]),
+    }, [day, today, ready, journal]),
   );
   if (!vm && error) return <ScreenError error={error} retry={async () => reload()} />;
   return vm && timeZone ? <Home vm={vm} timeZone={timeZone} /> : <HomeSkeleton stats={keys} />;
@@ -153,7 +157,9 @@ function Home({ vm, timeZone }: { vm: HomePageVM; timeZone: string }) {
   const imported = useMemo(() => vm.activities.items.flatMap((it) => (it.kind === "activity" ? [{ id: it.id, start: it.start, end: it.end }] : [])), [vm.activities.items]);
   const recorded = useRecordedRows(d, timeZone, imported);
 
-  const show = (area: HomeArea) => visibleIn(vm.layout, area);
+  // The journal's card is not on Home with the journal off; the saved layout is left as it was.
+  const journal = useJournalOn();
+  const show = (area: HomeArea) => hideJournal(visibleIn(vm.layout, area), (k) => k, journal);
   const topCards: Record<"heartRate" | "monitors" | "coach", ReactNode> = {
     heartRate: vm.isToday && <HeartRateTile key="heartRate" phoneOnly={!!vm.phone} />,
     monitors: vm.phone ? (

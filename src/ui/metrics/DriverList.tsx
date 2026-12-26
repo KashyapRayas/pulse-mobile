@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useJournalOn } from "@/state/app";
 import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
@@ -149,11 +150,13 @@ function Item({ i, max, p }: { i: DriverItem; max: number; p: DriverListProps })
 /** Ranked effects as diverging bars on the reference app's hatched track (spec §5.4). */
 export function DriverList(p: DriverListProps) {
   const { t } = useTranslation("ui");
+  const journal = useJournalOn();
+  // The way to start is the check-in, which is not offered while the journal is off.
   const empty =
     p.variant === "recovery" ? (
       <EmptyState body={t("driver.emptyRecovery")} />
     ) : (
-      <EmptyState body={t("driver.emptyImpact")} action={{ label: i18n.t("common:actions.checkIn"), sheet: "checkin" }} />
+      <EmptyState body={t("driver.emptyImpact")} action={journal ? { label: i18n.t("common:actions.checkIn"), sheet: "checkin" } : undefined} />
     );
   return (
     <MetricState metric={p.data} skeleton={<DriverListSkeleton variant={p.variant} unit={p.unit} />} empty={empty} renderReason={() => null}>

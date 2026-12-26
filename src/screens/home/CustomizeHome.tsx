@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react-native";
 import { homeLayout, saveHomeLayout } from "@/actions/homeLayout";
-import { dataChanged } from "@/state/app";
+import { dataChanged, useJournalOn } from "@/state/app";
 import { areaOf, HOME_AREAS, HOME_DEFAULT, moveSection, sameLayout, showSection, type HomeLayout, type HomeSectionKey } from "@/lib/homeLayout";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
@@ -41,6 +41,10 @@ export function CustomizeHomePage() {
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
   const [status, setStatus] = useState("");
+  // With the journal off its card is not on Home, so it is not listed here either. Its place and choice are kept, and
+  // come back with the journal.
+  const journal = useJournalOn();
+  const unlisted: HomeSectionKey[] = journal ? [] : ["journal"];
 
   useEffect(() => {
     let live = true;
@@ -60,11 +64,11 @@ export function CustomizeHomePage() {
     setStatus(t(on ? "customize.shown" : "customize.hidden", { label: label(k) }));
   };
   const move = (k: HomeSectionKey, by: -1 | 1) => {
-    const next = moveSection(draft, k, by);
+    const next = moveSection(draft, k, by, unlisted);
     if (next === draft) return;
     haptic.select();
     setDraft(next);
-    const area = next.order.filter((o) => areaOf(o) === areaOf(k));
+    const area = next.order.filter((o) => areaOf(o) === areaOf(k) && !unlisted.includes(o));
     setStatus(t("customize.moved", { label: label(k), position: area.indexOf(k) + 1, total: area.length }));
   };
   const save = async () => {
@@ -99,7 +103,7 @@ export function CustomizeHomePage() {
     >
       <Text className="mt-2 text-body text-foreground-secondary">{t("customize.intro")}</Text>
       {HOME_AREAS.map((a) => {
-        const keys = draft.order.filter((k) => areaOf(k) === a);
+        const keys = draft.order.filter((k) => areaOf(k) === a && !unlisted.includes(k));
         return (
           <View key={a} className="mt-7">
             <TaskSection>{t(`customize.area.${a}`)}</TaskSection>
