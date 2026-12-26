@@ -87,7 +87,7 @@ export function CustomizeHomePage() {
       done={done ? { title: t("customize.savedTitle"), body: t("customize.savedBody"), onDone: goBack } : null}
       footer={
         <>
-          {failed && <Text accessibilityRole="alert" className="text-center text-body text-destructive">{t("customize.saveFailed")}</Text>}
+          {failed && <Text accessibilityRole="alert" className="text-center text-body text-recovery-red-text">{t("customize.saveFailed")}</Text>}
           <Button onPress={save} disabled={!layout || saving || sameLayout(draft, layout)}>
             {saving ? t("customize.saving") : t("actions.save", { ns: "common" })}
           </Button>

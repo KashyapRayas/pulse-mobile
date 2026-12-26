@@ -151,12 +151,14 @@ Every v1 data token is unchanged in value and meaning (recovery green / yellow /
 | `--recovery-green` | `*-recovery-green` | `#19ec06` | `#19EC06` ring [recovery-detail], `#19EB06` dots [trend-view-recovery] | Recovery ≥ 67. Energy ≥ 67 |
 | `--recovery-yellow` | `*-recovery-yellow` | `#ffde00` | `#FEDD00` [trend-view-recovery]; `#fcd855` mini ring [latest-home-sticky-header-user-2025] | Recovery 34-66. Energy 34-66 |
 | `--recovery-red` | `*-recovery-red` | `#ff0026` | `#FE0025` [trend-view-recovery] | Recovery ≤ 33. Energy ≤ 33. Fills and rings only |
-| `--recovery-red-text` ◆ | `text-recovery-red-text` | `#ff5a6a` | derived (red lifted to 4.5 : 1 on cards) | The word "Red" and red values set as text |
+| `--recovery-red-text` ◆ | `text-recovery-red-text` | `#ff5a6a` | derived (red lifted to 4.5 : 1 on cards) | The word "Red" and red values set as text. Also every error message and the destructive menu item (never `text-destructive`, 3.9 : 1 on a light card) |
+| `--recovery-yellow-text` ◆ | `text-recovery-yellow-text` | light `#856400`, dark `#f2c94c` | derived (yellow darkened to 5.5 : 1 on white, 4.8 : 1 on secondary; dark is the fill itself) | Recovery 34-66 set as text: the calendar numerals and legend. The raw fill is 2.2 : 1 on a light card |
 | `--strain` | `*-strain` | `#0093e7` | `#0093E7` ring [strain-detail], `#0092E7` [home-dials] | Strain fill, HR line and area |
 | `--strain-text` ◆ | `text-strain-text` | `#1fa0f0` | derived (4.7 : 1 on cards) | Strain values as text below 24 px |
 | `--strain-deep` | `bg-strain-deep` | `#0d48be` | `#0D48BE` activity chip [home-device-today] | Activity chip fill, workout spans in charts (25%) |
 | `--sleep` | `*-sleep` | `#7ba1bb` | `#7BA1BB` ring [sleep-detail]; `#7d9aa9` mini ring [latest-home-sticky-header-user-2025] | Sleep performance fill |
 | `--sleep-deep` | `bg-sleep-deep` | `#39597b` | `#39597B` sleep chip [home-device-today] | Sleep and nap chip fill, sleep spans in charts (15%) |
+| `--sleep-text` ◆ | `text-sleep-text` | light `#5e698c`, dark `#8f9ab8` | derived (5.4 : 1 on white, 4.8 : 1 on secondary; dark is the fill itself) | Sleep values set as text below 24 px: bedtime and wake times, the calendar numerals. The raw fill is 3.9 : 1 on a light card |
 | `--optimal` | `*-optimal` | `#00f19f` | `#00F19F` "optimal" bars [sleep-detail]; `#00ec9c` "years younger" [latest-age-orb-green-2] | Good: in range, helps, optimal, positive delta, improving, years younger |
 | `--warning` | `*-warning` | `#ffa722` | `#FFA722` "poor" bars, "hurts" bars, `#FEA622` high stress | Attention: out of range, hurts, poor, negative delta |
 | `--stress-low` | `*-stress-low` | `#67aee6` | `#67AEE5` [stress-scale] | Stress < 1.0 |
@@ -1300,9 +1302,9 @@ The reference app's current calendar [calendar-recovery-current-2026-05, calenda
 - Header: month in the top-bar title role at 14 px (`text-sm font-bold tracking-[0.1em] uppercase`), "May"; outside the current year "December 2025" (CAL2). Chevrons `ChevronLeft`/`ChevronRight` 32 px, stroke 1.5, white; disabled `text-foreground/50` when the month would be after today's or before `firstDay`'s.
 - Weekdays: three-letter caps, Monday first (`WEEK_STARTS_ON`, a `weekStartsOn` prop overrides) (CAL3).
 - Day: `<button>` filling the cell (≥ 44 × 48 px), numeral `font-numeric text-[17px] font-bold tabular-nums`. Colour by context:
-  - Recovery: band text tokens (`text-recovery-red-text` below 34, `text-recovery-yellow` 34-66, `text-recovery-green` 67+).
+  - Recovery: band text tokens (`text-recovery-red-text` below 34, `text-recovery-yellow-text` 34-66, `text-optimal-text` 67+). Text variants, not the fills: a numeral in the raw yellow was 2.2 : 1 on a light card.
   - Strain: `text-strain-text`, a 4 px `bg-strain` dot under days with Day Strain ≥ 10.0.
-  - Sleep: `text-sleep`, a 4 px `bg-sleep` dot under days with Sleep performance ≥ 85% (CAL4).
+  - Sleep: `text-sleep-text`, a 4 px `bg-sleep` dot under days with Sleep performance ≥ 85% (CAL4).
   - No score, future days and days before `firstDay`: `text-foreground/40` (the reference app `#707579`). Future and pre-`firstDay` days are disabled.
 - Context from the route: `/strain` and `/activity` Strain, `/sleep` Sleep, else Recovery; `DateSwitcher calendar=` overrides.
 - Selected day (`?d=`, default today): `size-8 rounded-full bg-dial-track ring-2 ring-background`; the numeral keeps its colour (grey when there is no score) (CAL5).

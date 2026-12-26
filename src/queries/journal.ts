@@ -33,12 +33,33 @@ export async function ensureDefaultTags(store: Store): Promise<number> {
   return added.length;
 }
 
-/** A custom tag's key: the label as snake_case ("Cold plunge" → "cold_plunge"); "" when it has no letter or digit. */
-export const tagKey = (label: string) =>
-  label
+/** A letter or digit outside ASCII ("Кофе", "咖啡", the "é" of "Café"): the snake_case key would drop it. */
+const NON_ASCII_WORD = /(?![\x00-\x7f])[\p{L}\p{N}]/u;
+
+/** 32-bit FNV-1a over UTF-16 code units; two seeds make the 16 hex digits of `fingerprint`. */
+function fnv1a(s: string, seed: number): number {
+  let h = seed;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+const fingerprint = (s: string) => [0x811c9dc5, 0x9747b28c].map((seed) => fnv1a(s, seed).toString(16).padStart(8, "0")).join("");
+
+/**
+ * A custom tag's key. "Cold plunge" → "cold_plunge" (the label as snake_case, so existing keys stay what they were).
+ * A label with a letter or digit outside ASCII gets "u_" and a fingerprint of the label instead ("Кофе" → "u_" + 16 hex
+ * digits): the snake_case form would be "" for it (so no Russian name could be added) or drop the letter ("Café" and
+ * "Caf" both "caf"). The key is never shown. 18 characters, inside saveBehaviors' 64. "" when there is no letter or
+ * digit at all ("!!!").
+ */
+export const tagKey = (name: string) => {
+  // NFC first: a keyboard may send "é" as "e" plus a combining accent, which is the same name.
+  const label = name.normalize("NFC");
+  if (NON_ASCII_WORD.test(label)) return `u_${fingerprint(label.toLowerCase().replace(/\s+/g, " ").trim())}`;
+  return label
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_|_$/g, "");
+};
 
 /** Most tags (defaults included) a person can have. Insights bootstrap every tag on every recompute, so this bounds that work. */
 export const MAX_TAGS = 60;

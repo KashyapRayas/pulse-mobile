@@ -102,7 +102,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, без Strain, с {{start}} до {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} к ср."
+    "vsAvg": "{{diff}} к ср.",
+    "yourRange": "Твой диапазон",
+    "avg30": "Средн. за 30 дн."
   },
   "live": {
     "reconnectingAria": "Повторное подключение к браслету",
@@ -223,12 +225,15 @@
   },
   "stress": {
     "emptyFull": "Стресс сегодня ещё не оценён. Он измеряется вне тренировок, каждые 6 минут.",
-    "emptySpark": "Стресс ещё не оценён"
+    "emptySpark": "Стресс ещё не оценён",
+    "summary": "Стресс в течение дня, последнее значение {{value}}, {{level}}, в {{time}}.",
+    "summaryNone": "Стресс в течение дня."
   },
   "hrChart": {
     "daySummary": "Пульс с {{start}} до {{end}}: минимум {{low}}, максимум {{high}} ударов в минуту.",
     "emptyDay": "Нет данных о пульсе за этот день.",
     "nightSummary": "Пульс во сне с {{start}} до {{end}}: минимум {{low}}, среднее {{average}}, максимум {{high}} ударов в минуту.",
+    "nightSummaryNone": "Пульс во сне с {{start}} до {{end}}.",
     "emptyNight": "Нет данных о пульсе за эту ночь.",
     "low": "Мин. {{value}}"
   },

@@ -83,6 +83,8 @@ export function ConnectFlow({ sample, onCancel }: { sample?: boolean; onCancel: 
         footer={
           <>
             <ConnectButton onPress={connect} />
+            {/* Android stops showing the permission sheet after repeated refusals, so Connect alone can do nothing: Health Connect's own settings are the way to allow Pulse. */}
+            <TextButton label={t("connect.open")} onPress={() => void openHealthConnectSettings()} />
             <TextButton label={t("connect.notNow")} onPress={onCancel} />
           </>
         }

@@ -22,12 +22,18 @@ export function calendarContext(pathname: string): CalendarContext {
   return "recovery"
 }
 
-/** Grey for days with no score and future days (the reference app #707579). */
+/** Dim grey for days that cannot be opened: future days and days before the first one (disabled text may be dim). */
 export const NO_SCORE = "text-foreground/40"
+/**
+ * A day that can be opened but has no score (a night the band was off, a sync gap, a month still loading): readable
+ * (muted-foreground is 4.9 : 1 on the panel) and unlike a disabled day, which is the dimmer one. At the same 40 % it
+ * read as unavailable, and it is exactly the day the owner may want to open.
+ */
+export const NO_SCORE_OPEN = "text-muted-foreground"
 
 /** Numeral colour class and, for Strain and Sleep, the dot under the numeral (null = no dot). */
 export function dayTone(context: CalendarContext, value: number | null): { text: string; dot: string | null } {
-  if (value === null) return { text: NO_SCORE, dot: null }
+  if (value === null) return { text: NO_SCORE_OPEN, dot: null }
   if (context === "recovery") return { text: DATA_COLORS[BAND_COLOR[recoveryBand(value)]].text, dot: null }
   if (context === "strain") return { text: DATA_COLORS.strain.text, dot: value >= STRAIN_DOT ? DATA_COLORS.strain.bg : null }
   return { text: DATA_COLORS.sleep.text, dot: value >= SLEEP_DOT ? DATA_COLORS.sleep.bg : null }

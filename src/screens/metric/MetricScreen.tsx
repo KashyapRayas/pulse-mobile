@@ -128,7 +128,8 @@ const unitText = (unit?: string) => (unit ? (unit === "%" ? "%" : ` ${unitLabel
 function Hero({ vm }: { vm: MetricDetailVM }) {
   const { t: tr } = useTranslation("trends");
   // The date switcher names the day; a reading from an earlier day says which.
-  const when = vm.valueDay && vm.valueDay !== vm.day ? tr("metricScreen.latestReading", { day: formatDay(vm.valueDay, DAY.short) }) : null;
+  // Today's running total says so (spec MD1): "2,310" steps at 10:00 beside a 30-day average of 8,400 read as a low day.
+  const when = vm.valueDay && vm.valueDay !== vm.day ? tr("metricScreen.latestReading", { day: formatDay(vm.valueDay, DAY.short) }) : vm.soFar && vm.value.value !== null ? tr("soFarToday") : null;
   return (
     <View className="w-full max-w-[360px] items-center gap-2 py-4">
       {!!when && <Text className={cn(LABEL, "text-center text-muted-foreground")}>{when}</Text>}

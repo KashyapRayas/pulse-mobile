@@ -10,6 +10,7 @@ import { SCORING_VERSION } from "@/pipeline";
 import { APP_VERSION, getMore } from "@/queries/settings";
 import { LinkList, LinkListSkeleton, MORE_COLUMN, type LinkListRow } from "@/ui/shells/LinkList";
 import { PageShell } from "@/ui/shells/PageShell";
+import { ScreenError } from "../ScreenError";
 import { useScreen } from "../useScreen";
 import { About } from "./About";
 import { SCORE_DOCS } from "./howItWorksContent";
@@ -37,7 +38,9 @@ export function MoreScreen() {
   const { t } = useTranslation("more");
   const settings = settingsRows();
   const live = liveLinks();
-  const { data: vm } = useScreen(getMore, MORE_KEY);
+  const { data: vm, error, reload } = useScreen(getMore, MORE_KEY);
+  // More is the way to Settings, Data source, Export and Reports: a failed read must not leave only inert skeleton rows.
+  if (!vm && error) return <ScreenError error={error} retry={async () => reload()} />;
   if (!vm)
     return (
       <PageShell loading title={t("title")}>

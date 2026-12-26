@@ -46,7 +46,7 @@ export function ActivityMenu({ strainHref, settingsHref, activityId }: { strainH
             <View accessibilityElementsHidden importantForAccessibility="no" className="mx-2 my-1 h-px bg-border" />
             <Press activeBg="bg-fill-pressed" accessibilityRole="button" onPress={() => { close(); setAsking(true) }} className={MENU_ITEM}>
               <Icon icon={Trash2} size={18} tone="destructive" strokeWidth={1.75} />
-              <Text className={cn(MENU_ITEM_TEXT, "font-medium text-destructive")}>{t("workouts:detail.delete")}</Text>
+              <Text className={cn(MENU_ITEM_TEXT, "font-medium text-recovery-red-text")}>{t("workouts:detail.delete")}</Text>
             </Press>
           </>
         )}

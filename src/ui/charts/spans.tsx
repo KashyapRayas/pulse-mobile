@@ -85,7 +85,9 @@ export function zoneStrips(zones: HrZone[] | undefined, domain: [number, number]
     const lo = Math.max(z.min, domain[0]);
     const hi = Math.min(z.max, domain[1]);
     if (hi <= lo) return [];
-    return [{ zone: z.zone, top: y(hi), height: y(lo) - y(hi), x: x1, color: DATA_COLORS[ZONE_COLOR[z.zone] ?? "strain"].css }];
+    const data = DATA_COLORS[ZONE_COLOR[z.zone] ?? "strain"];
+    // `color` fills the strip; `textColor` is the Z1-Z5 label beside it (the fills are 3.0 to 3.9 : 1 on the light card).
+    return [{ zone: z.zone, top: y(hi), height: y(lo) - y(hi), x: x1, color: data.css, textColor: data.textCss }];
   });
 }
 
@@ -104,7 +106,7 @@ export function ZoneStripLabels({ strips, css }: { strips: ReturnType<typeof zon
     <>
       {strips.map((s) =>
         s.height >= 11 ? (
-          <ChartLabel key={s.zone} x={s.x + 11} y={s.top + s.height / 2} anchor="start" w={20} className="text-label font-bold" color={css(s.color)}>{`Z${s.zone}`}</ChartLabel>
+          <ChartLabel key={s.zone} x={s.x + 11} y={s.top + s.height / 2} anchor="start" w={20} className="text-label font-bold" color={css(s.textColor)}>{`Z${s.zone}`}</ChartLabel>
         ) : null,
       )}
     </>

@@ -11,6 +11,7 @@ import { workoutRecorder } from "@/live/workoutRecorder";
 import { sportName } from "@/lib/sportName";
 import { CARD_CLASS, CardFill, useCardStyle } from "../Card";
 import { Icon } from "../Icon";
+import { liveBarLabel } from "./liveBarLabel";
 import { push } from "../navigate";
 import { Press } from "../Press";
 import { Text } from "../Text";
@@ -32,7 +33,7 @@ export function LiveWorkoutBar() {
   return (
     <Press
       accessibilityRole="button"
-      accessibilityLabel={i18n.t("workouts:live.open", { name })}
+      accessibilityLabel={liveBarLabel(active.status, name)}
       onPress={() => push("/workout/live")}
       activeScale={0.98}
       className={`${CARD_CLASS} h-12 flex-row items-center gap-3 px-4`}

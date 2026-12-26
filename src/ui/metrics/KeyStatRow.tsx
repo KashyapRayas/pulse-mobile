@@ -210,7 +210,7 @@ function Tile({ p, c }: { p: KeyStatRowProps; c: Computed }) {
       )}
       {wide && !p.spark && !c.loading && !c.reason && !!(p.chip || c.avgText) && (
         <View className="shrink-0 items-end gap-1">
-          <Text className={CAPTION}>{p.chip ? "Your range" : (p.averageLabel ?? "30-day avg")}</Text>
+          <Text className={CAPTION}>{p.chip ? i18n.t("ui:keyStat.yourRange") : (p.averageLabel ?? i18n.t("ui:keyStat.avg30"))}</Text>
           {p.chip ? (
             <StatusChip tone={p.chip.tone} className={cn(TILE_CHIP, "self-end")} textClassName="text-label">
               {p.chip.text}

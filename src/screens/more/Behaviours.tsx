@@ -67,7 +67,7 @@ function Behaviours({ vm }: { vm: BehavioursVM }) {
     setAdding(true);
     const r = await addCustomTag(actionCtx(), { label: name }).catch(() => ({ ok: false as const, error: "network" }));
     setAdding(false);
-    if (!r.ok) return invalid(r.error === i18n.t("errors:journal.tagExists", { tag: tagKey(name) }) ? t("behaviours.exists") : r.error === i18n.t("errors:journal.tooManyBehaviours", { count: MAX_TAGS }) ? t("behaviours.limit") : t("behaviours.addFailed"));
+    if (!r.ok) return invalid(r.error === i18n.t("errors:journal.tagExists", { tag: tagKey(name) }) ? t("behaviours.exists") : r.error === i18n.t("errors:journal.tooManyBehaviours", { count: MAX_TAGS }) ? t("behaviours.limit") : r.error === i18n.t("errors:journal.labelNeedsChar") ? r.error : t("behaviours.addFailed"));
     setAddError(null);
     setLabel("");
     dataChanged();

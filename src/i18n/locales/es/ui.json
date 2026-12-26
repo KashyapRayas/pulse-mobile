@@ -100,7 +100,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, sin Strain, de {{start}} a {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs prom."
+    "vsAvg": "{{diff}} vs prom.",
+    "yourRange": "Tu rango",
+    "avg30": "Prom. 30 d"
   },
   "live": {
     "reconnectingAria": "Reconectando con la pulsera",
@@ -219,12 +221,15 @@
   },
   "stress": {
     "emptyFull": "Aún no hay estrés medido hoy. El estrés se mide fuera de los entrenamientos, cada 6 minutos.",
-    "emptySpark": "Aún no hay estrés medido"
+    "emptySpark": "Aún no hay estrés medido",
+    "summary": "Estrés a lo largo del día, último valor {{value}}, {{level}}, a las {{time}}.",
+    "summaryNone": "Estrés a lo largo del día."
   },
   "hrChart": {
     "daySummary": "Frecuencia cardíaca de {{start}} a {{end}}: mínima {{low}}, máxima {{high}} latidos por minuto.",
     "emptyDay": "No hay datos de frecuencia cardíaca para este día.",
     "nightSummary": "Frecuencia cardíaca durante el sueño de {{start}} a {{end}}: mínima {{low}}, promedio {{average}}, máxima {{high}} latidos por minuto.",
+    "nightSummaryNone": "Frecuencia cardíaca durante el sueño de {{start}} a {{end}}.",
     "emptyNight": "No hay datos de frecuencia cardíaca para esta noche.",
     "low": "Mín. {{value}}"
   },

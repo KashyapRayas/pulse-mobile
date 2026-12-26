@@ -98,7 +98,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, kein Strain, {{start}} bis {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs. Ø"
+    "vsAvg": "{{diff}} vs. Ø",
+    "yourRange": "Dein Bereich",
+    "avg30": "30-Tage-Ø"
   },
   "live": {
     "reconnectingAria": "Verbindung zum Band wird wiederhergestellt",
@@ -215,12 +217,15 @@
   },
   "stress": {
     "emptyFull": "Heute noch kein Stress bewertet. Stress wird außerhalb von Workouts alle 6 Minuten gemessen.",
-    "emptySpark": "Noch kein Stress bewertet"
+    "emptySpark": "Noch kein Stress bewertet",
+    "summary": "Stress im Tagesverlauf, zuletzt {{value}}, {{level}}, um {{time}}.",
+    "summaryNone": "Stress im Tagesverlauf."
   },
   "hrChart": {
     "daySummary": "Herzfrequenz von {{start}} bis {{end}}: niedrigster Wert {{low}}, höchster {{high}} Schläge pro Minute.",
     "emptyDay": "Keine Herzfrequenzdaten für diesen Tag.",
     "nightSummary": "Herzfrequenz im Schlaf von {{start}} bis {{end}}: niedrigster Wert {{low}}, Durchschnitt {{average}}, höchster {{high}} Schläge pro Minute.",
+    "nightSummaryNone": "Herzfrequenz im Schlaf von {{start}} bis {{end}}.",
     "emptyNight": "Keine Herzfrequenzdaten für diese Nacht.",
     "low": "Tief {{value}}"
   },

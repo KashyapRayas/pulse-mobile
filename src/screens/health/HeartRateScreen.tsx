@@ -59,7 +59,7 @@ function HeartRateHero({ v, now }: { v: HeartRateVM; now: number }) {
   const avg = bpms.length ? Math.round(mean(bpms)) : null;
   const big = v.isToday ? (v.latest?.bpm ?? null) : avg;
   const stats = [
-    { id: "range", label: t("heartRate.range"), value: bpms.length ? valueRange(Math.min(...bpms), Math.max(...bpms)) : MISSING, spoken: bpms.length ? `${Math.min(...bpms)} to ${Math.max(...bpms)}` : t("heartRate.noReadings") },
+    { id: "range", label: t("heartRate.range"), value: bpms.length ? valueRange(Math.min(...bpms), Math.max(...bpms)) : MISSING, spoken: bpms.length ? valueRange(Math.min(...bpms), Math.max(...bpms)) : t("heartRate.noReadings") },
     ...(v.isToday ? [{ id: "average", label: t("heartRate.average"), value: avg === null ? MISSING : String(avg), spoken: avg === null ? t("heartRate.noReadings") : String(avg) }] : []),
     { id: "resting", label: t("heartRate.resting"), value: v.restingHr === null ? MISSING : String(v.restingHr), spoken: v.restingHr === null ? t("heartRate.notYet") : String(v.restingHr) },
   ];

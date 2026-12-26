@@ -6,7 +6,34 @@ import type { Store } from "@/data/store";
 import { addDays } from "@/lib/time";
 import { emptyScoreRow } from "@/pipeline/stage1";
 import type { QueryCtx } from "./ctx";
-import { ensureDefaultTags, getJournal, getJournalInsights } from "./journal";
+import { ensureDefaultTags, getJournal, getJournalInsights, tagKey } from "./journal";
+
+describe("tagKey", () => {
+  it("keeps the snake_case key of an ASCII label, so stored keys do not change", () => {
+    expect(tagKey("Cold plunge")).toBe("cold_plunge");
+    expect(tagKey("  Late  Workout! ")).toBe("late_workout");
+    expect(tagKey("Coffee ☕")).toBe("coffee"); // a non-ASCII symbol is not a letter or digit
+  });
+
+  it("gives a name with a non-ASCII letter or digit its own short key (the old key was empty, or dropped the letter)", () => {
+    for (const name of ["Кофе", "咖啡", "Café", "Müdigkeit"]) {
+      expect(tagKey(name)).toMatch(/^u_[0-9a-f]{16}$/);
+    }
+    expect(tagKey("Café")).not.toBe(tagKey("Caf"));
+    expect(tagKey("Кофе 2")).not.toBe(tagKey("Чай 2")); // both used to be "2"
+  });
+
+  it("is stable across case, spacing and Unicode normalisation of the same name", () => {
+    expect(tagKey("КОФЕ")).toBe(tagKey(" кофе "));
+    expect(tagKey("Café")).toBe(tagKey("Cafe\u0301")); // precomposed and combining accent
+    expect(tagKey("Кофе  2")).toBe(tagKey("Кофе 2"));
+  });
+
+  it("is empty for a name with no letter or digit at all", () => {
+    expect(tagKey("!!!")).toBe("");
+    expect(tagKey("  ")).toBe("");
+  });
+});
 
 const TODAY = "2026-10-03";
 let store: Store;

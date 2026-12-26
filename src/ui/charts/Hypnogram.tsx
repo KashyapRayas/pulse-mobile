@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { RoundedRect } from "@shopify/react-native-skia";
 import { Path } from "@/ui/charts/path";
 import { DATA_COLORS } from "@/lib/bands";
-import { clock, clockTick, durationWords } from "@/lib/format";
+import { clock, clockTick, durationWords, valueRange } from "@/lib/format";
 import type { Metric } from "@/lib/reasons";
 import { hourTicks, hypnogramSeries, STAGES, type Stage, type StageSegment } from "@/lib/charts";
 import { alpha } from "../color";
@@ -80,7 +80,7 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
               {seg && t !== null && <DashedLine x1={x!} x2={x!} y1={y0} y2={y1} color={c["chart-cursor"]} />}
             </PlotCanvas>
             {[0, 1, 2, 3].map((lane) => (
-              <ChartLabel key={lane} x={x0 - 8} y={y(lane)} anchor="end" w={x0 - 8} className="text-label font-bold" color={css(DATA_COLORS[`stage-${LANE_STAGE[lane]}`].css)}>{stageName(LANE_STAGE[lane])}</ChartLabel>
+              <ChartLabel key={lane} x={x0 - 8} y={y(lane)} anchor="end" w={x0 - 8} className="text-label font-bold" color={css(DATA_COLORS[`stage-${LANE_STAGE[lane]}`].textCss)}>{stageName(LANE_STAGE[lane])}</ChartLabel>
             ))}
             {/* Bed and wake times at the ends, bold (WHOOP), and the whole hours between that keep clear of them. */}
             <ChartLabel x={x0} y={y1 + 16} anchor="start" className="font-bold text-foreground">{clock(night.bed, tz)}</ChartLabel>
@@ -91,7 +91,7 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
             <ScrubLayer width={width} height={height} onScrub={setX} />
             <ScrubTick index={seg ? seg.start : -1} />
             {seg && x !== null && (
-              <TooltipCard x={x} width={width} title={`${clock(seg.start, tz)} to ${clock(seg.end, tz)}`}>
+              <TooltipCard x={x} width={width} title={valueRange(clock(seg.start, tz), clock(seg.end, tz))}>
                 <TooltipLine color={css(DATA_COLORS[`stage-${seg.stage}`].css)}>{i18n.t("ui:hypnogram.tooltip", { stage: stageName(seg.stage), minutes: Math.round((seg.end - seg.start) / 60000) })}</TooltipLine>
               </TooltipCard>
             )}

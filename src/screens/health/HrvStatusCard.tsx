@@ -19,6 +19,7 @@ import { Skeleton } from "@/ui/Skeleton";
 import { P } from "@/ui/Prose";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { CardLoadError } from "../CardLoadError";
 import { Hero, LINE, SOURCE_NOTE, StatRow } from "../strain/TrainingCards";
 import { useScreen } from "../useScreen";
 
@@ -76,7 +77,13 @@ const skeleton = <Skeleton className="h-48 w-full rounded-lg" />;
 /** HRV Status for day `d` (none: today). */
 export function HrvStatusCard({ d }: { d?: string }) {
   const { t } = useTranslation("health");
-  const m = useScreen((ctx) => getHrvStatus(d ?? todayOf(ctx), ctx), ["hrv-status", d ?? null]).data;
+  const { data: m, error, reload } = useScreen((ctx) => getHrvStatus(d ?? todayOf(ctx), ctx), ["hrv-status", d ?? null]);
+  if (!m && error)
+    return (
+      <SectionShell variant="card" title={t("title.hrvStatus")} info={HRV_STATUS_INFO}>
+        <CardLoadError retry={reload} />
+      </SectionShell>
+    );
   return (
     <SectionShell variant="card" title={t("title.hrvStatus")} info={HRV_STATUS_INFO}>
       <MetricState

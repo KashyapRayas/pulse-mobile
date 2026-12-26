@@ -172,7 +172,7 @@ function SleepBlock({ sleep, timeZone }: { sleep: NonNullable<DayReviewVM["sleep
       <View className="gap-2">
         <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <Text className="text-body text-foreground-secondary">
-            <Trans t={t} i18nKey="review.sleepOf" values={{ asleep: hmm(sleep.asleepMin), need: hmm(sleep.needMin) }} components={{ b: <Text className="font-numeric font-bold tabular-nums text-sleep" />, t: NUM }} />
+            <Trans t={t} i18nKey="review.sleepOf" values={{ asleep: hmm(sleep.asleepMin), need: hmm(sleep.needMin) }} components={{ b: <Text className="font-numeric font-bold tabular-nums text-sleep-text" />, t: NUM }} />
           </Text>
           <Text className={cn(CAPTION, "font-numeric tabular-nums")}>{t("review.bedWake", { bed: clock(sleep.start, timeZone), wake: clock(sleep.end, timeZone) })}</Text>
         </View>

@@ -99,6 +99,8 @@ export function HomeHeader({ rings, progress, right, streak }: { rings?: HeaderR
               activeScale={0.96}
               accessibilityRole="link"
               accessibilityLabel={t("home.settings")}
+              // The disc is 29 to 35 dp (the reference app's measured size); the spec promises a 44 dp hit area (M6).
+              hitSlop={Math.max(0, (44 - 46 * u) / 2)}
               onPress={() => push("/settings")}
               className="items-center justify-center rounded-full"
               style={{ zIndex: 1, width: 46 * u, height: 46 * u, padding: 3 * u, marginLeft: -3 * u, backgroundColor: groundColorAt(c, top + HEADER_ROW / 2) }}

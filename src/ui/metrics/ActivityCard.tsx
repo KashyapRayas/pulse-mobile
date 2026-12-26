@@ -117,8 +117,9 @@ export function ActivityCard({ name, kind, sport, strain, start, end, href, time
       barClass="bg-strain"
       chip={
         <>
-          <Icon icon={glyph} size={16} tone="foreground" strokeWidth={1.75} />
-          <Text className={cn("font-numeric text-value font-bold tabular-nums", noStrain && "text-foreground-secondary")} style={VALUE_TRIM}>{value}</Text>
+          {/* On the strain-blue chip: `on-color` is the ink made for a bright fill (the foreground is near-white in the dark theme, 2.4 : 1 on this blue). */}
+          <Icon icon={glyph} size={16} tone="on-color" strokeWidth={1.75} />
+          <Text className={cn("font-numeric text-value font-bold tabular-nums text-on-color", noStrain && "opacity-70")} style={VALUE_TRIM}>{value}</Text>
         </>
       }
       name={name}

@@ -13,6 +13,7 @@ import { SleepStages } from "@/ui/metrics/SleepStages";
 import { DetailShell } from "@/ui/shells/DetailShell";
 import { EmptyState } from "@/ui/shells/EmptyState";
 import { SectionShell } from "@/ui/shells/SectionShell";
+import { ScreenError } from "../ScreenError";
 import { useScreen } from "../useScreen";
 import { NAP_BODY_SKELETON, NapSkeleton } from "./NapSkeleton";
 
@@ -22,7 +23,8 @@ export function NapScreen({ id }: { id: string }) {
   const setup = useCoachSetup();
   const coach = coachReady(setup);
   const coachPad = useCoachBarPad();
-  const { data } = useScreen(async (ctx) => ({ vm: await getNap(id, ctx), today: todayOf(ctx), timeZone: ctx.timeZone }), ["nap", id]);
+  const { data, error, reload } = useScreen(async (ctx) => ({ vm: await getNap(id, ctx), today: todayOf(ctx), timeZone: ctx.timeZone }), ["nap", id]);
+  if (!data && error) return <ScreenError error={error} retry={async () => reload()} />;
   if (!data) return <NapSkeleton />;
   const { vm, today, timeZone } = data;
   // The web calls notFound(): its default page says this.
