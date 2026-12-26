@@ -100,7 +100,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, pas de Strain, de {{start}} à {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs moy."
+    "vsAvg": "{{diff}} vs moy.",
+    "yourRange": "Ta plage",
+    "avg30": "Moy. 30 j"
   },
   "live": {
     "reconnectingAria": "Reconnexion au bracelet",
@@ -219,12 +221,15 @@
   },
   "stress": {
     "emptyFull": "Aucun stress calculé pour l’instant aujourd’hui. Le stress est mesuré hors entraînements, toutes les 6 minutes.",
-    "emptySpark": "Aucun stress calculé pour l’instant"
+    "emptySpark": "Aucun stress calculé pour l’instant",
+    "summary": "Stress au fil de la journée, dernière valeur {{value}}, {{level}}, à {{time}}.",
+    "summaryNone": "Stress au fil de la journée."
   },
   "hrChart": {
     "daySummary": "Fréquence cardiaque de {{start}} à {{end}} : min. {{low}}, max. {{high}} battements par minute.",
     "emptyDay": "Aucune donnée de fréquence cardiaque pour ce jour.",
     "nightSummary": "Fréquence cardiaque pendant le sommeil de {{start}} à {{end}} : min. {{low}}, moyenne {{average}}, max. {{high}} battements par minute.",
+    "nightSummaryNone": "Fréquence cardiaque pendant le sommeil de {{start}} à {{end}}.",
     "emptyNight": "Aucune donnée de fréquence cardiaque pour cette nuit.",
     "low": "Min. {{value}}"
   },

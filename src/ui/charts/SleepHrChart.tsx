@@ -56,7 +56,10 @@ function Chart({ hr, highlight }: { hr: SleepHr; highlight?: { start: number; en
   const avg = night.length ? Math.round(night.reduce((a, b) => a + b, 0) / night.length) : null;
   // The night's lowest minute, marked as a point with a pill: the number people look for on this chart.
   const low = points.reduce<{ t: number; v: number } | null>((m, p) => (p.t >= bed && p.t < wake && p.v !== null && (!m || p.v < m.v) ? { t: p.t, v: p.v } : m), null);
-  const summary = i18n.t("ui:hrChart.nightSummary", { start: clock(bed, tz), end: clock(wake, tz), low: Math.min(...night), average: avg, high: Math.max(...night) });
+  // No reading inside the night would otherwise be spoken as "low Infinity, average null, high -Infinity".
+  const summary = night.length
+    ? i18n.t("ui:hrChart.nightSummary", { start: clock(bed, tz), end: clock(wake, tz), low: Math.min(...night), average: avg, high: Math.max(...night) })
+    : i18n.t("ui:hrChart.nightSummaryNone", { start: clock(bed, tz), end: clock(wake, tz) });
 
   return (
     <ChartFigure summary={summary} height={HEIGHT}>

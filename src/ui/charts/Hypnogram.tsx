@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { RoundedRect } from "@shopify/react-native-skia";
 import { Path } from "@/ui/charts/path";
 import { DATA_COLORS } from "@/lib/bands";
-import { clock, clockTick, durationWords } from "@/lib/format";
+import { clock, clockTick, durationWords, valueRange } from "@/lib/format";
 import type { Metric } from "@/lib/reasons";
 import { hourTicks, hypnogramSeries, STAGES, type Stage, type StageSegment } from "@/lib/charts";
 import { alpha } from "../color";
@@ -91,7 +91,7 @@ export function HypnogramChart({ night }: { night: HypnogramNight }) {
             <ScrubLayer width={width} height={height} onScrub={setX} />
             <ScrubTick index={seg ? seg.start : -1} />
             {seg && x !== null && (
-              <TooltipCard x={x} width={width} title={`${clock(seg.start, tz)} to ${clock(seg.end, tz)}`}>
+              <TooltipCard x={x} width={width} title={valueRange(clock(seg.start, tz), clock(seg.end, tz))}>
                 <TooltipLine color={css(DATA_COLORS[`stage-${seg.stage}`].css)}>{i18n.t("ui:hypnogram.tooltip", { stage: stageName(seg.stage), minutes: Math.round((seg.end - seg.start) / 60000) })}</TooltipLine>
               </TooltipCard>
             )}

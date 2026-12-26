@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
-import { formatValue } from "@/lib/format";
+import { formatValue, valueRange } from "@/lib/format";
 import { getJournalInsights } from "@/queries/journal";
 import { FOOTER, MetricToggle, parseMetric, WORD } from "@/screens/journal/insights";
 import { useScreen } from "@/screens/useScreen";
@@ -39,7 +39,7 @@ export default function ImpactPage() {
   const rows = [
     [t("app.daysWith"), String(item.yes ?? "--")],
     [t("app.daysWithout"), String(item.no ?? "--")],
-    [t("app.confidence"), item.ci ? `${fx(item.ci[0], false)} to ${fx(item.ci[1], false)}` : "--"],
+    [t("app.confidence"), item.ci ? valueRange(fx(item.ci[0], false), fx(item.ci[1], false)) : "--"],
     [t("app.averageWith"), avg(item.avgWith)],
     [t("app.averageWithout"), avg(item.avgWithout)],
   ];

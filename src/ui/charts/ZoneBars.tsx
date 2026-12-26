@@ -191,7 +191,7 @@ export function ZoneBarsSkeleton({ variant }: { variant: "rows" | "stacked" }) {
     return (
       // Each zone row's own box: the real zone name, bars for range and time, the hatched track.
       <View accessibilityElementsHidden className="gap-2">
-        {["Zone 5", "Zone 4", "Zone 3", "Zone 2", "Zone 1", "Zone 0"].map((k) => (
+        {[5, 4, 3, 2, 1, 0].map((n) => i18n.t("ui:zones.zone", { n })).map((k) => (
           <View key={k} className={cn(SECONDARY_ROW, "gap-2 px-3 pb-4 pt-3")}>
             <View className="flex-row items-center gap-3">
               <Text className={LABEL}>{k}</Text>

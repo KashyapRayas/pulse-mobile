@@ -102,7 +102,9 @@
     "activityAriaNoStrain": "{{name}}{{distance}}, bez Strain, od {{start}} do {{end}}"
   },
   "keyStat": {
-    "vsAvg": "{{diff}} vs śr."
+    "vsAvg": "{{diff}} vs śr.",
+    "yourRange": "Twój zakres",
+    "avg30": "Śr. z 30 dni"
   },
   "live": {
     "reconnectingAria": "Ponowne łączenie z opaską",
@@ -223,12 +225,15 @@
   },
   "stress": {
     "emptyFull": "Dziś nie oceniono jeszcze stresu. Stres jest mierzony poza treningami, co 6 minut.",
-    "emptySpark": "Jeszcze nie oceniono stresu"
+    "emptySpark": "Jeszcze nie oceniono stresu",
+    "summary": "Stres w ciągu dnia, ostatnia wartość {{value}}, {{level}}, o {{time}}.",
+    "summaryNone": "Stres w ciągu dnia."
   },
   "hrChart": {
     "daySummary": "Tętno od {{start}} do {{end}}: minimum {{low}}, maksimum {{high}} uderzeń na minutę.",
     "emptyDay": "Brak danych o tętnie z tego dnia.",
     "nightSummary": "Tętno podczas snu od {{start}} do {{end}}: minimum {{low}}, średnio {{average}}, maksimum {{high}} uderzeń na minutę.",
+    "nightSummaryNone": "Tętno podczas snu od {{start}} do {{end}}.",
     "emptyNight": "Brak danych o tętnie z tej nocy.",
     "low": "Min. {{value}}"
   },
