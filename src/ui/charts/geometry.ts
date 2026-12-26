@@ -1,6 +1,14 @@
 // Pure geometry for the Skia charts: scales, line and area paths (with gaps, as Recharts draws them), arcs. Everything
 // returns plain numbers or SVG path strings, which Skia's <Path path="..."> takes, so it is all testable in Node.
 
+/**
+ * The foreground's opacity for a column that is not the highlighted one. The columns are the data a highlight is read
+ * against, so they stay visible: 2.5 : 1 on the light card and 3.6 : 1 on the dark one, and still lighter than the
+ * highlight in the light theme and darker in the dark one, so the highlight reads without its hue too. (The dial's empty
+ * track they used to take is 1.2 : 1.) Pinned in src/ui/charts/contrast.test.ts.
+ */
+export const MUTED_COLUMN_ALPHA = 0.4;
+
 export type Scale = ((v: number) => number) & { domain: [number, number]; range: [number, number] };
 
 /** Linear map from a domain to a pixel range (the range may run backwards: a y scale goes from the bottom up). */

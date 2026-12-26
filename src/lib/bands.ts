@@ -3,30 +3,34 @@
 import { i18n } from "@/i18n/config";
 import { acwrBand, type AcwrBand } from "@/core/scoring/readiness";
 
-/** Data tokens. `bg`/`text` are literal class names so Tailwind sees them; `css` is for Recharts props. */
+/**
+ * Data tokens. `bg`/`text` are literal class names so Tailwind sees them; `css` is the fill for charts. `textCss` is the
+ * colour for text a chart draws (a label, an axis tick): the `-text` variant where there is one, as `text` is, because the
+ * raw fills are 2.2 to 3.9 : 1 on the light theme's white card (stage and energy colours, which have no variant, keep the fill).
+ */
 export const DATA_COLORS = {
   // Text on the light theme's white card needs 4.5:1, which the raw band fills miss (green 3.39, yellow 2.18, sleep 3.93).
   // So each band's text is its own token: green reads as --optimal-text (same hue family), yellow and sleep as their own
   // -text tokens (dark amber and slate in light; the fill itself in dark, where it already passes).
-  "recovery-green": { bg: "bg-recovery-green", text: "text-optimal-text", css: "var(--recovery-green)" },
-  "recovery-yellow": { bg: "bg-recovery-yellow", text: "text-recovery-yellow-text", css: "var(--recovery-yellow)" },
+  "recovery-green": { bg: "bg-recovery-green", text: "text-optimal-text", css: "var(--recovery-green)", textCss: "var(--optimal-text)" },
+  "recovery-yellow": { bg: "bg-recovery-yellow", text: "text-recovery-yellow-text", css: "var(--recovery-yellow)", textCss: "var(--recovery-yellow-text)" },
   // Red fills use --recovery-red; red text uses the lifted --recovery-red-text (contrast, spec §2.3 ◆).
-  "recovery-red": { bg: "bg-recovery-red", text: "text-recovery-red-text", css: "var(--recovery-red)" },
-  strain: { bg: "bg-strain", text: "text-strain-text", css: "var(--strain)" },
-  sleep: { bg: "bg-sleep", text: "text-sleep-text", css: "var(--sleep)" },
-  optimal: { bg: "bg-optimal", text: "text-optimal-text", css: "var(--optimal)" },
-  warning: { bg: "bg-warning", text: "text-warning-text", css: "var(--warning)" },
-  "stress-low": { bg: "bg-stress-low", text: "text-stress-low-text", css: "var(--stress-low)" },
-  "stress-medium": { bg: "bg-stress-medium", text: "text-stress-medium-text", css: "var(--stress-medium)" },
-  "stress-high": { bg: "bg-stress-high", text: "text-stress-high-text", css: "var(--stress-high)" },
-  "stage-awake": { bg: "bg-stage-awake", text: "text-stage-awake", css: "var(--stage-awake)" },
-  "stage-rem": { bg: "bg-stage-rem", text: "text-stage-rem", css: "var(--stage-rem)" },
-  "stage-light": { bg: "bg-stage-light", text: "text-stage-light", css: "var(--stage-light)" },
-  "stage-deep": { bg: "bg-stage-deep", text: "text-stage-deep", css: "var(--stage-deep)" },
-  "energy-active": { bg: "bg-energy-active", text: "text-energy-active", css: "var(--energy-active)" },
-  "energy-resting": { bg: "bg-energy-resting", text: "text-energy-resting", css: "var(--energy-resting)" },
-  "chart-5": { bg: "bg-chart-5", text: "text-chart-5", css: "var(--chart-5)" },
-  muted: { bg: "bg-muted-foreground", text: "text-muted-foreground", css: "var(--muted-foreground)" },
+  "recovery-red": { bg: "bg-recovery-red", text: "text-recovery-red-text", css: "var(--recovery-red)", textCss: "var(--recovery-red-text)" },
+  strain: { bg: "bg-strain", text: "text-strain-text", css: "var(--strain)", textCss: "var(--strain-text)" },
+  sleep: { bg: "bg-sleep", text: "text-sleep-text", css: "var(--sleep)", textCss: "var(--sleep-text)" },
+  optimal: { bg: "bg-optimal", text: "text-optimal-text", css: "var(--optimal)", textCss: "var(--optimal-text)" },
+  warning: { bg: "bg-warning", text: "text-warning-text", css: "var(--warning)", textCss: "var(--warning-text)" },
+  "stress-low": { bg: "bg-stress-low", text: "text-stress-low-text", css: "var(--stress-low)", textCss: "var(--stress-low-text)" },
+  "stress-medium": { bg: "bg-stress-medium", text: "text-stress-medium-text", css: "var(--stress-medium)", textCss: "var(--stress-medium-text)" },
+  "stress-high": { bg: "bg-stress-high", text: "text-stress-high-text", css: "var(--stress-high)", textCss: "var(--stress-high-text)" },
+  "stage-awake": { bg: "bg-stage-awake", text: "text-stage-awake", css: "var(--stage-awake)", textCss: "var(--muted-foreground)" },
+  "stage-rem": { bg: "bg-stage-rem", text: "text-stage-rem", css: "var(--stage-rem)", textCss: "var(--stage-rem)" },
+  "stage-light": { bg: "bg-stage-light", text: "text-stage-light", css: "var(--stage-light)", textCss: "var(--stage-light)" },
+  "stage-deep": { bg: "bg-stage-deep", text: "text-stage-deep", css: "var(--stage-deep)", textCss: "var(--stage-deep)" },
+  "energy-active": { bg: "bg-energy-active", text: "text-energy-active", css: "var(--energy-active)", textCss: "var(--energy-active)" },
+  "energy-resting": { bg: "bg-energy-resting", text: "text-energy-resting", css: "var(--energy-resting)", textCss: "var(--energy-resting)" },
+  "chart-5": { bg: "bg-chart-5", text: "text-chart-5", css: "var(--chart-5)", textCss: "var(--chart-5)" },
+  muted: { bg: "bg-muted-foreground", text: "text-muted-foreground", css: "var(--muted-foreground)", textCss: "var(--muted-foreground)" },
 } as const;
 export type DataColor = keyof typeof DATA_COLORS;
 

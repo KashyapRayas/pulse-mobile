@@ -13,7 +13,8 @@ import { StrokePath } from "./paint";
 export type StrainRecoveryPoint = { day: string; strain: number | null; recovery: number | null };
 
 // Text colours on the dark card: red labels use the lifted red (spec §2.3 ◆).
-const BAND_TEXT = { green: "recovery-green", yellow: "recovery-yellow", red: "recovery-red-text" } as const;
+// Labels are text, so each band's -text token: the raw green and yellow fills are 3.4 and 2.2 : 1 on the light card.
+const BAND_TEXT = { green: "optimal-text", yellow: "recovery-yellow-text", red: "recovery-red-text" } as const;
 const BAND_FILL = { green: "recovery-green", yellow: "recovery-yellow", red: "recovery-red" } as const;
 const RIGHT_TICKS = [0, 33, 66, 100];
 // Strain is a percent on the same thirds as Recovery; a day above 100 % draws at the top, its label the real value.
