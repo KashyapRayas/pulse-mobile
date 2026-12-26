@@ -3,7 +3,7 @@
 // 500 characters of the person's own notes for the coach. Without consent or a provider, the setup steps instead.
 // Built as the other Settings sections are: one `SectionShell` card per group, kit `Button`s under the content (16 px
 // above the group, 8 px between), the destructive ones outlined in red, and Turn off, the biggest, apart at the foot.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { i18n } from "@/i18n/config";
@@ -19,6 +19,7 @@ import { SectionShell } from "@/ui/shells/SectionShell";
 import { ConfirmDialog, HINT, ROW, ROW_LABEL, ROW_RULE, ROW_VALUE, SwitchRow, TextField } from "@/screens/settings/controls";
 import { cn } from "@/ui/cn";
 import { ConnectProvider, Consent } from "./CoachSetup";
+import { noteSaver } from "./noteSaver";
 
 const failed = () => toast.error(i18n.t("coach:settings.saveFailed"));
 
@@ -34,14 +35,21 @@ function Row({ label, value, first }: { label: string; value: string; first?: bo
 function Notes({ saved }: { saved: string | null }) {
   const { t } = useTranslation("coach");
   const [text, setText] = useState(saved ?? "");
+  const latest = useRef(text);
+  const [save] = useState(() => noteSaver(saved, setInstructions, failed));
+  // Blur saves, and so does leaving: Back hides the keyboard without a blur, and unmounting fires none.
+  useEffect(() => () => save(latest.current), [save]);
   return (
     <View className="gap-3">
       <Text className={HINT}>{t("settings.aboutHint")}</Text>
       <TextField
         accessibilityLabel={t("settings.aboutYou")}
         value={text}
-        onChangeText={setText}
-        onBlur={() => text.trim() !== (saved ?? "") && void setInstructions(text).catch(failed)}
+        onChangeText={(v) => {
+          latest.current = v;
+          setText(v);
+        }}
+        onBlur={() => save(text)}
         multiline
         maxLength={MAX_NOTES}
         placeholder={t("settings.aboutPlaceholder")}
