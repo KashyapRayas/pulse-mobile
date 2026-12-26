@@ -24,9 +24,11 @@ import { DURATION, EASE } from "@/ui/motion";
 import { Press } from "@/ui/Press";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { push } from "@/ui/navigate";
 import { Evidence } from "./Evidence";
 import { DotLoader } from "@/ui/DotLoader";
 import { SNAP, SNAP_SPRING } from "./Motion";
+import { problemAction, problemOf, type ProblemAction } from "./problems";
 import { Prose } from "./Prose";
 import { Sheet, SheetButton } from "./Sheet";
 import { ToolSteps } from "./ToolSteps";
@@ -37,7 +39,6 @@ import { toast } from "@/ui/Toast";
 type CoachSuggestion = { key: CoreSuggestion["key"]; text: string };
 const SUGGESTION_ICONS: Record<CoachSuggestion["key"], LucideIcon> = { brief: Activity, recovery: Activity, training: Dumbbell, hrv: Activity, sleep: Moon, strain: Dumbbell, sync: RefreshCw };
 
-const PROBLEMS = ["limit", "key", "profile", "provider", "server", "network"] as const;
 /** The composer's least gap to the screen's bottom edge, and its gap above the keyboard. */
 const COMPOSER_GAP = 12;
 /** The longest message, and the length from which the composer counts toward it. */
@@ -48,7 +49,7 @@ const COPIED_MS = 1600;
 
 /** The sentence for a CoachProblem code (see transport.ts); anything else reads the default. */
 const errorText = (e: Error) => {
-  const code = PROBLEMS.find((p) => p === e.message.trim());
+  const code = problemOf(e);
   return code ? i18n.t(`coach:errors.${code}`) : i18n.t("coach:errors.default");
 };
 
@@ -444,6 +445,8 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
   const { ref: keyboardRef, onLayout: measureKeyboard, inset: keyboardInset } = useKeyboardInset();
   const [input, setInput] = useState(prefill);
   const [error, setError] = useState<string | null>(null);
+  // What the error card's button does: Retry, or the screen the sentence names (a dead key, a missing profile).
+  const [action, setAction] = useState<ProblemAction>("retry");
   const scroll = useRef<ScrollView>(null);
   const [transport] = useState(deviceTransport);
   const { messages, sendMessage, regenerate, status, stop } = useChat({
@@ -454,6 +457,7 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
     onError: (e) => {
       haptic.error();
       setError(errorText(e));
+      setAction(problemAction(problemOf(e)));
     },
     onFinish: ({ message }) => {
       const words = plainText(message);
@@ -578,7 +582,11 @@ export function Coach({ id, initial, prefill, auto, activity, suggestions, onSav
         {!!error && (
           <Animated.View entering={reduce ? undefined : FadeInDown.duration(SNAP)} accessibilityRole="alert" className="mt-6 flex-row items-center gap-3 rounded-xl border border-recovery-red/25 bg-recovery-red/12 py-2 pl-4 pr-2">
             <Text className="flex-1 py-1 text-meta text-foreground">{error}</Text>
-            <Pill label={t("chat.retry")} disabled={busy} onPress={() => again()} icon={<Icon icon={RotateCcw} size={16} />} />
+            {action === "retry" ? (
+              <Pill label={t("chat.retry")} disabled={busy} onPress={() => again()} icon={<Icon icon={RotateCcw} size={16} />} />
+            ) : (
+              <Pill label={action === "settings" ? t("settingsTitle") : i18n.t("settings:profile.title")} onPress={() => push(action === "settings" ? "/coach/settings" : "/profile")} />
+            )}
           </Animated.View>
         )}
       </ScrollView>
