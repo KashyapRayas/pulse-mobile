@@ -7,6 +7,7 @@ import { FOOTER, MetricToggle, parseMetric, WORD } from "@/screens/journal/insig
 import { useScreen } from "@/screens/useScreen";
 import { cn } from "@/ui/cn";
 import { DriverList } from "@/ui/metrics/DriverList";
+import { ScreenError } from "@/screens/ScreenError";
 import { TaskPage } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
 
@@ -15,8 +16,9 @@ export default function ImpactPage() {
   const { t } = useTranslation("ui");
   const { m, behaviour } = useLocalSearchParams<{ m?: string; behaviour?: string }>();
   const metric = parseMetric(m);
-  const { data: vm } = useScreen((ctx) => getJournalInsights(metric, ctx), ["journalInsights", metric]);
+  const { data: vm, error, reload } = useScreen((ctx) => getJournalInsights(metric, ctx), ["journalInsights", metric]);
   const item = vm?.items.find((i) => i.key === behaviour);
+  if (!vm && error) return <ScreenError error={error} retry={async () => reload()} />;
   if (!vm) return <TaskPage title={t("app.behaviour")}>{null}</TaskPage>;
   // Opened without a behaviour it knows (a bare pulse://journal/impact): the impact list, a row opening its detail here.
   // Before, the page stayed empty. With too few check-ins the list says so (DriverList's empty state).

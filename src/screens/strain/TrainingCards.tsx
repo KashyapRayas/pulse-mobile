@@ -25,6 +25,7 @@ import { P } from "@/ui/Prose";
 import { Text } from "@/ui/Text";
 import type { TokenName } from "@/ui/palette";
 import { useTheme } from "@/ui/theme";
+import { CardLoadError } from "../CardLoadError";
 import { useScreen } from "../useScreen";
 import { TYPE } from "@/ui/type";
 
@@ -251,14 +252,16 @@ function StatusBody({ status }: { status: TrainingVM["status"] }) {
 /** Strain's two training cards for day `d`, loaded on their own so the page's query is unchanged. */
 export function TrainingSection({ d, timeZone }: { d: string; timeZone: string }) {
   const { t } = useTranslation("strain");
-  const vm = useScreen((ctx) => getTraining(d, ctx), ["training", d]).data;
+  const { data: vm, error, reload } = useScreen((ctx) => getTraining(d, ctx), ["training", d]);
+  // A failed read says so, with a retry: without it both cards stayed skeletons for good.
+  const pending = error ? <CardLoadError retry={reload} /> : cardSkeleton;
   return (
     <View className="gap-4">
       <SectionShell variant="card" title={t("training.readiness")} info={trainingReadinessInfo()}>
-        {vm ? <ReadinessBody vm={vm} timeZone={timeZone} /> : cardSkeleton}
+        {vm ? <ReadinessBody vm={vm} timeZone={timeZone} /> : pending}
       </SectionShell>
       <SectionShell variant="card" title={t("training.status")} info={trainingStatusInfo()}>
-        {vm ? <StatusBody status={vm.status} /> : cardSkeleton}
+        {vm ? <StatusBody status={vm.status} /> : pending}
       </SectionShell>
     </View>
   );
