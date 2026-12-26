@@ -101,7 +101,8 @@ function Scale({ p, value, provisional }: { p: TickScaleProps; value: number | n
   );
 
   return (
-    <View accessible accessibilityRole="adjustable" accessibilityLabel={valueText} accessibilityValue={value === null ? undefined : { min: p.min, max: p.max, now: value, text: valueText }} className="min-w-0">
+    // A read-only gauge: "adjustable" made TalkBack offer swipe-to-change on a value nothing here can change.
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={valueText} accessibilityValue={value === null ? undefined : { min: p.min, max: p.max, now: value, text: valueText }} className="min-w-0">
       {p.variant === "meter" ? (
         <View className="flex-row items-end gap-3">
           <View className="shrink-0">{label}</View>
