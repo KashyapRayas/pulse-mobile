@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME_DEFAULT, isDefaultLayout, moveSection, normalizeLayout, sameLayout, showSection, visibleIn } from "./homeLayout";
+import { HOME_DEFAULT, isDefaultLayout, listed, moveSection, normalizeLayout, resetListed, sameLayout, sameListed, showSection, visibleIn } from "./homeLayout";
 
 describe("normalizeLayout", () => {
   it("is the default with nothing stored, or with something that is not a layout", () => {
@@ -62,5 +62,32 @@ describe("moveSection and showSection", () => {
     expect(hidden.hidden).toEqual(["energy"]);
     expect(visibleIn(hidden, "day")).not.toContain("energy");
     expect(showSection(hidden, "energy", true).hidden).toEqual([]);
+  });
+});
+
+describe("a page that does not list the journal's card", () => {
+  const skip = ["journal"] as const;
+
+  it("leaves the unlisted section out of what it compares and counts", () => {
+    const hiddenJournal = showSection(HOME_DEFAULT, "journal", false);
+    expect(sameLayout(hiddenJournal, HOME_DEFAULT)).toBe(false);
+    // Only the unlisted card differs, so on that page the layouts are the same and Reset has nothing to do.
+    expect(sameListed(hiddenJournal, HOME_DEFAULT, skip)).toBe(true);
+    expect(listed(hiddenJournal, skip).order).not.toContain("journal");
+    expect(listed(hiddenJournal, skip).hidden).toEqual([]);
+  });
+
+  it("resets what the page lists and keeps the choice made for the unlisted card", () => {
+    const arranged = showSection(showSection(moveSection(HOME_DEFAULT, "day", 1), "energy", false), "journal", false);
+    const reset = resetListed(arranged, skip);
+    expect(reset.order).toEqual(HOME_DEFAULT.order);
+    expect(reset.hidden).toEqual(["journal"]);
+    expect(sameListed(reset, HOME_DEFAULT, skip)).toBe(true);
+    // Not hidden before, not hidden after.
+    expect(resetListed(showSection(HOME_DEFAULT, "energy", false), skip).hidden).toEqual([]);
+  });
+
+  it("is the plain default when nothing is skipped", () => {
+    expect(resetListed(showSection(HOME_DEFAULT, "energy", false), [])).toEqual(HOME_DEFAULT);
   });
 });

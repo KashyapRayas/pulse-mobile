@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useJournalOn } from "@/state/app";
 import { DASHBOARD_DEFAULT, DASHBOARD_LABEL, type DashboardKey } from "@/lib/dashboard";
 import { Wordmark } from "@/ui/brand";
 import { CARD_CLASS, CardFill, useCardStyle } from "@/ui/Card";
@@ -64,6 +65,7 @@ function InsightSkeleton() {
 
 /** `stats`: My Dashboard's chosen metrics (getHome's order), so the skeleton has as many rows as the page will. */
 export function HomeSkeleton({ stats = DASHBOARD_DEFAULT }: { stats?: DashboardKey[] }) {
+  const journal = useJournalOn();
   const { t } = useTranslation("home");
   const [day] = useSelectedDay();
   return (
@@ -113,17 +115,20 @@ export function HomeSkeleton({ stats = DASHBOARD_DEFAULT }: { stats?: DashboardK
                   <TimelineSkeleton />
                   <Skeleton className="mt-3 h-12 rounded-xl" />
                 </SectionShell>
-                <SectionShell variant="card" title={t("section.myJournal")} action={ICON_SLOT}>
-                  <View className="flex-row pt-1">
-                    {rows(7, () => (
-                      <View className="min-h-16 flex-1 items-center justify-center gap-2">
-                        <SkeletonText className="w-5" />
-                        <View className="size-7 rounded-full border border-foreground/25" />
-                      </View>
-                    ))}
-                  </View>
-                  <Skeleton className="mt-3 h-12 rounded-xl" />
-                </SectionShell>
+                {/* The card is not on Home with the journal off, so its skeleton would flash in and out on every load. */}
+                {journal && (
+                  <SectionShell variant="card" title={t("section.myJournal")} action={ICON_SLOT}>
+                    <View className="flex-row pt-1">
+                      {rows(7, () => (
+                        <View className="min-h-16 flex-1 items-center justify-center gap-2">
+                          <SkeletonText className="w-5" />
+                          <View className="size-7 rounded-full border border-foreground/25" />
+                        </View>
+                      ))}
+                    </View>
+                    <Skeleton className="mt-3 h-12 rounded-xl" />
+                  </SectionShell>
+                )}
                 <SectionShell variant="card" title={t("section.energyBank")} info={ENERGY_INFO} fill>
                   <View className="flex-1 gap-4">
                     <View className="gap-1.5">

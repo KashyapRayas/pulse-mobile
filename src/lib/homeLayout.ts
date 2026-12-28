@@ -73,6 +73,24 @@ export function moveSection(layout: HomeLayout, k: HomeSectionKey, by: -1 | 1, s
   return { ...layout, order: layout.order.map((o) => (o === k ? swap : o === swap ? k : o)) };
 }
 
+/** `layout` as a page that does not list the `skip` sections sees it: their place and choice left out. */
+export const listed = (layout: HomeLayout, skip: readonly HomeSectionKey[]): HomeLayout => ({
+  order: layout.order.filter((k) => !skip.includes(k)),
+  hidden: layout.hidden.filter((k) => !skip.includes(k)),
+});
+
+/** Whether two layouts look the same on a page that does not list the `skip` sections. */
+export const sameListed = (a: HomeLayout, b: HomeLayout, skip: readonly HomeSectionKey[]) => sameLayout(listed(a, skip), listed(b, skip));
+
+/**
+ * The default layout for what a page lists. A `skip` section (the journal's card while the journal is off) keeps the
+ * hidden choice it had, so Reset never changes what the person chose for something the page does not show.
+ */
+export const resetListed = (layout: HomeLayout, skip: readonly HomeSectionKey[]): HomeLayout => ({
+  order: HOME_DEFAULT.order,
+  hidden: [...HOME_DEFAULT.hidden.filter((k) => !skip.includes(k)), ...layout.hidden.filter((k) => skip.includes(k))],
+});
+
 /** `k` shown or hidden. */
 export const showSection = (layout: HomeLayout, k: HomeSectionKey, on: boolean): HomeLayout => ({
   ...layout,
