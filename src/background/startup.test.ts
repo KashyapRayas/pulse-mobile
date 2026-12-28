@@ -84,4 +84,16 @@ describe("applyCheckIn and the journal switch", () => {
     await Promise.all([first, second]);
     expect(calls).toEqual(["schedule-start", "schedule-end", "cancel"]);
   });
+
+  it("keeps the chain going when a call rejects, so a later call still runs", async () => {
+    // applyCheckInNow catches everything; make its own catch throw once to get a rejected call.
+    const warn = vi.spyOn(console, "warn").mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    scheduleCheckIn.mockRejectedValueOnce(new Error("system"));
+    await expect(applyCheckIn(on)).rejects.toThrow("boom");
+    await applyCheckIn(on);
+    expect(scheduleCheckIn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
 });

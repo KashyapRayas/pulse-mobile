@@ -17,7 +17,7 @@ export async function startBackground(): Promise<void> {
   }
 }
 
-/** The calls to applyCheckIn, chained. applyCheckInNow never rejects, so the chain never breaks. */
+/** The calls to applyCheckIn, chained. applyCheckInNow is written never to reject; the chain does not depend on it. */
 let checkInQueue: Promise<void> = Promise.resolve();
 
 /**
@@ -28,7 +28,8 @@ export function applyCheckIn(s: Pick<BackgroundSettings, "checkIn" | "checkInTim
   // One at a time, in the order asked: scheduling awaits the system a few times, and a second call (the journal switched
   // off a moment after on) must not cancel in the middle of the first's schedule and then be overtaken by it.
   const run = checkInQueue.then(() => applyCheckInNow(s));
-  checkInQueue = run;
+  // The chain goes on whatever this call does: a rejection must not make every later call skip its turn.
+  checkInQueue = run.catch(() => {});
   return run;
 }
 
