@@ -25,8 +25,8 @@ const LENS_RADIUS = BAR_RADIUS - 4;
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
-// Home, Health, Journal, More, as WHOOP's bar (three, without Journal, when Settings › App › Journal is off) (an activity starts from Home, docs/workout-tracker/whoop-ui.md). The
-// route file of each is app/(tabs)/<route>.tsx.
+// Home, Health, Journal, More, as WHOOP's bar (an activity starts from Home, docs/workout-tracker/whoop-ui.md). Journal is
+// left off the bar when Settings › App › Journal is off. The route file of each is app/(tabs)/<route>.tsx.
 type Tab = { route: string; labelKey: "tabs.home" | "tabs.health" | "tabs.journal" | "tabs.more"; icon: LucideIcon };
 export const TABS: Tab[] = [
   { route: "index", labelKey: "tabs.home", icon: HomeChart },
