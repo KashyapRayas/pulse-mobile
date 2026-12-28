@@ -291,7 +291,7 @@
     "vo2Run": "Zmierzone",
     "vo2Daily": "Szacunek Fitbit",
     "vo2Estimate": "Szacowane z tętna spoczynkowego i aktywności",
-    "leanNeeds": "Wymaga tkanki tłuszczowej (inteligentna waga lub Dziennik › Zapis › Tkanka tłuszczowa) albo wagi i wzrostu w Profilu. Pominięte w Pulse Age.",
+    "leanNeeds": "Wymaga tkanki tłuszczowej (inteligentna waga lub zapis razem z wagą) albo wagi i wzrostu w Profilu. Pominięte w Pulse Age.",
     "leanBodyFat": "{{pct}}% tkanki tłuszczowej",
     "leanMass": "{{lean}} {{unit}} beztłuszczowej, {{fat}} {{unit}} tłuszczu",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",

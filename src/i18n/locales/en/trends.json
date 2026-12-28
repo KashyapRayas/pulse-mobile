@@ -419,6 +419,7 @@
     "noScreen": "There is no screen for this metric.",
     "history": "History",
     "noneLogged": "No {{label}} logged yet. Log it in Journal, or in Fitbit, and it shows here.",
+    "noneLoggedLog": "No {{label}} logged yet. Log it with the button below, or in Fitbit, and it shows here.",
     "noneHealthConnect": "No {{label}} from Health Connect yet. It shows here once your phone, Fitbit or a connected device records it and syncs.",
     "openJournal": "Open Journal",
     "about": "About {{label}}",

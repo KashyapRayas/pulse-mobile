@@ -428,6 +428,7 @@
     "noScreen": "No hay pantalla para esta métrica.",
     "history": "Historial",
     "noneLogged": "Aún no hay {{label}} registrado. Regístralo en el Diario o en Fitbit y aparecerá aquí.",
+    "noneLoggedLog": "Aún no hay {{label}} registrado. Regístralo con el botón de abajo o en Fitbit y aparecerá aquí.",
     "noneHealthConnect": "Aún no hay {{label}} de Health Connect. Aparece aquí cuando tu teléfono, Fitbit o un dispositivo conectado lo registre y se sincronice.",
     "openJournal": "Abrir Diario",
     "about": "Acerca de {{label}}",

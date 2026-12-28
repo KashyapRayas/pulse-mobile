@@ -21,7 +21,8 @@
     "evidence": "{{yes}} dias com, {{no}} sem.",
     "evidenceCi": "{{yes}} dias com, {{no}} sem. IC de 90%: {{low}} a {{high}}",
     "emptyRecovery": "Ainda sem fatores: a Recovery precisa de uma segunda noite primeiro.",
-    "emptyImpact": "Ainda há poucos check-ins. Os insights precisam de 5 dias com e 5 sem um comportamento nos últimos 90 dias."
+    "emptyImpact": "Ainda há poucos check-ins. Os insights precisam de 5 dias com e 5 sem um comportamento nos últimos 90 dias.",
+    "emptyImpactOff": "Ainda há poucos check-ins. Os insights precisam de 5 dias com e 5 sem um comportamento nos últimos 90 dias. Para adicionar mais, ative o Journal de novo em Configurações › Aplicativo."
   },
   "contributor": {
     "notMeasured": "Não medido: fora da pontuação de hoje",

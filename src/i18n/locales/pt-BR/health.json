@@ -290,7 +290,7 @@
     "vo2Run": "Medido",
     "vo2Daily": "Estimativa do Fitbit",
     "vo2Estimate": "Estimado a partir da frequência cardíaca em repouso e da atividade",
-    "leanNeeds": "Precisa de gordura corporal (uma balança inteligente, ou Diário › Registrar › Gordura corporal), ou do seu peso com a sua altura no Perfil. Fica de fora do Pulse Age.",
+    "leanNeeds": "Precisa de gordura corporal (uma balança inteligente, ou registre-a junto com o peso), ou do seu peso com a sua altura no Perfil. Fica de fora do Pulse Age.",
     "leanBodyFat": "{{pct}}% de gordura corporal",
     "leanMass": "{{lean}} {{unit}} de massa magra, {{fat}} {{unit}} de gordura",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",

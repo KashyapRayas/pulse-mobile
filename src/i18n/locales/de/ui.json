@@ -21,7 +21,8 @@
     "evidence": "{{yes}} Tage mit, {{no}} ohne.",
     "evidenceCi": "{{yes}} Tage mit, {{no}} ohne. 90% KI {{low}} bis {{high}}",
     "emptyRecovery": "Noch keine Einflussfaktoren: Die Recovery braucht zuerst eine zweite Nacht.",
-    "emptyImpact": "Noch nicht genug Check-ins. Insights brauchen in den letzten 90 Tagen 5 Tage mit und 5 Tage ohne ein Verhalten."
+    "emptyImpact": "Noch nicht genug Check-ins. Insights brauchen in den letzten 90 Tagen 5 Tage mit und 5 Tage ohne ein Verhalten.",
+    "emptyImpactOff": "Noch nicht genug Check-ins. Insights brauchen in den letzten 90 Tagen 5 Tage mit und 5 Tage ohne ein Verhalten. Für neue Check-ins schalte das Journal unter Einstellungen › App wieder ein."
   },
   "contributor": {
     "notMeasured": "Nicht gemessen: nicht im heutigen Score enthalten",

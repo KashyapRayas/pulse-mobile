@@ -21,7 +21,8 @@
     "evidence": "{{yes}} days with, {{no}} without.",
     "evidenceCi": "{{yes}} days with, {{no}} without. 90% CI {{low}} to {{high}}",
     "emptyRecovery": "No drivers yet: Recovery needs a second night first.",
-    "emptyImpact": "Not enough check-ins yet. Insights need 5 days with and 5 without a behaviour in the last 90 days."
+    "emptyImpact": "Not enough check-ins yet. Insights need 5 days with and 5 without a behaviour in the last 90 days.",
+    "emptyImpactOff": "Not enough check-ins yet. Insights need 5 days with and 5 without a behaviour in the last 90 days. To add check-ins, turn Journal back on in Settings › App."
   },
   "contributor": {
     "notMeasured": "Not measured: left out of today’s score",

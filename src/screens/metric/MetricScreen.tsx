@@ -83,7 +83,7 @@ export default function MetricScreen() {
             <EmptyState
               body={
                 vm.group === "nutrition"
-                  ? t("metricScreen.noneLogged", { label: vm.label.toLowerCase() })
+                  ? t(journal ? "metricScreen.noneLogged" : "metricScreen.noneLoggedLog", { label: vm.label.toLowerCase() })
                   : t("metricScreen.noneHealthConnect", { label: vm.label.toLowerCase() })
               }
               action={vm.group === "nutrition" ? (journal ? { label: t("metricScreen.openJournal"), href: "/journal" } : { label: i18n.t("journal:page.log"), href: "/log-menu" }) : undefined}

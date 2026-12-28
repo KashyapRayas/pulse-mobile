@@ -21,7 +21,8 @@
     "evidence": "{{yes}} jours avec, {{no}} sans.",
     "evidenceCi": "{{yes}} jours avec, {{no}} sans. IC 90% de {{low}} à {{high}}",
     "emptyRecovery": "Pas encore de facteurs : la Recovery a d’abord besoin d’une deuxième nuit.",
-    "emptyImpact": "Pas encore assez de check-ins. Les analyses demandent 5 jours avec et 5 jours sans un comportement sur les 90 derniers jours."
+    "emptyImpact": "Pas encore assez de check-ins. Les analyses demandent 5 jours avec et 5 jours sans un comportement sur les 90 derniers jours.",
+    "emptyImpactOff": "Pas encore assez de check-ins. Les analyses demandent 5 jours avec et 5 jours sans un comportement sur les 90 derniers jours. Pour en ajouter, réactive le Journal dans Réglages › App."
   },
   "contributor": {
     "notMeasured": "Non mesuré : exclu du score d’aujourd’hui",

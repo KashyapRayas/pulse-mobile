@@ -156,7 +156,7 @@ export function DriverList(p: DriverListProps) {
     p.variant === "recovery" ? (
       <EmptyState body={t("driver.emptyRecovery")} />
     ) : (
-      <EmptyState body={t("driver.emptyImpact")} action={journal ? { label: i18n.t("common:actions.checkIn"), sheet: "checkin" } : undefined} />
+      <EmptyState body={t(journal ? "driver.emptyImpact" : "driver.emptyImpactOff")} action={journal ? { label: i18n.t("common:actions.checkIn"), sheet: "checkin" } : undefined} />
     );
   return (
     <MetricState metric={p.data} skeleton={<DriverListSkeleton variant={p.variant} unit={p.unit} />} empty={empty} renderReason={() => null}>

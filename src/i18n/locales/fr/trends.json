@@ -428,6 +428,7 @@
     "noScreen": "Il n’y a pas d’écran pour cette mesure.",
     "history": "Historique",
     "noneLogged": "Aucun {{label}} enregistré pour l’instant. Enregistre-le dans le Journal ou dans Fitbit, et il s’affiche ici.",
+    "noneLoggedLog": "Aucun {{label}} enregistré pour l’instant. Enregistre-le avec le bouton ci-dessous ou dans Fitbit, et il s’affiche ici.",
     "noneHealthConnect": "Aucun {{label}} de Health Connect pour l’instant. Il s’affiche ici dès que ton téléphone, Fitbit ou un appareil connecté l’enregistre et se synchronise.",
     "openJournal": "Ouvrir le Journal",
     "about": "À propos de {{label}}",

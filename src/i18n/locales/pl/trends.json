@@ -437,6 +437,7 @@
     "noScreen": "Dla tego wskaźnika nie ma ekranu.",
     "history": "Historia",
     "noneLogged": "Brak zapisanych danych: {{label}}. Zapisz je w Dzienniku lub we Fitbit, a pojawią się tutaj.",
+    "noneLoggedLog": "Brak zapisanych danych: {{label}}. Zapisz je przyciskiem poniżej lub we Fitbit, a pojawią się tutaj.",
     "noneHealthConnect": "Brak danych {{label}} z Health Connect. Pojawią się tutaj, gdy telefon, Fitbit lub podłączone urządzenie je zapisze i zsynchronizuje.",
     "openJournal": "Otwórz Dziennik",
     "about": "O: {{label}}",
