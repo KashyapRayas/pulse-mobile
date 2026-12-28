@@ -17,6 +17,7 @@ export const RESET_KEYS = [
   "pulse.ble.stopped",
   "pulse.ble.autoConnect",
   "pulse.journal.yesterdayOffered",
+  "pulse.journal.hidden",
   "pulse.home.insights.dismissed",
   "pulse.notifications.markers",
   "pulse.workout.haptics",

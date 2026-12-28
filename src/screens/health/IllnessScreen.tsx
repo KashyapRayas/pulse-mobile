@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useJournalOn } from "@/state/app";
 import { Bell, CircleAlert, HeartPulse, Moon, RefreshCw, Watch } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { i18n } from "@/i18n/config";
@@ -174,6 +175,7 @@ function RecoveryContext({ metric }: { metric: IllnessInsightsVM["recovery"] }) 
 }
 
 function Context({ vm, today }: { vm: IllnessInsightsVM; today: string }) {
+  const journal = useJournalOn();
   const { t } = useTranslation("illness");
   return (
     <SectionShell variant="card" title={t("contextTitle")}>
@@ -188,7 +190,7 @@ function Context({ vm, today }: { vm: IllnessInsightsVM; today: string }) {
       </View>
       <View className="mt-4 gap-2">
         <CardButton href={dayHref("/log?kind=symptoms", vm.day, today)}>{t("logSymptoms")}</CardButton>
-        <CardButton href={dayHref("/checkin", vm.day, today)}>{t("checkIn")}</CardButton>
+        {journal && <CardButton href={dayHref("/checkin", vm.day, today)}>{t("checkIn")}</CardButton>}
       </View>
     </SectionShell>
   );

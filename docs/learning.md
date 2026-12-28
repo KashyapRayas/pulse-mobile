@@ -1033,3 +1033,14 @@ glyph filling the canvas (4 px of margin). The adaptive icon's monochrome layer 
 in the adaptive safe zone, about a third of a 1024 px canvas, so as a status-bar icon it came out tiny. The plugin's
 `color` tints that silhouette in the tray; `#ffffff` keeps it white, where `#00b377` made it green. Both are build-time
 settings, so a change needs a new build. Source: <https://docs.expo.dev/versions/v57.0.0/sdk/notifications/#configurable-properties>.
+
+## A hidden tab: filter the custom bar, redirect the route (Expo Router `Tabs`, `Redirect`)
+
+The journal switch (`docs/features/journal-switch.md`) removes the Journal tab for someone who does not use it. Pulse draws
+its own tab bar (`Tabs tabBar`), so the bar filters its own list and the navigator is left alone: no `href: null`, no
+second set of `Tabs.Screen`s. The route file stays, and a link into it (an old notification) hits `<Redirect href="/">`.
+`Redirect` runs in `useFocusEffect` (checked in the installed `expo-router` 57), so a tab that is mounted in the
+background does not pull the person off Settings at the moment they flip the switch; it redirects only when it is
+focused. The switch is a device preference in AsyncStorage (`pulse.journal.hidden`, absent means shown), like the theme,
+so the background runtime reads it without opening SQLite, and it is in `RESET_KEYS`, which a test enforces.
+Source: <https://docs.expo.dev/versions/v57.0.0/sdk/router/> (`Redirect`).

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { openMemoryStore } from "@/data/memory";
 import type { Store } from "@/data/store";
 import type { Profile } from "@/data/types";
-import { deleteEntry, describeEntry, getLog, LOG_KINDS, recentEntries, saveEntries, waterOn } from "./log";
+import { deleteEntry, describeEntry, getLog, isCycleKind, kindsFor, LOG_KINDS, recentEntries, saveEntries, waterOn } from "./log";
 import type { QueryCtx } from "./ctx";
 
 const TZ = "Asia/Kolkata";
@@ -138,5 +138,21 @@ describe("getLog", () => {
       ["Water", "health_connect"],
     ]);
     expect((await getLog(ctxOf("female"))).recent.map((e) => e.title)).toEqual(["Water", "Water", "Spotting"]);
+  });
+});
+
+describe("kindsFor", () => {
+  it("gives a female profile every kind, and any other the kinds without the cycle's", () => {
+    expect(kindsFor(true)).toEqual(LOG_KINDS);
+    expect(kindsFor(false)).toEqual(LOG_KINDS.filter((k) => k !== "period" && k !== "ovulation"));
+    expect(kindsFor(false).some(isCycleKind)).toBe(false);
+  });
+
+  it("is what the Log page's skeleton counts and the page lists: 8 rows, or 6", async () => {
+    expect(kindsFor(true)).toHaveLength(8);
+    expect(kindsFor(false)).toHaveLength(6);
+    const { getDayLog } = await import("./journalExtras");
+    expect((await getDayLog("2026-10-02", ctxOf("female"))).kinds).toEqual(kindsFor(true));
+    expect((await getDayLog("2026-10-02", ctxOf("male"))).kinds).toEqual(kindsFor(false));
   });
 });

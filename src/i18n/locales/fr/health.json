@@ -290,7 +290,7 @@
     "vo2Run": "Mesuré",
     "vo2Daily": "Estimation Fitbit",
     "vo2Estimate": "Estimé à partir de la fréquence cardiaque au repos et de l’activité",
-    "leanNeeds": "Demande la masse grasse (balance connectée, ou Journal › Enregistrer › Masse grasse), ou ton poids avec ta taille dans Profil. Exclu de Pulse Age.",
+    "leanNeeds": "Demande la masse grasse (balance connectée, ou note-la avec ton poids), ou ton poids avec ta taille dans Profil. Exclu de Pulse Age.",
     "leanBodyFat": "{{pct}}% de masse grasse",
     "leanMass": "{{lean}} {{unit}} de masse maigre, {{fat}} {{unit}} de graisse",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",

@@ -5,7 +5,7 @@
 import { View } from "react-native";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { NotebookPen, Plus, Timer, type LucideIcon } from "lucide-react-native";
+import { ListPlus, NotebookPen, Plus, Timer, type LucideIcon } from "lucide-react-native";
 import { Gradient } from "@/ui/Gradient";
 import { haptic } from "@/ui/haptics";
 import { Icon } from "@/ui/Icon";
@@ -13,11 +13,15 @@ import { TaskPage } from "@/ui/shells/TaskPage";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { workoutLogHref } from "@/lib/url";
+import { useJournalOn } from "@/state/app";
 import { Press } from "@/ui/Press";
 import { push } from "@/ui/navigate";
 import { MENU_ITEM, MENU_ITEM_TEXT, MenuPanel, useMenu } from "@/ui/Menu";
 import { cn } from "@/ui/cn";
 import { TYPE } from "@/ui/type";
+
+/** The Log page, over the day the + menu was opened on (today when none). */
+const logMenuHref = (day?: string) => (day ? `/log-menu?d=${day}` : "/log-menu");
 
 /**
  * The ~34 pt key with a soft top light; the hit area grows to 44 px without moving it. It drops the kit's menu under
@@ -25,7 +29,8 @@ import { TYPE } from "@/ui/type";
  */
 export function PlusKey({ label, day }: { label: string; day?: string }) {
   const { c } = useTheme();
-  const { t } = useTranslation(["home", "workouts"]);
+  const { t } = useTranslation(["home", "workouts", "journal"]);
+  const journal = useJournalOn();
   const { ref, anchor, open, close } = useMenu();
   const go = (href: string) => {
     close();
@@ -56,7 +61,12 @@ export function PlusKey({ label, day }: { label: string; day?: string }) {
           label={t("activities.add")}
           onPress={() => go(workoutLogHref({ day }))}
         />
-        <PlusRow icon={NotebookPen} label={t("add.completeJournal")} onPress={() => go("/checkin")} />
+        {/* With the journal off the check-in is gone; the Log page holds what its tab's tiles did (LogMenu). */}
+        {journal ? (
+          <PlusRow icon={NotebookPen} label={t("add.completeJournal")} onPress={() => go("/checkin")} />
+        ) : (
+          <PlusRow icon={ListPlus} label={t("journal:page.log")} onPress={() => go(logMenuHref(day))} />
+        )}
       </MenuPanel>
     </>
   );
@@ -73,7 +83,8 @@ function PlusRow({ icon, label, onPress }: { icon: LucideIcon; label: string; on
 
 /** The sheet's body: "Add activity" opens the form for a past one, "Complete your journal" opens the check-in. */
 export function PlusPage({ label, day }: { label: string; day?: string }) {
-  const { t } = useTranslation(["home", "workouts"]);
+  const { t } = useTranslation(["home", "workouts", "journal"]);
+  const journal = useJournalOn();
   const item = "h-12 flex-row items-center gap-3 rounded-xl px-3";
   return (
     <TaskPage title={label}>
@@ -87,10 +98,10 @@ export function PlusPage({ label, day }: { label: string; day?: string }) {
           <Icon icon={Plus} size={20} tone="foreground-secondary" strokeWidth={1.75} />
           <Text className={TYPE.rowTitle}>{t("activities.add")}</Text>
         </Press>
-        {/* Replaces the menu with the check-in rather than stacking a second sheet on it. */}
-        <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace("/checkin" as Href)} className={item}>
-          <Icon icon={NotebookPen} size={20} tone="foreground-secondary" strokeWidth={1.75} />
-          <Text className={TYPE.rowTitle}>{t("add.completeJournal")}</Text>
+        {/* Replaces the menu with the check-in (or, with the journal off, the Log page) rather than stacking a second sheet on it. */}
+        <Press activeBg="bg-fill-pressed" accessibilityRole="menuitem" onPress={() => router.replace((journal ? "/checkin" : logMenuHref(day)) as Href)} className={item}>
+          <Icon icon={journal ? NotebookPen : ListPlus} size={20} tone="foreground-secondary" strokeWidth={1.75} />
+          <Text className={TYPE.rowTitle}>{journal ? t("add.completeJournal") : t("journal:page.log")}</Text>
         </Press>
       </View>
     </TaskPage>

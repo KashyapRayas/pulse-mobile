@@ -60,14 +60,36 @@ export const isDefaultLayout = (l: HomeLayout) => sameLayout(l, HOME_DEFAULT);
 /** The visible keys of one area, in order. */
 export const visibleIn = (layout: HomeLayout, area: HomeArea) => layout.order.filter((k) => AREA[k] === area && !layout.hidden.includes(k));
 
-/** `k` moved one place up (-1) or down (1) within its area; the same layout at the area's end. */
-export function moveSection(layout: HomeLayout, k: HomeSectionKey, by: -1 | 1): HomeLayout {
-  const area = layout.order.filter((o) => AREA[o] === AREA[k]);
+/**
+ * `k` moved one place up (-1) or down (1) within its area; the same layout at the area's end. `skip`: sections the page
+ * does not list (the journal's card while the journal is off), which a move steps over, so a tap never swaps with a row
+ * the person cannot see.
+ */
+export function moveSection(layout: HomeLayout, k: HomeSectionKey, by: -1 | 1, skip: readonly HomeSectionKey[] = []): HomeLayout {
+  const area = layout.order.filter((o) => AREA[o] === AREA[k] && !skip.includes(o));
   const j = area.indexOf(k) + by;
   if (j < 0 || j >= area.length) return layout;
   const swap = area[j];
   return { ...layout, order: layout.order.map((o) => (o === k ? swap : o === swap ? k : o)) };
 }
+
+/** `layout` as a page that does not list the `skip` sections sees it: their place and choice left out. */
+export const listed = (layout: HomeLayout, skip: readonly HomeSectionKey[]): HomeLayout => ({
+  order: layout.order.filter((k) => !skip.includes(k)),
+  hidden: layout.hidden.filter((k) => !skip.includes(k)),
+});
+
+/** Whether two layouts look the same on a page that does not list the `skip` sections. */
+export const sameListed = (a: HomeLayout, b: HomeLayout, skip: readonly HomeSectionKey[]) => sameLayout(listed(a, skip), listed(b, skip));
+
+/**
+ * The default layout for what a page lists. A `skip` section (the journal's card while the journal is off) keeps the
+ * hidden choice it had, so Reset never changes what the person chose for something the page does not show.
+ */
+export const resetListed = (layout: HomeLayout, skip: readonly HomeSectionKey[]): HomeLayout => ({
+  order: HOME_DEFAULT.order,
+  hidden: [...HOME_DEFAULT.hidden.filter((k) => !skip.includes(k)), ...layout.hidden.filter((k) => skip.includes(k))],
+});
 
 /** `k` shown or hidden. */
 export const showSection = (layout: HomeLayout, k: HomeSectionKey, on: boolean): HomeLayout => ({

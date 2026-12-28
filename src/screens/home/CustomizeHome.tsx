@@ -7,8 +7,8 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react-native";
 import { homeLayout, saveHomeLayout } from "@/actions/homeLayout";
-import { dataChanged } from "@/state/app";
-import { areaOf, HOME_AREAS, HOME_DEFAULT, moveSection, sameLayout, showSection, type HomeLayout, type HomeSectionKey } from "@/lib/homeLayout";
+import { dataChanged, useJournalOn } from "@/state/app";
+import { areaOf, HOME_AREAS, listed, moveSection, resetListed, sameLayout, sameListed, showSection, type HomeLayout, type HomeSectionKey, HOME_DEFAULT } from "@/lib/homeLayout";
 import { Button } from "@/ui/Button";
 import { cn } from "@/ui/cn";
 import { haptic } from "@/ui/haptics";
@@ -41,6 +41,10 @@ export function CustomizeHomePage() {
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState(false);
   const [status, setStatus] = useState("");
+  // With the journal off its card is not on Home, so it is not listed here either. Its choice (shown or hidden) is kept,
+  // Reset included, and comes back with the journal.
+  const journal = useJournalOn();
+  const unlisted: HomeSectionKey[] = journal ? [] : ["journal"];
 
   useEffect(() => {
     let live = true;
@@ -60,11 +64,11 @@ export function CustomizeHomePage() {
     setStatus(t(on ? "customize.shown" : "customize.hidden", { label: label(k) }));
   };
   const move = (k: HomeSectionKey, by: -1 | 1) => {
-    const next = moveSection(draft, k, by);
+    const next = moveSection(draft, k, by, unlisted);
     if (next === draft) return;
     haptic.select();
     setDraft(next);
-    const area = next.order.filter((o) => areaOf(o) === areaOf(k));
+    const area = next.order.filter((o) => areaOf(o) === areaOf(k) && !unlisted.includes(o));
     setStatus(t("customize.moved", { label: label(k), position: area.indexOf(k) + 1, total: area.length }));
   };
   const save = async () => {
@@ -80,7 +84,8 @@ export function CustomizeHomePage() {
     setDone(true);
   };
 
-  const allHidden = draft.hidden.length === draft.order.length;
+  const shown = listed(draft, unlisted);
+  const allHidden = shown.hidden.length === shown.order.length;
   return (
     <TaskPage
       title={t("customize.title")}
@@ -91,7 +96,7 @@ export function CustomizeHomePage() {
           <Button onPress={save} disabled={!layout || saving || sameLayout(draft, layout)}>
             {saving ? t("customize.saving") : t("actions.save", { ns: "common" })}
           </Button>
-          <Button variant="outline-pill" onPress={() => setDraft(HOME_DEFAULT)} disabled={!layout || sameLayout(draft, HOME_DEFAULT)}>
+          <Button variant="outline-pill" onPress={() => setDraft(resetListed(draft, unlisted))} disabled={!layout || sameListed(draft, HOME_DEFAULT, unlisted)}>
             {t("customize.reset")}
           </Button>
         </>
@@ -99,7 +104,7 @@ export function CustomizeHomePage() {
     >
       <Text className="mt-2 text-body text-foreground-secondary">{t("customize.intro")}</Text>
       {HOME_AREAS.map((a) => {
-        const keys = draft.order.filter((k) => areaOf(k) === a);
+        const keys = draft.order.filter((k) => areaOf(k) === a && !unlisted.includes(k));
         return (
           <View key={a} className="mt-7">
             <TaskSection>{t(`customize.area.${a}`)}</TaskSection>

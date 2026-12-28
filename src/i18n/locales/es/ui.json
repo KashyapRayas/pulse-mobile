@@ -21,7 +21,8 @@
     "evidence": "{{yes}} días con, {{no}} sin.",
     "evidenceCi": "{{yes}} días con, {{no}} sin. IC del 90%: {{low}} a {{high}}",
     "emptyRecovery": "Aún no hay factores: el Recovery necesita primero una segunda noche.",
-    "emptyImpact": "Aún no hay suficientes registros. Los análisis necesitan 5 días con y 5 sin un hábito en los últimos 90 días."
+    "emptyImpact": "Aún no hay suficientes registros. Los análisis necesitan 5 días con y 5 sin un hábito en los últimos 90 días.",
+    "emptyImpactOff": "Aún no hay suficientes registros. Los análisis necesitan 5 días con y 5 sin un hábito en los últimos 90 días. Para registrar más, vuelve a activar el Diario en Ajustes › App."
   },
   "contributor": {
     "notMeasured": "Sin medir: no entra en la puntuación de hoy",

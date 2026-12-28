@@ -38,7 +38,11 @@
     "shakeToReport": "Potrząśnij, aby zgłosić problem",
     "shakeToReportHint": "Potrząśnij telefonem, aby powiedzieć nam, co poszło nie tak. Pulse wysyła tylko to, co napiszesz, ekran, na którym byłeś, model telefonu i wersję Pulse.",
     "group": "Aplikacja",
-    "notificationsLink": "Powiadomienia i tło"
+    "notificationsLink": "Powiadomienia i tło",
+    "journal": "Dziennik",
+    "journalShow": "Pokaż Dziennik",
+    "journalHint": "Wyłączony usuwa kartę Dziennik, kafelek na ekranie Start, codzienne przypomnienie i przyciski Check-in. Twoje wpisy zostają na tym telefonie. Wodę, wagę, nastrój i resztę zapiszesz przez Zapisz w menu +.",
+    "journalSaveFailed": "Nie udało się tego zapisać na tym telefonie. Spróbuj ponownie."
   },
   "form": {
     "optional": "Opcjonalnie"

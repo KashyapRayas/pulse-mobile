@@ -289,7 +289,7 @@
     "vo2Run": "Gemessen",
     "vo2Daily": "Fitbit-Schätzung",
     "vo2Estimate": "Geschätzt aus Ruheherzfrequenz und Aktivität",
-    "leanNeeds": "Braucht Körperfett (eine smarte Waage oder Journal › Log › Body fat) oder dein Gewicht mit deiner Größe im Profil. Fehlt im Pulse Age.",
+    "leanNeeds": "Braucht Körperfett (eine smarte Waage oder erfasse es mit deinem Gewicht) oder dein Gewicht mit deiner Größe im Profil. Fehlt im Pulse Age.",
     "leanBodyFat": "{{pct}}% Körperfett",
     "leanMass": "{{lean}} {{unit}} mager, {{fat}} {{unit}} Fett",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",

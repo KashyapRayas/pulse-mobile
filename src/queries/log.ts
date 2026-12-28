@@ -53,6 +53,8 @@ export const KIND_TYPES: Record<LogKind, LogType[]> = {
 export const KIND_LABEL = Object.fromEntries(LOG_KINDS.map((k) => [k, ""])) as Record<LogKind, string>;
 for (const k of LOG_KINDS) Object.defineProperty(KIND_LABEL, k, { get: () => tr(`kind.${k}`), enumerable: true });
 export const isCycleKind = (k: LogKind) => k === "period" || k === "ovulation";
+/** The kinds a profile can log: the cycle kinds (period, ovulation) are for a female profile only. */
+export const kindsFor = (female: boolean): LogKind[] => LOG_KINDS.filter((k) => female || !isCycleKind(k));
 
 /** The water page's one-tap amounts in the person's units: a glass and a bottle, 250 and 500 ml, or 8 and 16 fl oz. */
 export const waterSteps = (): readonly number[] => (quantity("ml").unit === "ml" ? [250, 500] : [8, 16]);
@@ -292,7 +294,7 @@ export async function getLog(ctx: QueryCtx, opts: { demo?: boolean } = {}): Prom
     recentEntries(ctx.store, localMidnight(addDays(today, -13), ctx.timeZone)),
   ]);
   const byType = logAccess();
-  const kinds = LOG_KINDS.filter((k) => ctx.profile.sex === "female" || !isCycleKind(k));
+  const kinds = kindsFor(ctx.profile.sex === "female");
   const access = Object.fromEntries(
     LOG_KINDS.map((k) => [k, KIND_TYPES[k].map((t) => byType[t]).reduce((a, b) => (RANK[b] > RANK[a] ? b : a))]),
   ) as Record<LogKind, LogAccess>;

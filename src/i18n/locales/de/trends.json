@@ -419,6 +419,7 @@
     "noScreen": "Für diesen Messwert gibt es keinen Bildschirm.",
     "history": "Verlauf",
     "noneLogged": "Noch kein {{label}} erfasst. Erfasse ihn im Journal oder in Fitbit, dann erscheint er hier.",
+    "noneLoggedLog": "Noch kein {{label}} erfasst. Erfasse ihn mit dem Button unten oder in Fitbit, dann erscheint er hier.",
     "noneHealthConnect": "Noch kein {{label}} von Health Connect. Er erscheint hier, sobald dein Handy, Fitbit oder ein verbundenes Gerät ihn aufzeichnet und synchronisiert.",
     "openJournal": "Journal öffnen",
     "about": "Über {{label}}",

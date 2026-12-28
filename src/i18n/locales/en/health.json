@@ -289,7 +289,7 @@
     "vo2Run": "Measured",
     "vo2Daily": "Fitbit estimate",
     "vo2Estimate": "Estimated from resting heart rate and activity",
-    "leanNeeds": "Needs body fat (a smart scale, or Journal › Log › Body fat), or your weight with your height in Profile. Left out of Pulse Age.",
+    "leanNeeds": "Needs body fat (a smart scale, or log it with your weight), or your weight with your height in Profile. Left out of Pulse Age.",
     "leanBodyFat": "{{pct}}% body fat",
     "leanMass": "{{lean}} {{unit}} lean, {{fat}} {{unit}} fat",
     "leanIndex": "FFMI {{ffmi}}, FMI {{fmi}} kg/m²",

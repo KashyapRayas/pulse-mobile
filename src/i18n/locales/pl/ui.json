@@ -21,7 +21,8 @@
     "evidence": "{{yes}} dni z, {{no}} bez.",
     "evidenceCi": "{{yes}} dni z, {{no}} bez. 90% CI od {{low}} do {{high}}",
     "emptyRecovery": "Brak jeszcze czynników: Recovery potrzebuje najpierw drugiej nocy.",
-    "emptyImpact": "Za mało check-inów. Wnioski potrzebują 5 dni z i 5 bez danego zachowania w ostatnich 90 dniach."
+    "emptyImpact": "Za mało check-inów. Wnioski potrzebują 5 dni z i 5 bez danego zachowania w ostatnich 90 dniach.",
+    "emptyImpactOff": "Za mało check-inów. Wnioski potrzebują 5 dni z i 5 bez danego zachowania w ostatnich 90 dniach. Aby dodać kolejne, włącz ponownie Dziennik w Ustawieniach › Aplikacja."
   },
   "contributor": {
     "notMeasured": "Niezmierzone: pominięte w dzisiejszym wyniku",

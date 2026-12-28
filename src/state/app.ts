@@ -11,7 +11,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { markUiRuntime, registerAppStore, runSync, type Source } from "@/background/runSync";
-import { startBackground } from "@/background/startup";
+import { readSettings } from "@/background/settings";
+import { applyCheckIn, startBackground } from "@/background/startup";
 import { deleteAllPhotos, deletePhoto } from "@/actions/photo";
 import { openStore } from "@/data/db";
 import { memoStore } from "@/data/memo";
@@ -25,6 +26,7 @@ import { setLocale } from "@/lib/locale";
 import { seedDemoFood } from "@/data/seedFood";
 import { RESET_KEYS } from "@/state/resetKeys";
 import { forgetChanges } from "@/health/sync";
+import { readJournal, writeJournal } from "@/lib/journalSwitch";
 import { localDay } from "@/lib/time";
 import { report, reportError, resetTelemetryId } from "@/lib/telemetry";
 import type { DisplayPrefs } from "@/lib/units";
@@ -54,6 +56,8 @@ export type AppInfo = {
   onboarded: boolean;
   /** The saved theme choice, read at boot so Settings › App opens without waiting on storage. */
   theme: "system" | "light" | "dark";
+  /** Whether the journal's workflow is shown (Settings › App › Journal), read at boot. Off hides it; the data stays. */
+  journal: boolean;
 };
 
 const OWN_PROFILE_KEY = "pulse.ownProfile";
@@ -75,6 +79,7 @@ let state: AppInfo = {
   warnings: [],
   onboarded: false,
   theme: "system",
+  journal: true,
 };
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
@@ -213,15 +218,16 @@ export async function boot(applyTheme: (theme: string) => void): Promise<void> {
     void startBackground();
     // This runtime has a screen: its syncs slice their work so taps and frames get through (src/lib/yield.ts).
     markUiRuntime();
-    const [profile, source, sync, avail, theme] = await Promise.all([
+    const [profile, source, sync, avail, theme, journal] = await Promise.all([
       st.getProfile(),
       AsyncStorage.getItem(SOURCE_KEY).catch(() => null) as Promise<Source | null>,
       st.getSyncState(),
       availability().catch((): Availability => "unavailable"),
       AsyncStorage.getItem(THEME_KEY).catch(() => null),
+      readJournal(),
     ]);
     if (theme) applyTheme(theme);
-    patch({ theme: theme === "light" || theme === "dark" ? theme : "system" });
+    patch({ theme: theme === "light" || theme === "dark" ? theme : "system", journal });
     patch({ store: st, profile, source, sync, availability: avail });
     watchForeground();
     if (!profile) { await clearWidgets(); return patch({ status: "needs_profile" }); }
@@ -284,6 +290,28 @@ export async function setPhoto(photo: string | null): Promise<void> {
 
 /** Remembers the theme the person picked, for the Settings row to open on after a remount. */
 export const rememberTheme = (theme: AppInfo["theme"]) => patch({ theme });
+
+/** Whether the journal's workflow is shown: the tab, Home's card, the + menu row, Search, the check-in buttons. */
+export const useJournalOn = () => useApp((s) => s.journal);
+
+/**
+ * Shows or hides the journal's workflow (Settings › App › Journal): on screen at once, kept on the phone, and the daily
+ * reminder follows it (it is scheduled with the system, so it is cancelled with the journal and comes back with it).
+ * Entries and behaviours are never touched. False when the choice could not be kept: the switch is back as it was, and
+ * the caller says so.
+ */
+export async function setJournal(shown: boolean): Promise<boolean> {
+  const before = state.journal;
+  patch({ journal: shown });
+  try {
+    await writeJournal(shown);
+  } catch {
+    patch({ journal: before });
+    return false;
+  }
+  await applyCheckIn(await readSettings());
+  return true;
+}
 
 /** Sets the units and the clock (Settings › App). No rescore: the scores are stored in metric; every screen redraws. */
 export async function setDisplay(display: DisplayPrefs): Promise<void> {
@@ -433,7 +461,7 @@ export async function reset(): Promise<void> {
   await applyLanguage("auto").catch(() => {});
   await forgetChanges();
   await resetTelemetryId();
-  patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false, theme: "system" });
+  patch({ status: "needs_profile", profile: null, source: null, sync: EMPTY_SYNC, error: null, warnings: [], onboarded: false, theme: "system", journal: true });
   dataChanged();
 }
 

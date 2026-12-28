@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { cardInfo } from "@/ui/shells/cardInfo";
 import { DAY, formatDay } from "@/lib/format";
 import { addDays } from "@/lib/time";
@@ -23,9 +23,17 @@ import { PageShell } from "@/ui/shells/PageShell";
 import { CollapsibleSection } from "@/ui/shells/CollapsibleSection";
 import { ActionLink, SectionShell } from "@/ui/shells/SectionShell";
 import { push } from "@/ui/navigate";
+import { useJournalOn } from "@/state/app";
 
-/** Journal `/journal?d=` (spec §7.11, journey 7). */
+/**
+ * Journal `/journal?d=` (spec §7.11, journey 7). With the journal switched off (Settings › App › Journal) the tab is not
+ * on the bar, and a link here (an old notification) lands on Home.
+ */
 export default function Journal() {
+  return useJournalOn() ? <JournalPage /> : <Redirect href="/" />;
+}
+
+function JournalPage() {
   const { t } = useTranslation("ui");
   const { d: raw } = useLocalSearchParams<{ d?: string }>();
   const [, setDay] = useSelectedDay();

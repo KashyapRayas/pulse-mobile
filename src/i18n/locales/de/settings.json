@@ -38,7 +38,11 @@
     "shakeToReport": "Schütteln, um ein Problem zu melden",
     "shakeToReportHint": "Schüttle das Handy, um uns zu sagen, was schiefgelaufen ist. Pulse sendet nur, was du schreibst, den Bildschirm, auf dem du warst, das Handymodell und die Pulse-Version.",
     "group": "App",
-    "notificationsLink": "Benachrichtigungen & Hintergrund"
+    "notificationsLink": "Benachrichtigungen & Hintergrund",
+    "journal": "Journal",
+    "journalShow": "Journal anzeigen",
+    "journalHint": "Aus entfernt den Journal-Tab, die Karte auf Start, die tägliche Erinnerung und die Check-in-Buttons. Deine Einträge bleiben auf diesem Handy. Wasser, Gewicht, Stimmung und den Rest erfasst du dann über „Erfassen“ im +-Menü.",
+    "journalSaveFailed": "Konnte auf diesem Handy nicht gespeichert werden. Versuch es noch einmal."
   },
   "form": {
     "optional": "Optional"
