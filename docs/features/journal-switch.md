@@ -68,10 +68,10 @@ flowchart LR
 | Tab bar | `src/ui/shells/TabBar.tsx` |
 | Workflow routes | `app/(tabs)/journal.tsx`, `app/checkin.tsx` redirect when off |
 | Home | `src/screens/home/HomeScreen.tsx` (card and prefetch), `CustomizeHome.tsx` |
-| + menu and Log page | `src/screens/home/PlusMenu.tsx`, `app/log-menu.tsx`, `src/screens/log/LogMenu.tsx` (new), `src/screens/journal/LogTiles.tsx` (exports `tileValue`) |
+| + menu and Log page | `src/screens/home/PlusMenu.tsx`, `app/log-menu.tsx`, `src/screens/log/LogMenu.tsx` (new), `src/screens/journal/tiles.ts` (new: what a tile says and where it goes, shared by `LogTiles.tsx` and the page), `kindsFor` in `src/queries/log.ts` |
 | Search, buttons, empty states | `src/screens/search/SearchScreen.tsx`, `src/screens/health/IllnessScreen.tsx`, `src/ui/metrics/DriverList.tsx`, `src/screens/metric/MetricScreen.tsx` |
 | Settings | `src/screens/settings/AppSettings.tsx`, `NotificationsSection.tsx` |
-| Copy | `settings:app.journal*` in all eight locales; the Log word reuses `journal:page.log` |
+| Copy | `settings:app.journal*` and `journalSaveFailed` in all eight locales; the Log word reuses `journal:page.log`. Where a sentence sent the person to the Journal, it has a journal-off variant (`trends:metricScreen.noneLoggedLog`, `ui:driver.emptyImpactOff`) or is worded to hold either way (`health:hs.leanNeeds`) |
 | Docs | this file, `docs/design/spec.md` (tab bar), `docs/learning.md` |
 
 ## Design notes
@@ -79,7 +79,7 @@ flowchart LR
 Skills that shaped it: `ux-design` (the five questions, state coverage, thumb reach, target size, "do not redesign what
 works"). No new motion: the bar's lens glide already handles a changing tab count, and the rows use the kit's `Press`.
 
-- **Reversible, so no confirmation.** The switch has no consequence to name: nothing is deleted, and it flips back.
+- **Reversible, so no confirmation.** The switch has no consequence to name: nothing is deleted, and it flips back. If the choice cannot be kept on the phone, the switch goes back as it was and a toast says so.
 - **The hint says the one thing a person worries about**: "Your entries stay on this phone."
 - **Log rows** are 48 dp tall with the label left and the day's figure right (muted), as the kit's menu rows; each row's
   accessible name is the tile's (`journal:tiles.aria`), so a screen reader hears "Water, 1,200 ml, log water".

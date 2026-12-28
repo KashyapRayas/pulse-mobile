@@ -6,10 +6,11 @@ import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { getDayLog, type DayLogVM } from "@/queries/journalExtras";
 import { todayOf } from "@/queries/common";
-import { isCycleKind, LOG_KINDS, type LogKind } from "@/queries/log";
+import { kindsFor, type LogKind } from "@/queries/log";
 import { useApp } from "@/state/app";
 import { parseDay } from "@/lib/url";
-import { ICON, logHref, tileText } from "@/screens/journal/LogTiles";
+import { ICON } from "@/screens/journal/LogTiles";
+import { logHref, tileText } from "@/screens/journal/tiles";
 import { LoadError } from "@/screens/journal/LoadError";
 import { useScreen } from "@/screens/useScreen";
 import { Icon } from "@/ui/Icon";
@@ -43,7 +44,7 @@ export function LogMenuPage() {
   const { d } = useLocalSearchParams<{ d?: string }>();
   // The skeleton has the rows the list will: the cycle kinds are only for a female profile (getDayLog).
   const female = useApp((s) => s.profile?.sex === "female");
-  const rows = LOG_KINDS.filter((k) => female || !isCycleKind(k)).length;
+  const rows = kindsFor(female).length;
   const { data: vm, error, reload } = useScreen((ctx) => getDayLog(parseDay(d, todayOf(ctx)).d, ctx), ["log-menu", d]);
   return (
     <TaskPage title={t("page.log")}>

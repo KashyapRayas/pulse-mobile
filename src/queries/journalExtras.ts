@@ -6,7 +6,7 @@ import { metricsWithLoggedBody } from "@/data/body";
 import { addDays, localMidnight } from "@/lib/time";
 import { type QueryCtx, todayOf } from "./common";
 import { dayTotals } from "./food";
-import { CYCLE_SYMPTOMS, isCycleKind, LOG_KINDS, type LogData, type LogKind } from "./log";
+import { CYCLE_SYMPTOMS, kindsFor, type LogData, type LogKind } from "./log";
 import type { LogType } from "./_lib";
 
 /** A weight older than this is not "the latest": the tile shows nothing rather than a reading from months ago. */
@@ -62,7 +62,7 @@ export async function getDayLog(day: string, ctx: QueryCtx): Promise<DayLogVM> {
   const weight = metrics.findLast((m) => m.day <= day && m.day >= addDays(day, -WEIGHT_DAYS) && m.weightKg != null);
   const spo2 = of("oxygen-saturation").at(-1);
   return {
-    kinds: LOG_KINDS.filter((k) => female || !isCycleKind(k)),
+    kinds: kindsFor(female),
     day,
     today: todayOf(ctx),
     timeZone,
