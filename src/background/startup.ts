@@ -17,11 +17,22 @@ export async function startBackground(): Promise<void> {
   }
 }
 
+/** The calls to applyCheckIn, chained. applyCheckInNow never rejects, so the chain never breaks. */
+let checkInQueue: Promise<void> = Promise.resolve();
+
 /**
  * The daily reminder on the system's schedule, or off, as the settings say. With the journal hidden (Settings › App ›
  * Journal) it is off whatever the setting is: the setting is kept, and the reminder returns with the journal.
  */
-export async function applyCheckIn(s: Pick<BackgroundSettings, "checkIn" | "checkInTime">): Promise<void> {
+export function applyCheckIn(s: Pick<BackgroundSettings, "checkIn" | "checkInTime">): Promise<void> {
+  // One at a time, in the order asked: scheduling awaits the system a few times, and a second call (the journal switched
+  // off a moment after on) must not cancel in the middle of the first's schedule and then be overtaken by it.
+  const run = checkInQueue.then(() => applyCheckInNow(s));
+  checkInQueue = run;
+  return run;
+}
+
+async function applyCheckInNow(s: Pick<BackgroundSettings, "checkIn" | "checkInTime">): Promise<void> {
   try {
     const t = parseTime(s.checkInTime);
     if (s.checkIn && t && (await readJournal()) && (await notificationPermission()) === "granted") await scheduleCheckIn(t.hour, t.minute);

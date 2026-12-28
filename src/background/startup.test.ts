@@ -9,7 +9,8 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     removeItem: async (k: string) => void store.delete(k),
   },
 }));
-const scheduleCheckIn = vi.fn(async () => {});
+const calls: string[] = [];
+const scheduleCheckIn = vi.fn(async (..._a: unknown[]) => {});
 const cancelCheckIn = vi.fn(async () => {});
 vi.mock("./notify", () => ({
   installNotificationHandler: () => {},
@@ -24,6 +25,11 @@ const { JOURNAL_HIDDEN_KEY } = await import("@/lib/journalSwitch");
 
 beforeEach(() => {
   store.clear();
+  calls.length = 0;
+  scheduleCheckIn.mockReset();
+  cancelCheckIn.mockReset();
+  scheduleCheckIn.mockImplementation(async () => {});
+  cancelCheckIn.mockImplementation(async () => {});
   scheduleCheckIn.mockClear();
   cancelCheckIn.mockClear();
 });
@@ -56,5 +62,26 @@ describe("applyCheckIn and the journal switch", () => {
     await applyCheckIn({ checkIn: false, checkInTime: "21:00" });
     expect(scheduleCheckIn).not.toHaveBeenCalled();
     expect(cancelCheckIn).toHaveBeenCalledTimes(1);
+  });
+
+  it("finishes one call before the next starts, so switching off right after on leaves no reminder", async () => {
+    // The system takes a moment to schedule: the cancel from the second call must come after it, not in the middle.
+    let release: () => void = () => {};
+    scheduleCheckIn.mockImplementation(async () => {
+      calls.push("schedule-start");
+      await new Promise<void>((r) => (release = r));
+      calls.push("schedule-end");
+    });
+    cancelCheckIn.mockImplementation(async () => void calls.push("cancel"));
+    const first = applyCheckIn(on);
+    await vi.waitFor(() => expect(calls).toEqual(["schedule-start"]));
+    store.set(JOURNAL_HIDDEN_KEY, "1");
+    const second = applyCheckIn(on);
+    // The second waits: no cancel yet, while the first is still scheduling.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(calls).toEqual(["schedule-start"]);
+    release();
+    await Promise.all([first, second]);
+    expect(calls).toEqual(["schedule-start", "schedule-end", "cancel"]);
   });
 });
