@@ -41,7 +41,8 @@
     "notificationsLink": "Benachrichtigungen & Hintergrund",
     "journal": "Journal",
     "journalShow": "Journal anzeigen",
-    "journalHint": "Aus entfernt den Journal-Tab, die Karte auf Start, die tägliche Erinnerung und die Check-in-Buttons. Deine Einträge bleiben auf diesem Handy. Wasser, Gewicht, Stimmung und den Rest erfasst du dann über „Erfassen“ im +-Menü."
+    "journalHint": "Aus entfernt den Journal-Tab, die Karte auf Start, die tägliche Erinnerung und die Check-in-Buttons. Deine Einträge bleiben auf diesem Handy. Wasser, Gewicht, Stimmung und den Rest erfasst du dann über „Erfassen“ im +-Menü.",
+    "journalSaveFailed": "Konnte auf diesem Handy nicht gespeichert werden. Versuch es noch einmal."
   },
   "form": {
     "optional": "Optional"

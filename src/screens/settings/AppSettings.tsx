@@ -12,6 +12,7 @@ import { displayPrefs, type UnitSystem } from "@/lib/units";
 import { i18n, LANGUAGES, PSEUDO, REVIEWED, showPseudo, type LanguageChoice } from "@/i18n/config";
 import { readChoice } from "@/i18n/language";
 import { rememberTheme, setDisplay, setJournal, setLanguage, useApp, useJournalOn } from "@/state/app";
+import { toast } from "@/ui/Toast";
 import { LinkList } from "@/ui/shells/LinkList";
 import { SectionShell } from "@/ui/shells/SectionShell";
 import { setShakeEnabled, setTelemetryEnabled, shakeSetting, telemetryEnabled } from "@/lib/telemetry";
@@ -135,7 +136,7 @@ function Journal() {
   const shown = useJournalOn();
   return (
     <SectionShell variant="card" title={t("app.journal")}>
-      <SwitchRow rule={false} label={t("app.journalShow")} hint={t("app.journalHint")} value={shown} onChange={(on) => void setJournal(on)} />
+      <SwitchRow rule={false} label={t("app.journalShow")} hint={t("app.journalHint")} value={shown} onChange={(on) => void setJournal(on).then((saved) => saved || toast.error(t("app.journalSaveFailed")))} />
     </SectionShell>
   );
 }

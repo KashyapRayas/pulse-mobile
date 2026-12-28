@@ -41,7 +41,8 @@
     "notificationsLink": "Notifications et arrière-plan",
     "journal": "Journal",
     "journalShow": "Afficher le Journal",
-    "journalHint": "Désactivé, il retire l’onglet Journal, la carte de l’accueil, le rappel quotidien et les boutons Check-in. Tes entrées restent sur ce téléphone. Noter l’eau, le poids, l’humeur et le reste passe par Noter, dans le menu +."
+    "journalHint": "Désactivé, il retire l’onglet Journal, la carte de l’accueil, le rappel quotidien et les boutons Check-in. Tes entrées restent sur ce téléphone. Noter l’eau, le poids, l’humeur et le reste passe par Noter, dans le menu +.",
+    "journalSaveFailed": "Impossible d’enregistrer sur ce téléphone. Réessaie."
   },
   "form": {
     "optional": "Facultatif"

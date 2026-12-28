@@ -41,7 +41,8 @@
     "notificationsLink": "Notifiche e background",
     "journal": "Diario",
     "journalShow": "Mostra il Diario",
-    "journalHint": "Disattivato, toglie la scheda Diario, la scheda in Home, il promemoria quotidiano e i pulsanti Check-in. Le tue voci restano su questo telefono. Per registrare acqua, peso, umore e il resto c’è Registra, nel menu +."
+    "journalHint": "Disattivato, toglie la scheda Diario, la scheda in Home, il promemoria quotidiano e i pulsanti Check-in. Le tue voci restano su questo telefono. Per registrare acqua, peso, umore e il resto c’è Registra, nel menu +.",
+    "journalSaveFailed": "Impossibile salvarlo su questo telefono. Riprova."
   },
   "form": {
     "optional": "Facoltativo"

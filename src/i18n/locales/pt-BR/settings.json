@@ -41,7 +41,8 @@
     "notificationsLink": "Notificações e segundo plano",
     "journal": "Journal",
     "journalShow": "Mostrar o Journal",
-    "journalHint": "Desativado, remove a aba Journal, o cartão do Início, o lembrete diário e os botões Check-in. Suas entradas ficam neste telefone. Registrar água, peso, humor e o resto passa para Registrar, no menu +."
+    "journalHint": "Desativado, remove a aba Journal, o cartão do Início, o lembrete diário e os botões Check-in. Suas entradas ficam neste telefone. Registrar água, peso, humor e o resto passa para Registrar, no menu +.",
+    "journalSaveFailed": "Não foi possível salvar isso neste celular. Tente de novo."
   },
   "form": {
     "optional": "Opcional"

@@ -41,7 +41,8 @@
     "notificationsLink": "Notifications & background",
     "journal": "Journal",
     "journalShow": "Show Journal",
-    "journalHint": "Off removes the Journal tab, Home’s card, the daily reminder and the Check in buttons. Your entries stay on this phone. Logging water, weight, mood and the rest moves to Log in the + menu."
+    "journalHint": "Off removes the Journal tab, Home’s card, the daily reminder and the Check in buttons. Your entries stay on this phone. Logging water, weight, mood and the rest moves to Log in the + menu.",
+    "journalSaveFailed": "Couldn’t save that on this phone. Try again."
   },
   "form": {
     "optional": "Optional"

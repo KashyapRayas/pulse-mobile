@@ -297,18 +297,20 @@ export const useJournalOn = () => useApp((s) => s.journal);
 /**
  * Shows or hides the journal's workflow (Settings › App › Journal): on screen at once, kept on the phone, and the daily
  * reminder follows it (it is scheduled with the system, so it is cancelled with the journal and comes back with it).
- * Entries and behaviours are never touched.
+ * Entries and behaviours are never touched. False when the choice could not be kept: the switch is back as it was, and
+ * the caller says so.
  */
-export async function setJournal(shown: boolean): Promise<void> {
+export async function setJournal(shown: boolean): Promise<boolean> {
   const before = state.journal;
   patch({ journal: shown });
   try {
     await writeJournal(shown);
   } catch {
     patch({ journal: before });
-    return;
+    return false;
   }
   await applyCheckIn(await readSettings());
+  return true;
 }
 
 /** Sets the units and the clock (Settings › App). No rescore: the scores are stored in metric; every screen redraws. */
