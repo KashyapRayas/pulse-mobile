@@ -6,7 +6,8 @@ import { View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { getDayLog, type DayLogVM } from "@/queries/journalExtras";
 import { todayOf } from "@/queries/common";
-import type { LogKind } from "@/queries/log";
+import { isCycleKind, LOG_KINDS, type LogKind } from "@/queries/log";
+import { useApp } from "@/state/app";
 import { parseDay } from "@/lib/url";
 import { ICON, logHref, tileText } from "@/screens/journal/LogTiles";
 import { LoadError } from "@/screens/journal/LoadError";
@@ -40,11 +41,14 @@ function Row({ k, vm }: { k: LogKind; vm: DayLogVM }) {
 export function LogMenuPage() {
   const { t } = useTranslation("journal");
   const { d } = useLocalSearchParams<{ d?: string }>();
+  // The skeleton has the rows the list will: the cycle kinds are only for a female profile (getDayLog).
+  const female = useApp((s) => s.profile?.sex === "female");
+  const rows = LOG_KINDS.filter((k) => female || !isCycleKind(k)).length;
   const { data: vm, error, reload } = useScreen((ctx) => getDayLog(parseDay(d, todayOf(ctx)).d, ctx), ["log-menu", d]);
   return (
     <TaskPage title={t("page.log")}>
       {vm ? (
-        <View>
+        <View className="gap-1">
           {vm.kinds.map((k) => (
             <Row key={k} k={k} vm={vm} />
           ))}
@@ -52,9 +56,9 @@ export function LogMenuPage() {
       ) : error ? (
         <LoadError retry={reload} />
       ) : (
-        // The list's own shape while it reads: one row per kind a profile can have.
+        // The list's own shape while it reads: one row per kind this profile has, with the same gap, so nothing moves.
         <View accessibilityElementsHidden className="gap-1">
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: rows }, (_, i) => (
             <Skeleton key={i} className="h-12 rounded-xl" />
           ))}
         </View>
